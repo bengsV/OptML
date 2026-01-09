@@ -1,0 +1,79 @@
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{First-order methods}}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{\nameref{sec_first_order_methods}}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] 	What are first-order methods?
+			%    		
+			\item [(ii)] 	When do they work?
+			%		
+			\item [(iii)] 	Where are they used (in ML)?
+			%    		
+			%		\pause \item [(iii)]	Which prevalent examples of online learning problems are convex?  
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	\small
+	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+%		
+	\item Yurii Nesterov. Introductory lectures on convex optimization: A basic course. Vol. 87. Springer Science \& Business Media, 2003.
+%	
+	\item Stephen Boyd and Lieven Vandenberghe. Convex Optimization. Cambridge University Press. 2004.
+	%	 	
+	\item Dimitri Bertsekas. Convex Optimization Algorithms. Athena Scientific, 2015. 
+%	
+	\item Guanghui Lan. Lectures on Optimization Methods for Machine Learning. 2019.
+	
+	\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+		
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{\nameref{sec_first_order_methods}: Overview}
+%	
+	\small
+	\begin{itemize}
+%		
+		\item First-order methods are a class of optimization methods based (to a large extent) on gradient descent (\pause $\leadsto$ focus of this lecture).
+%		  
+		\pause \item Roughly speaking, the current solution $\thetab_t$ is iteratively updated in the direction of the negative gradient of the objective function $f.$
+%
+		\pause \item This simple idea works provably for convex functions (and slightly more), but in practice also for complex and non-convex optimization problems.
+%		
+		\pause \item [$\leadsto$] Wide usage in machine learning (and beyond): Image and speech recognition, recommendation systems, natural language processing, $\ldots$ 
+%		
+		\pause \item This is due to their simplicity and efficiency, i.e., they
+%		
+		\begin{itemize}
+%			
+			\pause \item allow us to train complex and highly non-linear models, such as neural networks;
+%			
+			\pause \item are capable of handling large amounts of data and achieving high levels of accuracy on a wide range of tasks;
+%			
+			\pause \item can be easily scaled to handle large datasets, making them ideal for use in big data applications.
+%			
+		\end{itemize}	
+%
+	\item[]
+	\item[]
+	\item[]
+	\end{itemize}
+%	
+\end{frame}

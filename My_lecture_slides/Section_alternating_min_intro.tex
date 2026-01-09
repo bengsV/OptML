@@ -1,0 +1,461 @@
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{Alternating Minimization Principle}}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{\nameref{sec_alt_min_em_methods}}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)]  How to deal with joint optimization problems?
+			%    		
+			\item [(ii)] Are there specific structural properties available?
+			%		
+			\item [(iii)]  Getting to know the generalized alternating minimization method.
+			%    		 
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	\small
+	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+		\item Prateek Jain and Purushottam Kar. Non-convex Optimization for Machine Learning. Foundations and Trends in Machine Learning, Vol. 10, No. 3-4 (2017) 142--336. 2017.
+		%	
+		
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Matrix Completion}
+	
+		\small
+		\begin{minipage}{.6\textwidth}
+		\begin{itemize} \small
+			%	
+			\item Given a rating matrix $A \in \R^{M \times N}$: \\ $A[i,j]$ encodes the rating of user $i$ for object $j.$
+			%		
+			\item Rating matrix $A$ has missing entries: \\ Only the entries $O \in [M] \times [N]$ are observed.
+			%		
+		\end{itemize}
+	\end{minipage}
+	\begin{minipage}{.35\textwidth}
+		\begin{figure}
+			\centering
+			\includegraphics[width=1.4\linewidth]{Pictures/user_moive_rating}
+		\end{figure}	
+	\end{minipage}
+	\begin{itemize}
+%		\pause \item 
+%		
+		%
+		\pause \item \textbf{Objective:} Complete the matrix with a low rank matrix $X,$ i.e.,
+		\begin{align*} 
+			%	
+			\arg\min_{ X \in \R^{M \times N} } \sum_{(i,j) \in O} (X[i,j]-A[i,j])^2
+			%	
+		\end{align*}
+%		
+		with $\mathrm{rank}(X)\leq r$ for some $r < \min(M,N).$
+		%
+		\pause \item[$\leadsto$] If $A$ is supposed to be of rank $r < \min(M,N),$ then $A=UV^\top$ with $U \in \R^{M \times r}$ and $V \in \R^{N \times r}.$
+		%	
+		\pause \item Interpretation: $U[i,:]$ describes user $i$ and $V[j,:]$ describes object $j$
+		\item[]\item[]\item[]
+	\end{itemize}
+	
+	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Matrix Completion}
+	
+	\small
+	\begin{itemize}
+		%		\pause \item 
+		%		
+		%
+		\item \textbf{(New) Objective:} Complete the matrix with a low rank matrix $X=UV^\top,$ i.e.,
+			\begin{align*} 
+			%	
+			\arg\min_{ U \in \R^{M \times r}, V \in \R^{N \times r} } \sum_{(i,j) \in O} (U[i,:] V[j,:]^\top -A[i,j])^2
+			%	
+		\end{align*}
+		%		
+		with $\mathrm{rank}(X)\leq r$ for some $r < \min(M,N).$
+		%
+%		
+		\pause \item  Here: $\Theta \leftarrow \underbrace{\R^{M \times r }}_{=\Theta_1} \times \underbrace{\R^{N \times r }}_{=\Theta_2},$ and accordingly $\thetab = (\thetab^{(1)},\thetab^{(2)}) \leftarrow (U,V)$ and 
+		%
+		$$f((\thetab^{(1)},\thetab^{(2)})) \leftarrow  \sum_{(i,j) \in O} (\thetab^{(1)}[i,:] \thetab^{(2)}[j,:]^\top -A[i,j])^2.$$ 	
+		%	
+		\pause \item [$\leadsto$] Joint optimization over a pair of variables $(U, V )$ instead of a single variable
+		\item[]\item[]\item[]
+	\end{itemize}
+	
+	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Clustering}
+	%	
+	\small 
+	%	
+	
+	%	
+	\begin{minipage}{.6\textwidth}
+		\begin{itemize} \small
+			%	
+			\item  Partition the data into groups (clusters), such that data points in the same group are more similar to each other than to data points in other groups
+			%		
+			%		
+		\end{itemize}
+	\end{minipage}
+	\begin{minipage}{.35\textwidth}
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.8\linewidth]{Pictures/clustering}
+		\end{figure}	
+	\end{minipage}
+	\begin{itemize}
+		\pause \item Clustering with $K$ cluster centers:
+		%
+		\begin{align*} 
+			%	
+			(\mathbf{c}_1^*, \ldots , \mathbf{c}_K^* ) \in {\color{black}\arg\min_{\mathbf{c}_1, \ldots , \mathbf{c}_K   \in \mathbb{R}^d} }
+			\, {\color{black}  \sum_{i=1}^N \mathrm{d} \Big(  \mathbf{x}_i ,} {\color{black} \mbox{arg}\min_{\mathbf{c} \in {\color{black} \{\mathbf{c}_1, \ldots , \mathbf{c}_K\}}} \mathrm{d}(\mathbf{x}_i , \mathbf{c}) \Big) },
+			%	
+		\end{align*}
+		%
+		where $\mathbf{x}_1,\ldots,\mathbf{x}_N \in \R^d$ are given data points and $\mathrm{d} : \R^d \times \R^d\to \R_+$ is some distance.
+		%
+		\pause \item {\color{black} $K$ cluster centres are searched} so that the {\color{black} (cumulative deviation of the data objects (in terms of distance $\mathrm{d}$)} to the {\color{black} nearest cluster center (again in terms of distance $\mathrm{d}$)} {\color{black} becomes minimal for all possible $K$ many cluster centers}.
+		%	
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Clustering}
+	%	
+	\small 
+	%	
+	
+	\begin{itemize}
+		\item Clustering with $K$ cluster centers:
+		%
+		\begin{align*} 
+			%	
+			(\mathbf{c}_1^*, \ldots , \mathbf{c}_K^* ) \in {\color{black}\arg\min_{\mathbf{c}_1, \ldots , \mathbf{c}_K   \in \mathbb{R}^d} }
+			\, {\color{black}  \sum_{i=1}^N \mathrm{d} \Big(  \mathbf{x}_i ,} {\color{black} \mbox{arg}\min_{\mathbf{c} \in {\color{black} \{\mathbf{c}_1, \ldots , \mathbf{c}_K\}}} \mathrm{d}(\mathbf{x}_i , \mathbf{c}) \Big) },
+			%	
+		\end{align*}
+		%
+		where $\mathbf{x}_1,\ldots,\mathbf{x}_N \in \R^d$ are given data points and $\mathrm{d} : \R^d \times \R^d\to \R_+$ is some distance.
+		%
+		\pause \item  Here: $\Theta \leftarrow \underbrace{\R^{d } \times \ldots \times \R^{d }}_{=\mbox{$K$ times}},$ and accordingly $\thetab =(\thetab^{(1)},\ldots,\thetab^{(K)}) \leftarrow (\mathbf{c}_1, \ldots,  \mathbf{c}_K)$ and 
+		%
+		$$f((\thetab^{(1)},\ldots,\thetab^{(K)})) \leftarrow  \sum_{i=1}^N \mathrm{d} \Big(  \x_i , {\mbox{arg}\min_{\mathbf{c} \in  \{  \thetab^{(1)},\ldots,\thetab^{(K)} \}  } \mathrm{d} (\mathbf{x}_i , \mathbf{c}) \Big) }.$$
+		%	
+		\pause \item [$\leadsto$] Joint optimization over a $K$-tuple of variables $(\mathbf{c}_1, \ldots , \mathbf{c}_K)$ instead of a single variable.
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Joint Optimization Problem}
+	%	
+	\small 
+	%	
+	\begin{itemize}
+		\item A \textbf{joint optimization problem}  is 
+		%
+		\begin{align*} 
+			%		\label{def:basic_opt_problem}
+			%	q
+			&\mbox{minimize} \quad f((\thetab^{(1)},\ldots,\thetab^{(m)})) \\
+			&\mbox{with}  \quad \qquad (\thetab^{(1)},\ldots,\thetab^{(m)})	\in \Theta = \Theta_1 \times \ldots \times \Theta_m
+		\end{align*}
+		%
+		\pause \item In principle, can be modeled by the \textbf{basic optimization problem} as well:
+		%
+		\begin{center} 
+			%	q
+			$\min_{\thetab \in \Theta} \quad f(\thetab)  $
+		\end{center}
+		%
+		\pause \item  However, the join optimization problem formulation puts more emphasis on the occurring marginal optimization problems:
+%		
+	 	\begin{align*}
+%	 		
+	 		  f^{(i)}: &\Theta_i \to \R \\
+%	 		  
+					&\thetab^{(i)} \mapsto f( (\thetab^{(1)},\ldots,\thetab^{(i-1)},\thetab^{(i)},\thetab^{(i+1)},\ldots,\thetab^{(m)}) )
+%	 		
+	 	\end{align*}
+% 	
+		\item [$\leadsto$] Characteristics of those can be ``easily'' considered for optimization purposes.
+%		
+		\pause \item In the following, we consider the case $m=2$ and $\Theta_i \subset \R^{d_i},$ $i=1,2.$
+%		
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Joint Optimization Problem: Structural Properties}
+	%	
+	\small 
+	%	
+	\begin{itemize}
+		\item \textbf{Joint convexity:} A continuous differentiable $f:\Theta_1 \times \Theta_2 \to \R$ is jointly convex if: 
+		%
+		\footnotesize
+		\begin{align*} 
+%			
+			f(\tilde \thetab^{(1)},\tilde \thetab^{(2)}) \geq f(\thetab^{(1)},\thetab^{(2)}) + &(\nabla f(\thetab^{(1)},\thetab^{(2)}))^\top\left( (\tilde \thetab^{(1)},\tilde \thetab^{(2)}) -   (\thetab^{(1)},\thetab^{(2)}) \right), \\
+			&\forall (\tilde \thetab^{(1)},\tilde \thetab^{(2)}),(\thetab^{(1)},\thetab^{(2)}) \in \Theta_1 \times\Theta_2
+%			
+		\end{align*}
+		%
+		\small
+		\pause \item This coincides with the usual definition of convexity for $\thetab=(\thetab^{(1)},\thetab^{(2)}).$
+		%
+		\pause \item \textbf{Marginal convexity:} A continuous differentiable $f:\Theta_1 \times \Theta_2 \to \R$ is marginally convex in its $i$-th variable if $f^{(i)}:\Theta_i \to \R$ is convex (for each fixed choice of the remaining variables). 
+		
+		\pause \item E.g., for the first variable this means: For each \textbf{fixed} $\thetab^{(2)} \in \Theta_2$
+		%
+		\footnotesize
+		\begin{align*} 
+			%			
+			f(\tilde \thetab^{(1)},\thetab^{(2)}) \geq f(\thetab^{(1)},\thetab^{(2)}) + &(\nabla_{\thetab^{(1)}} f(\thetab^{(1)},\thetab^{(2)}))^\top\left( \tilde \thetab^{(1)} - \thetab^{(1)}   \right), \\
+			&\forall \tilde \thetab^{(1)},\thetab^{(1)} \in \Theta_1.
+			%			
+		\end{align*}
+		\small
+		%
+		\item Here, $\nabla_{\thetab^{(1)}} f(\thetab^{(1)},\thetab^{(2)})$ is the partial gradient of $f$  w.r.t.\ the variables in $\Theta_1.$
+		%		
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Joint and Marginal Convexity}
+	%	
+	\small 
+	%	
+	\begin{itemize}
+		\item If $f$ is jointly convex, then it is marginal convex in each of its variables.
+%		
+	
+		\begin{minipage}{0.6\textwidth}
+			\pause \item 	However, the other direction does not hold in general:
+			%
+			\begin{align*} 
+				%	
+				f: &\R \times \R \to \R		\\
+				&(\theta^{(1)},\theta^{(2)}) \mapsto \theta^{(1)}\cdot\theta^{(2)}
+				%			
+			\end{align*}
+		\end{minipage}
+		\begin{minipage}{0.3\textwidth}
+				\begin{figure}
+				\centering
+				\includegraphics[width=1.2\linewidth]{Pictures/joint_margin_convex}
+			\end{figure}
+		\end{minipage}
+
+		%
+		\pause \item $ \theta^{(1)} \mapsto \theta^{(1)}\theta^{(2)}$ is a linear function and therefore convex (same for $ \theta^{(2)} \mapsto \theta^{(1)}\theta^{(2)}$).
+		%
+		\pause \item The Hessian matrix of $f$ is 
+%		
+		$$	\nabla \nabla^\top f(\theta^{(1)},\theta^{(2)}) = \left(	\begin{array}{cc}
+			0 & 1 \\
+			1 & 0 
+		\end{array}		\right)	$$
+		%		
+		which is not positive semi-definite: $$(1,-1)\left(	\begin{array}{cc}
+			0 & 1 \\
+			1 & 0 
+		\end{array}		\right) \left(	\begin{array}{cc}
+		1 \\
+		-1
+	\end{array}		\right)	= -2.	$$
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Joint Optimization Problem: Structural Properties}
+	%	
+	\small 
+	%	
+	\begin{itemize}
+%		
+		\item It is straightforward to define similar structural properties for the marginal objective functions, which we encountered for the joint objective  function:
+%		
+%		\item \textbf{Joint convexity:} A continuous differentiable $f:\Theta_1 \times \Theta_2 \to \R$ is jointly convex if: 
+%		%
+%		\begin{align*} 
+%			%			
+%			f(\tilde \thetab^{(1)},\tilde \thetab^{(2)}) \geq f(\thetab^{(1)},\thetab^{(2)}) + &(\nabla f(\tilde \thetab^{(1)},\tilde \thetab^{(2)}))^\top\left(  (\thetab^{(1)},\thetab^{(2)}) - f(\tilde \thetab^{(1)},\tilde \thetab^{(2)}) \right), \\
+%			&\forall (\tilde \thetab^{(1)},\tilde \thetab^{(2)}),(\thetab^{(1)},\thetab^{(2)}) \in \Theta_1 \times\Theta_2
+%			%			
+%		\end{align*}
+%		%
+%		\pause \item This coincides with the usual definition of convexity for $\thetab=(\thetab^{(1)},\thetab^{(2)}).$
+		%
+		\pause \item \textbf{Marginal Strongly Convexity:} A continuous differentiable $f:\Theta_1 \times \Theta_2 \to \R$ is marginally $\alpha$-strongly convex in its $i$-th variable if $f^{(i)}:\Theta_i \to \R$ is $\alpha$-strongly convex (for each fixed choice of the remaining variables). 
+		
+		\pause \item Note that a function $f$ which is marginally $\alpha$-strongly convex in each of its variables is not necessarily convex. For example: $f(\theta^{(1)},\theta^{(2)}) = (\theta^{(1)})^2(\theta^{(2)})^2$
+		
+		\pause \item \textbf{Marginal Smoothness:} A continuous differentiable $f:\Theta_1 \times \Theta_2 \to \R$ is marginally $\beta$-smooth in its $i$-th variable if $f^{(i)}:\Theta_i \to \R$ is $\beta$-smooth (for each fixed choice of the remaining variables). 
+		
+		\pause \item Note that marginal smoothness does not coincide with coordinate $\betab$-smoothness, since the latter requires that the function is smooth in \emph{each} coordinate.
+		% 
+		%		
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Bistable Points}
+	%	
+	\small 
+	%	
+	\begin{itemize}
+		%		
+		\item \textbf{Marginally Optimal Variables:} A point $\overline{\thetab}^{(1)} \in \Theta_1$ is a marginally optimal variable with respect to $\thetab^{(2)}$ if $f((\overline{\thetab}^{(1)},\thetab^{(2)})) \leq f((\thetab^{(1)},\thetab^{(2)}))$ for each $\thetab^{(1)} \in \Theta_1.$
+%		
+		\begin{minipage}{0.5\textwidth}
+		\pause Abbreviation: $\overline{\thetab}^{(1)} \in \mathrm{mOPT}_{f^{(1)}}(\thetab^{(2)}).$ \\
+		Similarly: $\overline{\thetab}^{(2)} \in \mathrm{mOPT}_{f^{(2)}}(\thetab^{(1)}).$
+%		
+		\pause \item \textbf{Bistable Point:} A point $(\thetab^{(1)},\thetab^{(2)}) \in \Theta_1 \times \Theta_2$ is \emph{bistable} if $\thetab^{(1)} \in \mathrm{mOPT}_{f^{(1)}}(\thetab^{(2)})$ and $\thetab^{(2)} \in \mathrm{mOPT}_{f^{(2)}}(\thetab^{(1)}).$
+		\pause \item[$\leadsto$] Both variables are marginally optimal with respect to each other.
+%
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+					\pause  \begin{figure}
+				\centering
+				\includegraphics[width=1.3\linewidth]{Pictures/Bistable_points}
+				%			\caption{}
+				%			\label{fig:bistablepoints}
+			\end{figure}
+		\scriptsize
+		\begin{center}
+			Let $\tilde f^{(1)}(\tilde \thetab^{(1)}) = f(\tilde \thetab^{(1)}, \mathrm{mOPT}_{f^{(2)}}(\tilde \thetab^{(1)}))$ and 
+			$\tilde f^{(2)}(\tilde \thetab^{(2)}) = f(\mathrm{mOPT}_{f^{(1)}}(\tilde \thetab^{(2)}),\tilde \thetab^{(2)})$
+		\end{center}
+		\small
+		\end{minipage}
+%		
+		\pause  \item $f$ jointly convex = All bistable points are globally optimal
+		
+		
+		\pause  \item Marginal convexity in each variable = All bistable points are stationary points
+		%		
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{General Alternating Minimization}
+	%	
+	\small 
+	%	
+	\begin{itemize}
+		%		
+		\item \textbf{Idea:} Minimize joint objective function by minimizing one marginal objective function at a time
+		
+		\pause \item[$\leadsto$] \textbf{General alternating minimization} method:
+%		
+		\begin{align*}
+%			
+			&\mbox{Initialize $\thetab_0^{(1)},\thetab_0^{(2)}$} \\
+			&\mbox{for $t=0,1,\ldots$ do} \\
+			&\quad \thetab_{t+1}^{(1)} \leftarrow \texttt{Optim}(f^{(1)},\Theta_1,\thetab_t^{(2)})	 \\
+			&\quad \thetab_{t+1}^{(2)} \leftarrow \texttt{Optim}(f^{(2)},\Theta_2,\thetab_t^{(1)})	 
+		\end{align*}
+%		
+		\pause \item Here, $\texttt{Optim}(g,\tilde \Theta, \bar \thetab)$ is an optimization method (e.g., gradient descent, Newton, ...) that is applied on some function $g$ with solution space $\tilde  \Theta$ and depends on $\bar \thetab.$
+		
+		\pause  \item  Coordinate descent with round-robin coordinate choice is essentially a generalized alternating minimization method.
+%		
+		%		
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{General Alternating Minimization}
+	%	
+	\small 
+	%	
+	\begin{itemize}
+		%		
+%		\item \textbf{Idea:} Minimize joint objective function by minimizing one marginal objective function at a time
+		
+		\begin{minipage}{0.5\textwidth}
+			\item  \textbf{General alternating minimization:} 
+%			
+			\begin{align*}
+				%			
+				&\mbox{Initialize $\thetab_0^{(1)},\thetab_0^{(2)}$} \\
+				&\mbox{for $t=0,1,\ldots$ do} \\
+				&\quad \thetab_{t+1}^{(1)} \leftarrow \texttt{Optim}(f^{(1)},\Theta_1,\thetab_t^{(2)})	 \\
+				&\quad \thetab_{t+1}^{(2)} \leftarrow \texttt{Optim}(f^{(2)},\Theta_2,\thetab_t^{(1)})	 
+			\end{align*}
+			%		
+
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+%			
+			\begin{figure}
+				\centering
+				\includegraphics[width=1.4\linewidth]{Pictures/gam_iteration}
+%				\caption{}
+%				\label{fig:gamiteration}
+			\end{figure}
+%			
+		\end{minipage}
+%		
+		\item Theoretical guarantees if  $\texttt{Optim}(g,\tilde \Theta, \bar \thetab) = \arg\min_{\tilde \thetab \in \tilde \Theta} g(\tilde \thetab ;\bar \thetab)$: 
+		\begin{itemize}
+%			
+			\pause \item Always converges to a bistable point.
+%
+			\pause \item $f$ jointly convex, continuously differentiable, marginally smooth in each variable and good enough initialization, then rate of convergence $O(1/T).$ 
+%			
+			\pause \item $f$ marginally strongly convex, continuously differentiable, marginally smooth in each variable and good enough initialization \textbf{and a ``bistability property''}, then rate of convergence $O(\exp(-T)).$ 
+%			
+		\end{itemize}
+		%		
+		\item[]\item[]\item[]
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}

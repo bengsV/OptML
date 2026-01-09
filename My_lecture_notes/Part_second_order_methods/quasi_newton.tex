@@ -1,0 +1,207 @@
+
+
+
+As already indicated in the last section, one downside of Newton's method is its computational complexity.
+%
+In the following, we will see how this computational complexity can be reduced.
+%
+For this purpose, we will consider another method to find the root of a function $F,$ namely the secant method.
+
+
+\paragraph{Secant method.}
+%
+Suppose the function $F$ of which we want to find the root is univariate, then Newton's Raphson methods is
+%
+\begin{align*}\tag{\eqref{def:univariate_newton_raphson}}
+	%	
+	\theta_{t+1} = \theta_t - F(\theta_t)/ (\nabla F(\theta_{t})).
+	%	
+\end{align*} 
+%
+Now, let us replace the derivative $\nabla F(\theta_{t})$ with its finite difference approximation\footnote{Recall that $\nabla F(\theta_{t}) = \lim_{\theta \to \theta_t} \frac{F(\theta_t) - F(\theta)}{\theta_t - \theta}.$}
+%
+$$	\frac{F(\theta_t) - F(\theta_{t-1})}{\theta_t - \theta_{t-1}},	$$
+%
+which is close to $\nabla F(\theta_{t})$ if $\theta_t$ and $\theta_{t-1}$ are close to each other.
+%
+With this, we get 
+%
+\begin{align}\label{def:univariate_secant_method}
+	%	
+	\theta_{t+1} = \theta_t - \frac{(\theta_t - \theta_{t-1}) }{F(\theta_t) - F(\theta_{t-1})} F(\theta_t).
+	%	
+\end{align} 
+%
+This is the secant method (for a univariate $F$) which approximates the steps of the Newton-Raphson methods, as we expect that consecutive iterates $\theta_{t-1}$ and $\theta_t$ become closer and closer, so that the term in the denominator approximates the derivative more and more accurate.
+
+We can illustrate in a picture what happens in each iteration: The method constructs in each step the secant between  $\theta_{t-1}$ and $\theta_t$, i.e., a line from  $(\theta_{t-1},F(\theta_{t-1}))$ to $(\theta_t,F(\theta_t)).$  The next iteration step $\theta_{t+1}$ is then the point where the secant intersects the $x$-axis. 
+
+\begin{figure}[ht!]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/Secant_method}
+\end{figure}
+
+Note that unlike Newton-Raphson method the secant method does not the derivative of $F.$
+%
+
+
+\paragraph{Secant method for optimization.}
+%
+Of course, we are actually interested in finding a minimum of an objective function $f$ rather than the the root of some function. 
+%
+However, following the same idea on how we defined Newton's method for optimization, we make the substitution $F \leftarrow \nabla f,$ so that the secant method for optimization (for a univariate $f$) is
+%
+\begin{align}\label{def:univariate_secant_method_optim}
+	%	
+	\theta_{t+1} = \theta_t - \frac{(\theta_t - \theta_{t-1}) }{\nabla f(\theta_t) - \nabla f(\theta_{t-1})} \nabla f(\theta_t).
+	%	
+\end{align} 
+%
+Note again that unlike Newton's method the secant method does not the second derivative of $f.$
+%
+If we denote $$ H_t =  \frac{\nabla f(\theta_t) - \nabla f(\theta_{t-1})}{\theta_t - \theta_{t-1}}$$ 
+we have the following approximate relations:
+%
+\begin{align} \label{def_univariate_secant_condition}
+	\begin{split}
+		%	
+		&H_t  \approx \nabla \nabla^\top f(\theta_t) \\
+		%	
+		&\nabla f(\theta_t) - \nabla f(\theta_{t-1}) = H_t(\theta_t - \theta_{t-1}) \approx \nabla \nabla^\top f(\theta_t)(\theta_t - \theta_{t-1}),
+		%	
+	\end{split}
+\end{align}
+%
+where the latter is called the \emph{secant condition.}
+%
+Thus, Newton's (univariate) method is
+%
+\begin{align} \label{def:univariate_newton_optimization}
+	%	
+	\theta_{t+1} = \theta_t - ( \nabla \nabla^\top f(\theta_{t})   )^{-1} \nabla f(\theta_t),
+	%	
+\end{align}
+%
+while the (univariate) secant method is 
+%
+\begin{align}\label{def:univariate_secant_method_optim_alt_repr}
+	%	
+	\theta_{t+1} = \theta_t - H_t^{-1} \nabla f(\theta_t).
+	%	
+\end{align} 
+%
+Note that there is actually only one number $H_t$ such that the univariate secant condition \eqref{def_univariate_secant_condition} is fulfilled. 
+
+
+\paragraph{Quasi-Newton methods.}
+%
+We can easily generalize the idea of the secant method to the multivariate case:
+%
+\begin{align}\label{def:multivariate_secant_method}
+	%	
+	\thetab_{t+1} = \thetab_t - \mathbf{H}_t^{-1} \nabla f(\thetab_t),
+	%	
+\end{align} 
+%
+where $\mathbf{H}_t \in \R^{d \times d}$ is a symmetric matrix that satisfies the $d$-dimensional secant condition
+\begin{align} \label{def:multivariate_secant_condition}
+		%	
+		&\nabla f(\thetab_t) - \nabla f(\thetab_{t-1}) = \mathbf{H}_t(\thetab_t - \thetab_{t-1}).
+\end{align}
+%
+Unlike the univariate case, however, there is in general not a unique matrix $\mathbf{H}_t$  such that \eqref{def:multivariate_secant_condition} is fulfilled, as the system is underdetermined.
+%
+Indeed, $\mathbf{H}_t$ needs to be symmetric, so that this reduces the number of unknowns to $d(d+1)/2,$ but there are only $d$ equality constraints.
+
+As there are different ways to come up with a matrix $\mathbf{H}_t$ that satisfies \eqref{def:multivariate_secant_condition}, the iteration procedure in fact leads to a family of optimization methods that are called \emph{Quasi-Newton} methods.
+%
+This name is justified: If $f$ is twice continuously differentiable, then the first order Taylor approximation of $\nabla f$ gives us
+%
+$$  \nabla f(\thetab_t) - \nabla f(\thetab_{t-1})  \approx \nabla \nabla^\top f(\thetab_t)(\thetab_t - \thetab_{t-1}). $$
+% 
+Thus, if we have a matrix $\mathbf{H}_t$ that satisfies the secant condition in \eqref{def:multivariate_secant_method} we might expect that $\mathbf{H}_t \approx \nabla \nabla^\top f(\thetab_t)$ and the iteration procedure in \eqref{def:multivariate_secant_method} approximates Newton's method in \eqref{def:multivariate_newton_optimization}.
+%
+% 
+
+While it is tempting to believe that Newton's method is quite naturally also a Quasi-Newton method, this is in general not true. 
+%
+Indeed, this is only true if and only if $f$ is of the form as in \eqref{def_non_degenerate_quadratic_form}. 
+%
+Quasi-Newton methods thus do not generalize Newton's method, but rather represent a family of related algorithms.
+
+
+\paragraph{Greenstadt's family.}
+%
+One idea to obtain computationally cheap matrices $\mathbf{H}_t$'s that satisfy the secant condition in \eqref{def:multivariate_secant_method} are those for which  $\mathbf{H}_t \approx \mathbf{H}_{t-1}$ and consequently $ \mathbf{H}_t^{-1} \approx  \mathbf{H}_{t-1}^{-1}.$
+%
+This idea goes back to John Greenstadt in the 1970's.
+%
+A very simple starting point is to assume
+%
+\begin{align} \label{def:Greenstadt_simple_update}
+%	
+	\mathbf{H}_t^{-1} = \mathbf{H}_{t-1}^{-1} + \mathbf{E}_t
+%	
+\end{align}
+%
+for some error matrix $\mathbf{E}_t \in \R^{d \times d},$ and then to minimize the overall error, while making sure that $\mathbf{H}_t$ still satisfies the secant condition.
+%
+Depending on how you measure the error, you get a quasi-Newton method accordingly. 
+%
+In general, Greenstadt suggested to use 
+%
+\begin{align*}
+%	
+	\|A \mathbf{E}_t A^\top  \|^2
+%	
+\end{align*}
+%
+for some fixed invertible transformation matrix $A \in \R^{d \times d}.$
+% 
+Here, the Frobenius norm of a matrix is used.
+%
+Taking this into account one solves in each iteration the following constrained minimization problem:
+%
+\begin{align*}
+%	
+		\min_{\mathbf{E}_t} \ &\|A \mathbf{E}_t A^\top  \|^2 \\
+%		
+		&\mbox{s.t.} \ \mathbf{E}_t(\nabla f(\thetab_t) - \nabla f(\thetab_{t-1})) = (\thetab_t - \thetab_{t-1}) - \mathbf{H}_t^{-1}(\nabla f(\thetab_t) - \nabla f(\thetab_{t-1})) \\
+		&\mbox{and}  \ \mathbf{E}_t^\top = \mathbf{E}_t
+%	
+\end{align*}
+%
+It turns out that this minimization problem has a closed form solution
+%
+\begin{align} \label{def:Greenstadt_error_matrix}
+	%	
+	\begin{split}
+		%		
+		\mathbf{E}_t = \frac{1}{\mathbf{y}^{\top} M \y}\left(\boldsymbol{\sigma} \y^{\top} M\right. & +M \y \boldsymbol{\sigma}^{\top}-\mathbf{H} \y \y^{\top} M-M \y \y^{\top}  \mathbf{H} \\
+		& \left.-\frac{1}{\mathbf{y}^{\top} M \y}\left(\mathbf{y}^{\top} \boldsymbol{\sigma}-\mathbf{y}^{\top} \mathbf{H} \mathbf{y}\right) M \y \y^{\top} M\right),
+		%		
+	\end{split}
+	%	
+\end{align}
+where
+$$
+\begin{aligned}
+	M & := (A^\top A)^{-1} \\
+	\mathbf{H} & :=\mathbf{H}_{t-1}^{-1}, \\
+	\mathbf{H}^{\prime} & := \mathbf{H}_t^{-1}, \\
+	\boldsymbol{\sigma} & :=\thetab_t- \thetab_{t-1}, \\
+	\mathbf{y} & :=\nabla f\left(\thetab_t\right)-\nabla f\left(\thetab_{t-1}\right).
+\end{aligned}
+$$ 
+% 
+
+Thus, if we use $M =   \mathbf{H}_t^{-1},$ then \eqref{def:Greenstadt_error_matrix} boils down to
+%
+$$ \mathbf{E}_t =\frac{1}{\mathbf{y}^{\top} \boldsymbol{\sigma}}\left(- \mathbf{H} \mathbf{y} \boldsymbol{\sigma}^{\top}-\boldsymbol{\sigma} \mathbf{y}^{\top} \mathbf{H}+\left(1+\frac{\mathbf{y}^{\top} \mathbf{H} \mathbf{y}}{\mathbf{y}^{\top} \boldsymbol{\sigma}}\right) \boldsymbol{\sigma} \boldsymbol{\sigma}^{\top}\right)$$
+%
+and the corresponding Quasi-Newton method is the BFGS method (named after Broyden, Fletcher, Goldfarb and Shanno).
+%
+Its iteration costs are $O(d^2)$ as only matrix-vector multiplications and outer-product computations need to be carried out.
+
+The L-BFGS method improves upon this by using only information from the previous $k$ iterations, for some small value of $k$, and ``forget'' anything older. 
+% 

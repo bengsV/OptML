@@ -1,0 +1,297 @@
+\normalsize
+	\begin{itemize}
+%		
+		\item \textbf{Probability space.} A probability space is a triple $(\Omega,\F,\P)$ which is modeling a specific random experiment/process.
+%		
+		The components are
+%		
+		\begin{itemize}
+%			
+			\item a sample space $\Omega,$ which is the set of all possible outcomes of the random process modeled by the probability space.
+%			
+			\item a $\sigma$-algebra $\F,$ which is a family of sets representing the allowable events of the random process modeled by the probability space.
+			In particular, each set in $\F$ is a subset of the sample space $\Omega.$
+%
+			\item a probability function $\P,$ which assigns each allowable event  a probability value, i.e., $\P:\F\to[0,1].$ It satisfies the following axioms of probability:
+%			
+			\begin{itemize}
+%				
+				\item  \emph{Completeness ---} $\P(\Omega)=1,$  the probability that at least one of the possible outcomes in the entire sample space will occur is 1.
+%				
+				\item  \emph{$\sigma$-additivity ---} For any finite or countably infinite sequence of mutually disjoint events $E_1,E_2,\ldots,$ it holds that
+%				
+				$$\P(\cup_{i\geq1}  E_i) = \sum\nolimits_{i\geq 1} \P(E_i).$$
+%
+			\end{itemize}
+%
+		\end{itemize}
+%		
+		\item Examples.
+%		
+		\begin{itemize}
+%			
+			\item \emph{Coin Tossing ---} Possible samples are $\Omega=\{\texttt{H},\texttt{T} \}$ with \texttt{H} resp.\ \texttt{T} representing ''heads'' resp.\ ''tails''. The allowable events are contained in $\F=\{\varnothing,  \{\texttt{H}\} , \{\texttt{T}\}, \{\texttt{H},\texttt{T}\}  \}.$ If the coin is fair, then $\P(\texttt{H})=\P(\texttt{T})=1/2.$
+%			
+			\item \emph{Dice Rolling---} Possible samples are $\Omega=\{1,2,3,4,5,6\}.$  The allowable events are contained in $2^\Omega,$ i.e., the power set of $\Omega.$
+			If the dice is fair, then $\P(i)=1/6$ for $i=1,\ldots,6.$
+%			
+		\end{itemize}
+%
+		\item \textbf{Further properties.} For any probability space $(\Omega,\F,\P)$ the following properties hold
+%		
+		\begin{itemize}
+%			
+			\item \emph{Monotonicity ---} $A,B\in \F,$ and $A\subset B,$ then $\P(A)\leq \P(B).$
+%			
+			\item \emph{Union bound ---}  For any finite or countably infinite sequence events $E_1,E_2,\ldots,$ 
+%			
+			$$\P(\cup_{i\geq1}  E_i) \leq \sum\nolimits_{i\geq 1} \P(E_i).$$
+%			
+		\end{itemize}
+%
+		 
+		\item \textbf{Independence of events.} 
+%		
+		\begin{itemize}
+%		
+			\item 		Two events $A,B\in \F$ are \emph{independent} iff $\P(A \cap B)=\P(A)\P(B).$
+%			
+			\item Events $E_1,\ldots,E_n \in \F$ are called \emph{pairwise independent} iff any pair $E_i,E_j$ with $i \neq j$ is independent.
+%	
+			\item Events $E_1,\ldots,E_n \in \F$ are called \emph{mutually independent} iff for any  subset $I \subset \{1,\ldots,n\}$ it holds that  $\P(\bigcap_{i \in I} E_i )= \prod_{i \in I}\P(E_i).$
+%		
+		\end{itemize}
+%		
+		Note that pairwise independence does not imply mutual independence!
+%
+	\item \textbf{Conditional probability.} The \emph{conditional probability} that event $A\in \F$ occurs given that event $B\in\F$ occurs is $\P(A|B)= \frac{\P(A\cap B)}{\P(B)}.$ The conditional probability is well-defined only if $\P(B) > 0.$
+%	
+	\item \textbf{Bayes rule.} For two events $A,B\in \F$  it holds that $\P(A|B)=\frac{\P(B|A) \P(A)}{\P(B)}.$
+%
+	\item \textbf{The law of total probability.} Let $E_1,\ldots,E_n \in \F$  be mutually disjoint events, such that $\cup_{i=1}^n E_i = \Omega,$ then $ \forall A\in \F,$ {\scriptsize  $\P(A) = \sum_{i=1}^n \P(A \cap E_i) = \sum_{i=1}^n \P(A | E_i) \P(E_i).$}
+%	
+	\item \textbf{Random variables.} A random variable $X$ on a sample space $\Omega$ is a real-valued function on $\Omega,$ that is $X:\Omega \to \R.$ The following observations can be made:
+%
+	\begin{itemize}
+%		
+		\item 	A random variable defines a probability space $(\Omega_X,\F_X,\P_X)$ with $\Omega_X= Im(X)$ and $\P_X(A)=\P(\{\omega\in\Omega \, | \, X(\omega) \in A \})$ for any $A\subset \Omega_X.$ Usually, one writes just $\P(X\in A)$ to denote the latter term, which is the \emph{probability distribution of $X$.}\\
+		
+		{\footnotesize (Technical remark: $\F_X$ is usually the Borel-$\sigma$-algebra on $\R$.)}
+		%	
+		\item In practical applications oftentimes the original probability space $(\Omega,\F,\P)$ is not the interesting object, but rather the induced probability space by $X.$ 
+%		
+		One is rather interested in the probability of the outcome of the random variable:
+%		
+		\begin{itemize}
+%			
+			\item \emph{Coin tossing ---} Let $X$ be the random variable counting the number of tails after 100 flips.
+%			
+%			The 
+%			
+			\item \emph{Financial market ---} Let $X_t$ be the  price of some asset in a future time $t.$
+%			
+%			
+		\end{itemize}
+%	
+	 
+%
+	\item Functions of random variables are again random variables, i.e., if $f:\R \to \R$ is some function, then $Z=f(X)$ is also a random variable.\\
+%	
+	{\footnotesize (Technical remark: to be rigorously one has to require that the function is measurable.)}
+%	
+	\item Identical distributed --- Two random variables $X$ and $Y$ are identical distributed if their probability distributions coincide, i.e., $\P_X = \P_Y.$ 
+%		
+	\item The \emph{cumulative distribution function} of a random variable  determines the probability that the random variable will take a value smaller than or equal a specific value.
+%	\\
+	More specifically, $F_X:\R \to [0,1]$ with $F_X(x) := \P(X \leq x)$ for any $x\in \R$ is the cumulative distribution function of the random variable $X.$
+%
+	\end{itemize}
+%	
+	\item One distinguishes between two types of random variables:
+%	
+	\begin{itemize}
+%		
+		
+		\item A \emph{discrete random variable} is a random variable that can take only a finite or countably
+		infinite number of values. Its probability distribution is determined by the \emph{probability mass function}  which assigns a probability to each value in the image of $X.$
+		%	
+		\item A \emph{continuous random variable} is a random variable which can take uncountably
+		infinite number of values. Usually its probability distribution is determined by a \emph{density function,} which assigns probabilities to intervals of the image of $X.$
+%		
+	\end{itemize}
+%
+	 
+	\item \textbf{Independence of random variables.}  
+	\begin{itemize}
+%		
+		\item 	Two discrete random variables X and Y are independent iff for any $x\in Im(X),y\in Im(Y)$ it holds that $	\P(X=x, Y=y) =	\P(X=x)\P(Y=y).$
+		%	
+		\item Discrete random variables $X_1, \ldots, X_n$ are pairwise independent iff for any pair $i,j$ and any $x_i\in Im(X_i),x_j\in Im(X_j)$ it holds that $	\P(X_i=x_i, X_j=x_j) =	\P(X_i=x_i)\P(X_j=x_j).$
+		%		
+		\item Discrete random variables  $X_1, \ldots, X_n$ are mutually independent iff for any subset $I \subset \{1,\ldots,n\}$ it holds that $	\P( \bigcap_{i \in I} X_i=x_i ) =	\prod_{i \in I}\P(X_i=x_i).$
+%		
+	\end{itemize}
+%
+	Similar to independence of events, pairwise independence of random variables does not imply their
+	mutual independence. If we say that random variables are independent without further specifications we
+	are referring to mutual independence.
+%
+	 
+%
+	\item Some important properties and concepts with respect to independence are:
+%	
+	\begin{itemize}
+		%		
+		\item The iid assumption --- Random variables  $X_1, \ldots, X_n$ are called  \emph{independent and identically distributed} (iid) iff they are mutually independent and each random variable has the same probability distribution as the others.
+		%		
+		\item Independence under transformations --- Let $X$ and $Y$ be independent random variables and $f,g:\R \to \R$ are functions. Then, $f(X)$ and $g(Y)$ are independent as well. \\
+%		\\
+		{\footnotesize (Technical remark: to be rigorously one has to require that both functions $f,g$ are measurable.)}
+		%		
+	\end{itemize}
+%
+
+%
+
+	 
+%
+	\item \textbf{Expected value/Expectation.} Expectation is the most basic characteristic of a random variable. Let $X$ be a discrete random variable and let $\X$ be the set of all possible values that it can take. The expectation of $X$, denoted by $\E(X),$ is given by
+%	
+	$$	\E(X) = \sum_{x \in \X} x \, \P(X=x).	$$
+%	
+	The expected value is finite if $ \sum_{x \in \X} |x| \, \P(X=x)$ converges, otherwise the expected value is unbounded.
+%	
+	Some important properties of the expected value are:
+%
+	\begin{itemize}
+%		
+		\item Linearity --- For any constants $c_1,c_2 \in \R$ and any pair of random variables $X$ and $Y$ it holds that $ \E(c_1 X + c_2 Y) = c_1 \E(X) + c_2 \E(Y).$
+%		
+		\item Independence --- If $X$ and $Y$ are independent random variables, then $\E(XY)=\E(X)\E(Y).$
+%		
+		\item Monotonicity --- If $X$ and $Y$ are random variables, such that $X \leq Y,$ then $\E(X) \leq \E(Y).$
+%		
+		\item Transformations --- If $f:\R \to \R$  is a function and $X$ is a discrete random variable, then the expectation of $f(X)$ is given by
+%		
+		$\E(f(X)) = \sum_{x \in \X} f(x) \, \P(X=x).  $ \\
+%		
+		{\footnotesize (Technical remark: to be rigorously one has to require that the function is measurable.)}
+%
+		\item Jensen's inequality ---
+		If $X$ is a random variable and $f:\R \to \R$ a convex function. Then $f(\E[X]) \leq \E[f(X)]$.
+%		
+		\item Hoeffding's Lemma --- Let $X$ be a random variable with $a \leq X \leq b$. Then for any $s \in \R$, 
+		\begin{align*}
+		%			
+		\log \Big(\E\big(\exp(sX)\big)\Big) \leq s \E (X) + \frac{s^2(b-a)^2}{8}.
+		%			
+		\end{align*} 
+%
+	\end{itemize}
+%
+	%\begin{frame} [plain]
+	%\centering{\huge\textbf{\textcolor{hniblue}{ Revision: Conditional probabilities and conditional expectation }}}
+	%\end{frame}
+	
+		%
+		\item \textbf{Conditional probability.} Let $X$ and $Y$ be (discrete) random variables. Then,
+		%		
+		$$	\P(X=x | Y=y), \quad x\in Im(X),y\in Im(Y),		$$
+		%		
+		is called the conditional probability of $X$ given $Y=y.$\\
+		%		
+		\emph{Interpretation:} The probability that $X$ takes the value $x$ under the condition that $Y$ takes the value $y.$
+		%		
+		\item If $X$ and $Y$ are independent then
+		%		\\
+		$$  \P(X=x | Y=y) = P(X=x), \quad x\in Im(X),y\in Im(Y).	 $$
+
+		%
+		\item \textbf{Conditional expected value/expectation.} Let $X$ and $Y$ be  (discrete) random variables, then the conditional expectation of $X$ given $Y=y$, denoted by $\E(X|Y=y),$ is given by
+		%	
+		$$	\E(X|Y=y) = \sum_{x \in Im(X)} x \, \P(X=x|Y=y).	$$
+		%	
+		The conditional expected value is finite if $ \sum_{x \in  Im(X)} |x| \, \P(X=x|Y=y)$ converges, otherwise the conditional expected value is unbounded. \\
+		%	
+		\emph{Interpretation:} The expected value of $X$ under the condition that $Y=y$ holds.
+		%	
+		\item Note that $\E(X|Y=y)$ induces a mapping from $Im(Y)$ to $\R$ according to $y \mapsto \E(X|Y=y).$
+		%	
+		This function is called the conditional expectation of $X$ given $Y$ and simply denoted by $\E(X|Y)$ and is a random variable itself!
+		%
+		%
+		\item Some important properties of the conditional expected value are: For any random variables $X,Y,Z$ it holds
+		%
+		\begin{itemize}
+			%		
+			\item Linearity ---  For any constants $c_1,c_2 \in \R$  it holds that $ \E(c_1 X + c_2 Y | Z) = c_1 \E(X|Z) + c_2 \E(Y|Z).$
+			%		
+			\item Independence --- If $X$ and $Y$ are independent random variables, then $\E(X|Y)=\E(X).$
+			%		
+			%		
+			\item Transformations --- If $f:\R \to \R$  is a function and $X,Y$ are discrete random variables, then the conditional expectation of $f(X)$ given $Y=y$ is 
+			%		
+			$\E(f(X)|Y=y) = \sum_{x \in Im(X)} f(x) \, \P(X=x|Y=y).  $ \\
+			%		
+			{ (Technical remark: to be rigorously one has to require that the function is measurable.)}
+			%
+			\item Law of total expectation --- It holds that
+			$\E(\E(X|Y)) = \E(X)$. \\
+			{(Note: Here, the outer expectation on the left hand-side is taken with respect to the distribution of $Y$.)}
+			%		 
+			\item Tower property --- $ \E(\E(X|Y,Z)|Y) = \E(X|Y).$
+			%		
+		\end{itemize}
+		%
+
+%	
+	\item \textbf{Continuous random variables.} All derived concepts and properties for discrete random variables can also be derived for continuous random variables.
+%	
+	\item \textbf{Variance.} Variance is the second most basic characteristic of a random variable. The variance of a random variable $X$ (discrete or continuous), denoted by $\Var(X)$, is defined by
+	$$  \Var(X) = \E( (X-\E(X))^2) = \E(X^2) - (\E(X))^2.$$ 
+%	
+	The variance is finite if $\E(X^2)$ is finite.
+%
+	Some important properties are:
+	%	
+	\begin{itemize}
+		%		
+		\item Quadratic scaling --- Let $a\in \R$ and $X$ a random variable, then $\Var(aX) =a^2 \Var(X).$
+%		
+		\item Translation-invariance  --- Let $b\in \R$ and $X$ a random variable, then $\Var(b+X) =  \Var(X).$
+%		
+		\item Sums of iid random variables --- Let $X_1,\ldots,X_n$ be iid random variables, then
+		$	\Var(X_1+\ldots+X_n) = \Var(X_1)+ \ldots +\Var(X_n).		$
+		%		
+	\end{itemize}
+	
+%	
+	\item \textbf{Multivariate random variables.} Finally, all these concepts and properties can be extended to multivariate random variables which are taking values in $\R^d.$
+%
+	\item \textbf{Gaussian random variables.} A very important example of a multivariate distribution is the \emph{multivariate Gaussian distribution} with mean vector $\mu \in \R^d$ and covariance matrix $\Sigma \in \R^{d \times d}$  has the density function
+		%	
+		$$  f(x) =  \frac{1}{(2\pi)^{d/2}\sqrt{\det(\Sigma)}}	\, \exp\Big(	- \frac12 {\color{blue} (x-\mu)^\top \Sigma^{-1} (x-\mu)}		\Big), \quad x\in \R^d.	$$
+		%
+	We write   $X \sim\texttt{N}(\mu,\Sigma)$ if $X$ is multivariate Gaussian distributed with mean vector $\mu \in \R^d$ and covariance matrix $\Sigma \in \R^{d \times d}.$ 
+%	
+	It holds that:
+%
+					\begin{itemize}	
+						\begin{minipage}{0.5\textwidth}
+				%			
+				\item Most of the mass of $X$ is lying inside the ellipsoid {\color{blue} $\mathcal{E}(\Sigma^{1/2},\mu) $}.	
+				%			
+				\item The axes of the ellipsoid are in the directions of the eigenvectors of $\Sigma$ and the length of the $j$-th longest axis is proportional to $\sqrt{\lambda_j},$ where  $\lambda_j$ is the $j$-th largest eigenvalue of $\Sigma.$
+							\end{minipage}
+			\begin{minipage}{0.3\textwidth}
+			%					\begin{figure}
+				%				\centering
+				\includegraphics[width=1.2\linewidth]{Pictures/error_ellipse_isocontours}
+				%			\caption{text}
+				%			\end{figure}
+		\end{minipage}		
+			\end{itemize}
+
+%
+	\end{itemize}
+%	

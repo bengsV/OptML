@@ -1,0 +1,2 @@
+\babel@toc {english}{}\relax 
+\beamer@sectionintoc {1}{Theory of convex functions}{1}{0}{1}

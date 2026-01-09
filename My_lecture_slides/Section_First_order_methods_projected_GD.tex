@@ -1,0 +1,535 @@
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ \nameref{sec_first_order_methods}: \\  Projected Gradient Descent}}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Projected Gradient Descent}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] 	What if the search space is constrained?
+			%    		
+			\item [(ii)] 	How can we modify the Gradient Descent algorithm for this case?
+			%		
+			\item [(iii)] 	Is there a price to pay?
+			%			 
+			%    		
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	
+	\footnotesize
+	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+		\item Yurii Nesterov. Introductory lectures on convex optimization: A basic course. Vol. 87. Springer Science \& Business Media, 2003.
+		%	
+		\item Stephen Boyd and Lieven Vandenberghe. Convex Optimization. Cambridge University Press. 2004.
+		%	 	
+		\item Dimitri Bertsekas. Convex Optimization Algorithms. Athena Scientific, 2015. 
+		%	
+		\item Guanghui Lan. Lectures on Optimization Methods for Machine Learning. 2019.
+		
+		\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+		
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+\begin{frame}  
+	\frametitle{\color{hniblue} Basic optimization problem: Recap}
+	%	
+	%
+	\begin{itemize}
+		%
+		\begin{minipage}{0.5\textwidth}
+		\item \textbf{Basic optimization problem}  is
+		%
+		\begin{align*} 
+			%		\label{def:basic_opt_problem}
+			%	q
+			&\mbox{minimize} \quad f(\thetab) \\
+			&\mbox{with}  \quad \qquad \thetab	\in \Theta
+		\end{align*}
+		\end{minipage}
+		%	
+		\begin{minipage}{0.4\textwidth}
+		\begin{figure}
+			\centering
+			\includegraphics[width=1.3\linewidth]{Pictures/constrained_optim}
+%			\caption{}
+%			\label{fig:constrainedoptim}
+		\end{figure}
+		\end{minipage}
+		
+		
+		\pause \item[] where 
+		
+		\begin{itemize}
+			%		
+			\pause \item $f: \Theta \to \R$ is the \textbf{target} or \textbf{objective function,} 
+			%		
+			\pause \item $\Theta$ is called \textbf{search space} or \textbf{solution space} or \textbf{parameter space,}  
+			%		
+			\pause \item elements $\thetab \in \Theta$ are \textbf{solution candidates}, \textbf{parameters} or  \textbf{variables}.
+			%		
+		\end{itemize} 
+		%
+		\pause \item \textbf{Goal:} Devise  ``cheap'' algorithms to approximate a minimizer of the basic optimization problem when it exists.
+		%
+		\pause \item \textbf{(Current) Solution:} Gradient Descent algorithm.
+		%	
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Recap}
+	\small
+	\begin{itemize}
+		%		
+		\item \textbf{Idea:} At the current position $\thetab_t$ take a step in a ``good'' direction:
+		%
+		\begin{align*} 
+			\tag{\ref{def_gradient_descent}}
+			%	
+			\thetab_{t+1} = \thetab_{t} - \gamma_t \nabla f(\thetab_{t}),
+			%	
+		\end{align*}
+		%
+		where $\gamma_t$ is the magnitude of the step size which is (usually) tending to zero.
+		%
+%		\pause \item  In machine learning contexts, the step size is also often called the learning rate.
+		%			
+		\pause \item The optimization algorithm specified by the iteration procedure in \eqref{def_gradient_descent} is called the \textbf{Gradient Descent.} The first iteration point $\thetab_0$ has to be chosen manually.
+%		
+		\begin{minipage}{0.5\textwidth}
+			\pause \item \textbf{Problem:} If $\Theta \subsetneq \R^d$ it could happen that $\theta_{t+1} \notin \Theta.$
+			\pause \item The same problem might occur for the subgradient descent algorithm.
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=1.4\linewidth]{Pictures/projected_gd_motivation}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+	\end{itemize}
+	%
+\end{frame}
+
+\begin{frame}
+	\frametitle{Gradient Descent: Constrained optimization example}
+	\small
+	\begin{itemize} 
+			%		
+			\item 	Consider the bivariate objective function $$f(\thetab) = 2(\thetab[1]-4)^2 + 3(\thetab[2]-3)^2$$ {\color{red} with the constraint $\thetab \in [0,5] \times [0,5] = \Theta.$}
+			%
+			\pause \item Let us choose as the starting point $\thetab_0 = (1,1)^\top$ and for the step size a constant step size of $\gamma_t = 0.35.$ \pause Then, the first iteration of the gradient descent will be
+			%
+			\begin{minipage}{0.5\textwidth}
+				$$ \underbrace{\left(	\begin{array}{c}
+						1 \\ 1
+					\end{array}		\right) - 0.35 \cdot \left(	\begin{array}{c}
+						-12 \\ -12
+					\end{array}		\right)}_{= \thetab_0 - \gamma \cdot \nabla f(\thetab_0)} = \underbrace{\left(	\begin{array}{c}
+					5.2 \\ 5.2
+				\end{array}		\right)}_{=\thetab_1}  $$
+			\end{minipage}
+			\begin{minipage}{0.4\textwidth}
+%				
+				\begin{figure} [ht]
+					\centering
+					\includegraphics[width=1.2\linewidth]{Pictures/gd_fail_constrained_optimization}
+					%		\caption{Gradient descent with fixed step size $\gamma_t=0.25$ for finding the minimum of $f(\thetab) = \thetab^2 + 5 \cdot \sin(\thetab).$ }
+					%		\label{fig:gradient-descent}
+				\end{figure}
+%				
+			\end{minipage}
+			%	
+			\pause \item Thus, $\thetab_1 \notin \Theta.$
+			\item[]
+			\item[]
+			\item[]
+		\end{itemize}
+		%	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Projected Gradient Descent: Idea}
+	\small
+	\begin{itemize} 
+		%			
+		\begin{minipage}{0.5\textwidth}
+		\item \textbf{Idea:} Project onto $\Theta$ after each iteration step!			\end{minipage}
+	\begin{minipage}{0.4\textwidth}
+	%				
+	\begin{figure} [ht]
+		\centering
+		\includegraphics[width=1.2\linewidth]{Pictures/projected_gd}
+		%		\caption{Gradient descent with fixed step size $\gamma_t=0.25$ for finding the minimum of $f(\thetab) = \thetab^2 + 5 \cdot \sin(\thetab).$ }
+		%		\label{fig:gradient-descent}
+	\end{figure}
+	%				
+\end{minipage}
+		%
+		\pause \item \textbf{(Euclidean) Projection:}
+					
+		The (Euclidean) \emph{projection} of a point $\thetab$ onto a set $\Theta$ is defined as 
+		%	
+		$$	\Pi_\Theta(\thetab) = \arg\min_{\thetab' \in \Theta} \norm{ \thetab - \thetab'}.	$$
+		%	
+		%	
+		\pause \item It is the closest point (in terms of the Euclidean distance) inside the set to a given point.
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%	
+\end{frame}
+
+%
+%\begin{frame} [plain]
+%	\centering{\huge\textbf{\textcolor{hniblue}{Revision: Lagrange Multipliers}}}
+%\end{frame}
+%
+%
+%\begin{frame} [allowframebreaks]
+%	\frametitle{Revision: Lagrange Multipliers} 
+%	%	
+%	\small
+%	\begin{itemize}
+%		\item Suppose  we have functions $f,g:\R^d \to \R$ (both continuous differentiable) and we want to minimize $f(\x)$ under the constraint that $g(\x)=c$ holds for some $c\in \R.$
+%		%	 gilt.
+%		\item A method to do so is to introduce first the so-called \emph{Lagrange function} given by 
+%		$$	\Lambda(\x,\lambda) = f(\x) + \lambda (g(\x) -c),$$
+%		%	
+%		where $\lambda$ is called the \emph{Lagrange multiplier.}
+%		%	
+%		\item Then, to find a potential maxima of the constrained optimization problem one solves the equation system given by
+%		%	
+%		{\footnotesize	\begin{align*} 
+%				%	\label{eq_lagrange}
+%				\nabla_{\x,\lambda} 	\Lambda(\x,\lambda) = \left(\begin{array}{c}
+%					\frac{\partial \Lambda}{\partial \x[1]} \\
+%					\vdots \\
+%					\frac{\partial \Lambda}{\partial \x[d]} \\
+%					\frac{\partial \Lambda}{\partial \lambda}
+%				\end{array}\right) = \left(\begin{array}{c}
+%					0 \\
+%					\vdots \\
+%					0 \\
+%					0
+%				\end{array}\right) \in \R^{d+1}.	
+%			\end{align*}	
+%		}
+%		%	, say $x^*$ and $\lambda^*,$
+%		\scriptsize
+%		\item Having found the solutions of the latter equation system one can check whether the solution is a maximum, minimum or saddle point by determining the definiteness of the Hessian matrix of the Lagrange function evaluated at the solutions. \\
+%		%	
+%		{\tiny (Technical remark: The definiteness test is slightly different in this case).}
+%		\item Intuitive explanation for the validity of the method:
+%		\begin{minipage}{.55\textwidth}
+%			\begin{itemize}
+%				\item In case of an optimum the gradients of both $f$ and $g$ need to be parallel vectors, but not necessarily of the same length:
+%				$\nabla \, f = - \lambda \nabla \, g$ and $\nabla \, g \neq 0.$
+%				
+%				\item [$\Rightarrow$] corresponds to the first $d$ equations in the system of equations above.
+%				\item Additionally, it should hold that $g(\x) =c.$ 
+%				\item [$\Rightarrow$] corresponds to the last  equation in the system of equations above. 
+%			\end{itemize}
+%			
+%		\end{minipage}
+%		\begin{minipage}{.35\textwidth}
+%			\begin{figure}
+%				\centering
+%				\includegraphics[width=0.95\linewidth]{Pictures/LagrangeMultipliers2D}
+%			\end{figure}
+%		\end{minipage}
+%		%
+%	\end{itemize}
+%	%	 
+%\end{frame}
+
+
+\begin{frame}
+	\frametitle{Projections: Example}
+	\footnotesize
+	\begin{itemize} 
+		%			
+			\item \textbf{Example:} Let $\Theta = \{ \thetab \in \R^d \, | \, \norm{\thetab} \leq B  \}$ be the Euclidean ball with radius $B>0.$ Then,
+			%
+			$$  \Pi_\Theta(\thetab) = \begin{cases}
+				% 	
+				\thetab, & \norm{\thetab}\leq B, \\
+				% 	
+				\frac{B \thetab}{\norm{\thetab}}, & \mbox{else,}
+				%	
+			\end{cases} = \frac{B}{\max{\{B,\norm{\thetab}\}}} \thetab. $$		
+%	 
+%		\pause \item ``Geometric'' proof: 
+%		
+%		\begin{itemize}
+%%			
+			\pause \item If $\thetab \in \Theta,$ i.e., $\norm{\thetab} \leq B,$ then $\thetab$ itself is the closest point to $\thetab$ in $\Theta.$
+%				
+			\pause \item If $\thetab \notin \Theta,$ then $\norm{\thetab} > B$ and we have to show that for any $\thetab' \in \Theta$ with $\thetab' \neq \frac{B \thetab}{\norm{\thetab}}:$
+%			
+			\begin{center}
+					$  \norm{\thetab}^2 -  2 \thetab^\top \thetab' + \norm{\thetab'}^2 = {\color{red} \norm{\thetab -\thetab'}^2 >  \norm{\thetab - 	\frac{B \thetab}{\norm{\thetab}} }^2 } = \norm{\thetab}^2 - 2B\norm{\thetab} + B^2 $
+			\end{center}
+			\pause Consider the difference between the LHS and the RHS:
+%			
+			\begin{align*}
+%				
+				2B \norm{\thetab} - 2 \thetab^\top \thetab' +  \norm{\thetab'}^2 - B^2 
+%				 
+				\pause &\geq  2B \norm{\thetab} - 2 \norm{ \thetab} \norm{\thetab'} +  \norm{\thetab'}^2 - B^2 \tag{Cauchy-Schwarz inequality: $\x^\top \y \leq \norm{\x}\norm{\y}$} \\
+%				
+				\pause &= 2 \norm{\thetab} (B -   \norm{\thetab'}) +  \norm{\thetab'}^2 - B^2 \\
+%				
+				\pause &> 2 B (B -   \norm{\thetab'}) +  \norm{\thetab'}^2 - B^2 \tag{Case: $\norm{\thetab} > B$} \\
+%				
+				\pause &= (\norm{\thetab} -B)^2 \pause \geq 0.
+%				
+			\end{align*}
+%			 the closest point $\thetab' \in \Theta$ to $\thetab$ will be $\frac{B \thetab}{\norm{\thetab}}$ as its norm is $B:$
+%%			
+%			\begin{align*}
+%%				
+%				\norm{\frac{B \thetab}{\norm{\thetab}}} = \frac{B}{\norm{\thetab}} \norm{\thetab} = B.
+%%				
+%			\end{align*}
+%%%			
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%	
+\end{frame} 
+%
+
+\begin{frame}
+	\frametitle{Projections: Properties}
+	\footnotesize
+	\begin{itemize} 
+%		
+		\item $\Theta$ is not always a ``nice'' subset in the sense that the projection can be given in a closed form, as in the previous example.
+		%
+		\pause \item In such cases, the projection might has to be calculated or approximated, which can be a computationally expensive undertaking depending on the characterization of $\Theta$.
+		%
+		\pause \item If $\Theta$ is a closed and convex set, then the projection is well-defined and unique.
+%		
+	\begin{minipage}{0.5\textwidth}
+	\pause \item \textbf{Pythagorean theorem.}
+	%	
+	Let $\Theta \subset \R^d$ be closed and convex, then for any $\thetab \in \Theta$ and any $\thetab' \in \R^d$ it holds that
+	%	
+	\begin{align*}
+		%		
+		\norm{\Pi_\Theta(\thetab')  - \thetab} \leq \norm{\thetab' - \thetab}.
+		%		
+	\end{align*}
+	%	 
+	%
+	\noindent That is, the projection of $\thetab'$ onto a convex set containing $\thetab$ is closer to $\thetab$ than $\thetab'$ itself. 
+\end{minipage}
+\begin{minipage}{0.4\textwidth}
+	%				
+	\begin{figure} [ht]
+		\centering
+		\includegraphics[width=1.6\linewidth]{Pictures/pythagorean_theorem} 
+	\end{figure}
+	%				
+\end{minipage}
+\item[]
+\item[]
+\item[]
+\end{itemize}
+%	
+\end{frame} 
+
+\begin{frame}
+	\frametitle{Projected Gradient Descent: Idea}
+	\footnotesize
+	\begin{itemize} 
+	\begin{minipage}{0.5\textwidth}
+	\item 	The projected gradient descent algorithm is simply introducing a projection step into the (plain) gradient descent algorithm: In each iteration $t=1,2,\ldots$ do
+	%
+	\begin{align*} 
+%		\label{def_projected_gradient_descent}
+		%	
+		\begin{split}
+			%		
+			\tilde{\thetab}_{t+1} &= \thetab_{t} - \gamma_t \nabla f(\thetab_{t}), \\
+			%		
+			\thetab_{t+1} &= \Pi_\Theta(\tilde{\thetab}_{t+1}).
+			%		
+		\end{split}
+		%	
+	\end{align*}	\end{minipage}
+	\begin{minipage}{0.4\textwidth}
+	%				
+	\begin{figure} [ht]
+	\centering
+	\includegraphics[width=1.2\linewidth]{Pictures/projected_gd}
+	\end{figure}
+	%				
+	\end{minipage}
+	%
+	\pause \item Only difference to gradient descent: After each iteration, we perhaps project the obtained iterate $\tilde{\thetab}_{t+1}$ back onto $\Theta.$
+	%
+	\pause \item In the unconstrained case, i.e., $\Theta = \R^d,$ 
+	\begin{center}		
+	 	projected gradient descent = gradient descent 
+	\end{center}
+%	
+	\pause \item We can combine it with subgradient descent as well: In each iteration $t=1,2,\ldots$ do
+%	
+		\begin{align*} 
+%			\label{def_projected_subgradient_descent}
+		%	
+		\begin{split}
+			%		
+			\z_t &\in \subg(f(\thetab_t)), \\
+			%		 
+			\tilde{\thetab}_{t+1} &= \thetab_{t} - \gamma_t \z_t, \\
+			%		
+			\thetab_{t+1} &= \Pi_\Theta(\tilde{\thetab}_{t+1}).
+			%		
+		\end{split}
+		%	
+	\end{align*}
+%
+	\item[]
+	\item[]
+	\item[]
+	\item[]
+%
+	\end{itemize}
+%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Projected Subgradient Descent: Analysis}
+	\tiny
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			\begin{align*} 
+				%	
+				&1. \qquad f(\thetab_t)  - f(\thetab^*) \leq \z_t^\top (\thetab_t - \thetab^*), \qquad \forall t=1,2,\ldots \tag{Definition of a subgradient \eqref{defi_subgradient}} \\
+				%	
+				\pause &2. \qquad \x^\top \y = \frac12\left(\norm{\x}^2 + \norm{\y}^2 - \norm{\x-\y}^2\right), \qquad \forall\x,\y \in \R^d  \tag{Fundamental Theorem of Optimization}\\
+				%	
+				\pause &3. \qquad \tilde \thetab_{t+1} = \thetab_{t} - \gamma_t  \z_t \ \Leftrightarrow \ \z_t = \nicefrac{\thetab_{t} - \tilde \thetab_{t+1}}{\gamma_t } \tag{Subgradient descent iteration} \\
+%				
+				\pause &4. \qquad
+					%	
+					\norm{\thetab_{t+1}  - \thetab^*} =	\norm{\Pi_\Theta(\tilde\thetab_{t+1})  - \thetab^*} \leq \norm{\tilde \thetab_{t+1} - \thetab^*}  \tag{Pythagorean theorem} 
+					%	 
+				%	
+			\end{align*}	
+	\end{minipage}}
+	%
+	\pause $\bullet$ With this, for all $t=0,1,2\ldots $
+	%		
+	\begin{align*}
+		%	
+		f(\thetab_t)  - f(\thetab^*) 
+		%	
+		\pause &\leq \z_t^\top (\thetab_t - \thetab^*) \tag{Using 1.} \\
+		%	
+		\pause &=   \frac{(\thetab_{t} - \tilde \thetab_{t+1} )^\top}{\gamma_t } (\thetab_t - \thetab^*) \tag{Using  3.} \\
+		%	
+		\pause &=   \frac{    \norm{\thetab_{t} - \tilde  \thetab_{t+1}}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\tilde  \thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }   \tag{Using 2.\ with $\x \leftarrow \thetab_{t} - \tilde \thetab_{t+1} $ and $\y \leftarrow \thetab_t - \thetab^*$} \\
+		%	
+		\pause &=  \frac{    \norm{ \gamma_t \, \z_t}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\tilde  \thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  \tag{Using 3.}\\
+		%	
+		\pause &\leq \frac{    \norm{ \gamma_t \, \z_t}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{ \thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  \tag{Using 4.}
+		%	
+	\end{align*}
+	%
+	\pause $\bullet$ Now follow the lines of analysis for the plain gradient descent.
+	%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Projected Subgradient Descent: Average error bounds}
+	\footnotesize
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%	
+			\begin{align*}  
+				%				
+				&\mbox{$L$-Lipschitz continuity:\qquad }	&&| f(\thetab') - f(\thetab) | \leq L \norm{\thetab- \thetab'},   \quad \forall \thetab,\thetab'\in \Theta \\
+				%	
+				&\mbox{$\alpha$-strong convexity:\qquad }	&&f(\thetab') \geq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta \\
+				%	
+				%	
+				&\mbox{$\beta$-smoothness:\qquad } &&f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta \\
+				%	
+				&\mbox{$\gamma$-well conditioned: \qquad} &&\mbox{$f$ is $\alpha$-strongly convex \emph{and} $\beta$-smooth, then $\gamma = \alpha/\beta$} 
+				%	
+			\end{align*}
+			%	
+	\end{minipage}}
+	\begin{itemize}
+		\pause \item 	The average error bounds for the projected (sub-)gradient descent for different smoothness properties of $f$  along with the magnitude of the step sizes are the same as for the plain gradient descent:
+		\pause
+		\begin{table}[ht!]
+			\centering
+			\resizebox{0.9\textwidth}{!}{
+				\begin{tabular}{c|c|c|c|c}
+					properties of $f$ & Lipschitz \& convex  & $\alpha$-strong convex  & $\beta$-smooth  & $\gamma$-well conditioned  \\
+					\hline
+					$\gamma_t$ & $\cong \frac{1}{\sqrt{t}}$ & $\cong \frac{1}{\alpha \, t}$ & $\cong \frac{\beta}{t}$ & $ = \frac{1}{\beta}$ \\
+					\hline
+					average error bound & $O\left(\frac{1}{\sqrt{T}}\right)$  & $O\left(\frac{1}{ \alpha T}\right)$  & $O\left(\frac{\beta}{ T}\right)$ & $O\left( \exp(-\gamma\,T)  \right)$ \\
+					\hline
+			\end{tabular}}
+		\end{table}
+		\pause \item  However, computing the projection may be computationally even the hardest part of the problem in the worst case (solving an additional convex constrained minimization problem in each step).
+		%
+		\pause \item In some specific cases, projections can be computed very efficiently in near-linear time.
+		
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		%	
+	\end{itemize}
+\end{frame}

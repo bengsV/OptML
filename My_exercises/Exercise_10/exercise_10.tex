@@ -1,0 +1,618 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 10 --}
+
+\smallskip
+Discussion on Tuesday, 11th July 2023
+
+Topics: Stochastic Gradient and Stochastic Gradient Descent
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+
+
+\begin{exercise} [\textbf{Implicit Updates}]
+	$\hphantom{BLA}$ \\
+	%	
+	One variation of the stochastic gradient descent to make it more stable, when using larger step sizes is to consider implicit\footnote{Implicit since $\thetab_{t+1}$ appears on both sides of the equation.} updates:
+%	
+	$$	\thetab_{t+1} = \thetab_t - \gamma_t \nabla f_{i_t}(\thetab_{t+1}),		$$
+%	
+	where $i_t$ is as usual sampled uniformly at random from $\{1,2,\ldots,N\}.$
+%	
+	%	
+	Show that the implicit update can be expressed by the help of the proximal mapping as follows:
+%	
+	$$  	\thetab_{t+1} = \prox_{f_{i_t},1,\gamma_t}(\thetab_t). $$
+%		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Recall the definition of the proximal mapping:
+%			
+			\begin{align*}
+%				
+				\prox_{f_{i_t},1,\gamma_t}(\thetab_t) 
+%				
+				&= \arg\min_{\thetab \in \Theta}  \left(\frac{1}{2\gamma_t} \norm{\thetab -  \thetab_t }^2   +  f_{i_t}(\thetab)\right)	.
+%				
+			\end{align*}
+			%
+			Let us define $p(\thetab) =  \left(\frac{1}{2\gamma_t} \norm{\thetab -  \thetab_t }^2   +  f_{i_t}(\thetab)\right).$
+%			
+			Then, 
+%			
+			\begin{align*}
+%				
+				&\mathbf{0} \stackrel{!}{=} \nabla p(\thetab) \\
+%			
+			\\	
+			\Leftrightarrow \quad &\mathbf{0} \stackrel{!}{=}  \frac{  \thetab - \thetab_t }{\gamma_t} + \nabla  f_{i_t}(\thetab) \\
+%			
+			\\
+%				
+			\Leftrightarrow \quad &\thetab \stackrel{!}{=} \thetab_t   - \gamma  \nabla  f_{i_t}(\thetab) .
+%				
+			\end{align*}
+%		
+		Thus, the minimizer of $p$ is of the form as in the implicit update.
+%			
+		\clearpage
+		\end{conf}
+%
+\end{exercise}
+
+\bigskip
+
+\begin{exercise} [\textbf{SGD for Quadratic Optimization}]
+	$\hphantom{BLA}$ \\
+	%	
+	Let $\Theta =\R^d$ and $\z_1,\ldots,\z_N \in \R^d.$ Consider the function 
+%	
+	$$	f(\thetab) = \frac{1}{2N} \sum_{i=1}^N \norm{\thetab - \z_i}^2.	$$
+%	
+%	
+	\begin{itemize}
+%		
+		\item[(a)] What is the minimizer of $f$?
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			We derive the gradient of the objective function, set it to $\mathbf{0}$ and solve with respect to $\thetab:$
+%			
+			\begin{align*}
+%				
+					&\mathbf{0} \stackrel{!}{=}  \nabla	f(\thetab) 
+%				
+				= \nabla \frac{1}{2N} \sum_{i=1}^N \norm{\thetab - \z_i}^2  \\
+				\\	
+				\Leftrightarrow \quad	&\mathbf{0} \stackrel{!}{=}  \nabla	f(\thetab) 
+				%				
+				=  \frac{1}{2N} \sum_{i=1}^N \nabla \norm{\thetab - \z_i}^2  \\
+%				
+				\\	
+%				
+				\Leftrightarrow \quad	&\mathbf{0} \stackrel{!}{=}  \nabla	f(\thetab) 
+				%				
+				=  \frac{1}{2N} \sum_{i=1}^N 2 (\thetab -  \z_i)   \\
+				\\	
+				%				
+				\Leftrightarrow \quad	&\mathbf{0} \stackrel{!}{=}  \nabla	f(\thetab) 
+				%				
+				=  \thetab - \frac{1}{N} \sum_{i=1}^N \z_i   \\
+				\\	
+				%				
+				\Leftrightarrow \quad	& \thetab  \stackrel{!}{=}  \frac{1}{N} \sum_{i=1}^N \z_i.   \\
+%				
+			\end{align*}
+%			
+			Further, the objective function is convex, since the Hessian matrix is positive semi-definite:
+%			
+			\begin{align*}
+%				
+				\nabla \nabla^\top f(\thetab) 
+%				
+				&= \frac{1}{2N} \sum_{i=1}^N \nabla \nabla^\top \norm{\thetab - \z_i}^2  \\
+%				
+				\\
+%				
+				&= \frac{1}{N} \sum_{i=1}^N I_{d \times d} \\
+%				
+				\\
+%
+				&=  I_{d \times d}.
+%				
+			\end{align*}
+%		
+		Therefore, the minimizer of $f$ is $\frac{1}{N} \sum_{i=1}^N \z_i,$ i.e., the empirical average of $\z_1,\ldots,\z_N.$
+		\clearpage
+		\end{conf}
+%		
+		\item[(b)] What are the components $f_i$ of $f?$ What are the gradients?
+%		
+
+		
+			\begin{conf}
+			%		
+			
+				\textbf{Solution:}
+				
+				The components of $f$ are $f_i(\thetab) = \frac12 \norm{\thetab - \z_i}^2,$ for $i=1,\ldots,N.$
+	%			
+				We derived their gradients in (a): 
+	%			
+				$$\nabla f_i(\thetab) = \nabla \frac{\norm{\thetab - \z_i}^2}{2} = \thetab -\z_i.$$ 
+				%
+			\end{conf}
+	
+		\item[(c)] Assume that you run the stochastic gradient descent with step size $\gamma_t = 1/(t+1),$ the starting point $\thetab_0=\mathbf{0}$ and the random component choice turns out to be cyclic, i.e., $i_1=1, i_2 =2, \ldots,i_N=N,i_{N+1}=1,i_{N+2}=2,\ldots$
+%		
+		When does SGD reach the minimum of $f$?
+		
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Recall the stochastic gradient descent:
+			%		
+			\begin{align*} 
+				%			\label{def_stochastic_gradient_descent}
+				%	
+				\begin{split}
+					%		
+					&i_t \sim \mathrm{Unif}(1,2,\ldots,N)\\
+					%	
+					&\thetab_{t+1} = \thetab_{t} - \gamma_{t} \nabla f_{i_t}(\thetab_{t}).
+					%		
+				\end{split}
+				%	
+			\end{align*}
+			%
+			As we assume that $i_1=1, i_2 =2, \ldots,i_N=N,i_{N+1}=1,i_{N+2}=2,\ldots$ we obtain for the iterations:
+%			
+			\begin{align*}
+%				
+				&\thetab_0 = \mathbf{0} \\
+%				
+				&\thetab_1 = \thetab_0 - \gamma_0 \nabla f_1(\thetab_0) =  \mathbf{0} - \frac{1}{1} (\mathbf{0} - \z_1) = \z_1 \\
+%				
+				&\thetab_2 = \thetab_1 - \gamma_1 \nabla f_2(\thetab_1) =  \z_1 - \frac{1}{2} (\z_1 - \z_2) = \frac{\z_1 + \z_2}{2} \\
+%				
+				&\thetab_3 = \thetab_2 - \gamma_2 \nabla f_3(\thetab_3) =  \frac{\z_1 + \z_2}{2} - \frac{1}{3} (\frac{\z_1 + \z_2}{2} - \z_3) = \frac{\z_1 + \z_2 + \z_3}{3} \\
+%				
+				&\vdots \\
+%				
+				&\thetab_N = \thetab_{N-1} - \gamma_{N-1} \nabla f_{N}(\thetab_{N-1}) =  \frac{1}{N-1} \sum_{i=1}^{N-1} \z_i - \frac{1}{N} (\frac{1}{N-1} \sum_{i=1}^{N-1} \z_i - \z_N) = \frac{1}{N} \sum_{i=1}^N \z_i 
+%				
+%				
+			\end{align*}
+%			
+		Thus, SGD will reach the minimum after exactly $N$ iterations.
+%		
+		However, when we do another iteration:
+%		
+		\begin{align*}
+%			
+			&\thetab_{N+1} = \thetab_{N} - \gamma_{N} \nabla f_{1}(\thetab_{N}) =  \frac{1}{N} \sum_{i=1}^{N} \z_i - \frac{1}{N+1} (\frac{1}{N} \sum_{i=1}^{N} \z_i - \z_1) = \frac{1}{N+1} \sum_{i=1}^N \z_i + \frac{1}{N+1} \z_1
+%			
+		\end{align*}
+%	
+		we will leave the minimum again (but return at iteration $2N$).
+		
+		\clearpage
+		\end{conf}
+%		
+	\end{itemize}
+	
+	%
+	
+
+	
+\end{exercise}
+
+%\bigskip
+%\begin{exercise}[\textbf{Perceptron}]
+%	$\hphantom{BLA}$ \\
+%	Prove the following statements or give a counterexample:
+%%	
+%	\begin{itemize}
+%%		
+%		\item[(a)] 
+%		
+%			\begin{conf}
+%			%		
+%			
+%			\textbf{Solution:}
+%			
+%			
+%			%
+%		\end{conf}
+%%		
+%		\item [(b)] 
+%		
+%		\begin{conf}
+%			%		
+%			
+%			\textbf{Solution:}
+%			
+%			
+%			\clearpage
+%			%
+%		\end{conf}
+%%		
+%	\end{itemize}
+%\end{exercise}
+
+
+\bigskip
+\begin{exercise}	[\textbf{Stochastic Gradient Descent for Smooth Objective Functions}]
+	$\hphantom{BLA}$ \\
+	On Exercise Sheet 07 we derived that gradient descent applied on a $\beta$-smooth but not necessarily convex objective function satisfies
+%	
+	\begin{equation*}
+		\min_{0\leq t \leq T-1} \|\nabla f(\thetab_t)\|^2_2 \leq \frac{2\beta}{T} \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right).
+	\end{equation*}
+	% 	
+	Now, we want to show a similar result for the stochastic gradient descent algorithm.
+%	
+	\begin{itemize}
+%		 
+		\item [(a)] Show that for the iterations of gradient descent it holds that
+		%		
+		$$\gamma_t (\nabla f(\thetab_t))^\top \g_t 	 \leq f(\thetab_t) - f(\thetab_{t+1})  + \frac{\gamma_t^2  \beta}{2} \norm{\g_t}^2, \quad t=0,1,\ldots		$$
+		
+			\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+				
+			If $f$ is $\beta$-smooth, then 	
+			%				
+			\begin{align*} 
+				%			\label{reframed_beta_smoothness}
+				%	
+				f(\thetab') \leq  f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) +  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2 , \quad \forall \thetab,\thetab'\in \Theta.
+				%	
+			\end{align*}
+			%				
+			Let us use $\thetab = \thetab_{t}$ and $\thetab' = \thetab_{t+1},$ so that
+			%			
+			\begin{align*} 
+				%			\label{reframed_beta_smoothness}
+				%	
+				f(\thetab_{t+1}) \leq  f(\thetab_{t}) + (\nabla f(\thetab_{t}))^\top (\thetab_{t+1} - \thetab_{t}) +  \frac{\beta}{2}  \norm{\thetab_{t} - \thetab_{t+1}}^2.
+				%	
+			\end{align*}
+			%		
+			Now, the iteration procedure of the stochastic gradient descent with step size $\gamma_t$ is given by
+			%			
+			\begin{align*}
+				%				
+				\thetab_{t+1} = \thetab_{t} - \gamma_t \underbrace{\nabla f_{i_t}(\thetab_t)}_{=\g_t} , \quad t=0,1,\ldots	
+				%				
+			\end{align*} 
+			%		
+			Plugging-in this into the previous inequality gives
+			%			
+			\begin{align*} 
+				%			\label{reframed_beta_smoothness}
+				%	
+				f(\thetab_{t+1}) 
+				%			
+				&\leq  f(\thetab_{t}) + (\nabla f(\thetab_{t}))^\top (- \gamma_t \g_t) +  \frac{\beta}{2}  \norm{\gamma_t \g_t}^2 \\
+				%			
+				&=  f(\thetab_{t}) - \gamma_t (\nabla f(\thetab_t))^\top \g_t +  \frac{\gamma_t^2 \beta}{2} \norm{ \g_t}^2.
+				%	
+			\end{align*}
+%		
+			Rearranging yields the claim.
+			%
+			\clearpage
+		\end{conf}
+%		
+		\item [(b)] Infer that 
+%		
+		$$	 \gamma_t \norm{\nabla f(\thetab_t)}^2  \leq f(\thetab_t) - \E [f(\thetab_{t+1})]  + \frac{\gamma_t^2  \beta}{2} \E[\norm{\g_t}^2], \quad t=0,1,\ldots		$$
+		
+			\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			From the lecture we know that the stochastic gradient is an unbiased estimate of $\nabla f(\thetab_t),$ i.e.,
+%			
+			$$	\E[\g_t \, | \, \thetab_t] = 	\nabla f(\thetab_t).	$$
+			%
+%			
+			Thus, if we are at iteration $t$ and $\thetab_t$ is known, we have
+%			
+			$$	\E[\g_t] = \E[ \E[\g_t \, | \, \thetab_t] ] = \E[	\nabla f(\thetab_t)] = 	\nabla f(\thetab_t).	$$
+%			
+			Moreover, by monotonicity of the expected value we get from the inequality in (a) that
+%			
+			\begin{align*}
+%				
+				&\gamma_t (\nabla f(\thetab_t))^\top \g_t 	 \leq f(\thetab_t) - f(\thetab_{t+1})  + \frac{\gamma_t^2  \beta}{2} \norm{\g_t}^2, \quad t=0,1,\ldots \\
+%				
+				\\
+%				
+				\Rightarrow \qquad & \E\left[ \gamma_t (\nabla f(\thetab_t))^\top \g_t \right]	 \leq \E\left[f(\thetab_t) - f(\thetab_{t+1})  + \frac{\gamma_t^2  \beta}{2} \norm{\g_t}^2\right]	, \quad t=0,1,\ldots \\
+%				
+					\\
+%					
+				\Leftrightarrow \qquad &\gamma_t (\nabla f(\thetab_t))^\top \E\left[  \g_t \right]	 \leq f(\thetab_t) -  \E\left[f(\thetab_{t+1}) \right] +  \E\left[\frac{\gamma_t^2  \beta}{2} \norm{\g_t}^2\right]	, \quad t=0,1,\ldots \\
+%				
+				\\
+%
+				\Leftrightarrow \qquad &\gamma_t \underbrace{(\nabla f(\thetab_t))^\top \nabla f(\thetab_t)}_{=\norm{\nabla f(\thetab_t)}^2}	 \leq f(\thetab_t) -  \E\left[f(\thetab_{t+1}) \right] +  \frac{\gamma_t^2  \beta}{2} \E\left[ \norm{\g_t}^2\right]	, \quad t=0,1,\ldots \\
+%				
+			\end{align*}
+		\clearpage
+		\end{conf}
+%		
+		\item [(c)] For any $T\in \N$ derive that
+		%		
+		$$	\sum_{t=0}^{T-1} \gamma_t  \E[	\|\nabla f(\thetab_t)\|^2_2 ] \leq  \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)  + \sum_{t=0}^{T-1} \frac{\gamma_t^2  \beta}{2} \E[\norm{\g_t}^2].	$$
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			When we are summing the inequality in (b) over all $t=0,1,\ldots,T-1$ we get
+			%			
+			\begin{align*}
+				%				
+				\sum_{t=0}^{T-1} \gamma_t  \E[	\|\nabla f(\thetab_t)\|^2_2 ]
+				%				
+				&\leq \sum_{t=0}^{T-1} \underbrace{f(\thetab_t) -  \E\left[f(\thetab_{t+1}) \right]}_{=  \E\left[ f(\thetab_t) - f(\thetab_{t+1}) \right]} +  \frac{\gamma_t^2  \beta}{2} \E\left[ \norm{\g_t}^2\right] \\
+				%				
+				&=  \E \left[  f(\thetab_0) - f(\thetab_{T}) \right] + \sum_{t=0}^{T-1}  \frac{\gamma_t^2  \beta}{2} \E\left[ \norm{\g_t}^2\right] \tag{Telescoping sum}\\
+				%				
+				&\leq \E \left[  f(\thetab_0) - \inf_{\thetab} f(\thetab) \right]	+ \sum_{t=0}^{T-1}  \frac{\gamma_t^2  \beta}{2} \E\left[ \norm{\g_t}^2\right]    \tag{$\inf_{\thetab} f(\thetab) \leq f(\thetab_T) $} \\
+%				
+				&\leq   \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)  + \sum_{t=0}^{T-1} \frac{\gamma_t^2  \beta}{2} \E[\norm{\g_t}^2].  \tag{$\inf_{\thetab} f(\thetab)$ and $f(\thetab_0)$ are determinsitic}
+				%				
+			\end{align*}
+			%
+		\end{conf}
+%		
+		\item [(d)] Assume that $\E[\norm{\g_t}^2] \leq V_{SGD}^2$ and conclude that
+%		
+			$$  \min_{0\leq t \leq T-1} \E[	\|\nabla f(\thetab_t)\|^2_2 ] \leq  \frac{\left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)}{ \sum_{t=0}^{T-1} \gamma_t}  +  \frac{  \beta V_{SGD}^2}{2}   \frac{\sum_{t=0}^{T-1} \gamma_t^2 }{\sum_{t=0}^{T-1}  \gamma_t}.	$$
+		
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Take the minimum over all summands on the left-hand side in (c) to obtain
+			%			
+			\begin{align*}
+				%				
+				\min_{0\leq t \leq T-1} \E[	\|\nabla f(\thetab_t)\|^2_2 ] \cdot \sum_{t=0}^{T-1} \gamma_t  
+				%				
+				&\leq \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)  + \sum_{t=0}^{T-1} \frac{\gamma_t^2  \beta}{2} \E[\norm{\g_t}^2] \\
+%				
+				&\leq \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)  + \frac{\beta V_{SGD}^2}{2} \sum_{t=0}^{T-1} \gamma_t^2 .
+				%				
+			\end{align*}
+			%		
+			Now, divide by $\sum_{t=0}^{T-1} \gamma_t$ on both sides to see the claim.
+			\clearpage
+			%
+		\end{conf}
+	
+			\item [(e)]  Discuss the asymptotic of the right-hand side in (d) in O-terms for the following choices for the step sizes:
+			%		
+			\begin{itemize}
+%				
+				\item [(i)] $\gamma_t = \gamma/(t+1)$ for some $\gamma>0;$
+				
+				\begin{conf}
+					%		
+					
+					\textbf{Solution:}
+					
+					Recall that 
+						%				
+						$$  \log(T) \leq \sum_{t=0}^{T-1}  \frac{1}{t+1} = \sum_{t=1}^{T}  \frac{1}{t} \leq \log(T) + 1 $$
+						%				
+						and 
+						%				
+						$$\sum_{t=0}^{T-1}  \frac{1}{(t+1)^2} = \sum_{t=1}^{T}  \frac{1}{t^2} \leq \pi^2/6.$$ 
+						
+						Thus, 
+%						
+						\begin{align*}
+							%					  	
+							\min_{0\leq t \leq T-1} \E[	\|\nabla f(\thetab_t)\|^2_2 ] 
+							%					  	
+							&\leq  \frac{\left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)}{ \sum_{t=0}^{T-1} \gamma_t}  +  \frac{  \beta V_{SGD}^2}{2}   \frac{\sum_{t=0}^{T-1} \gamma_t^2 }{\sum_{t=0}^{T-1}  \gamma_t} \\
+							%					  	
+							&\leq \frac{\left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)}{ \gamma \log(T) } +  \frac{  \beta \gamma V_{SGD}^2 \pi^2}{12 \log(T)},  
+							%					  	
+						\end{align*}	
+					%
+					i.e., a logarithmic rate  $O(1/\log(T))$.
+%					
+				\end{conf}
+				
+				\item [(ii)] $\gamma_t = \gamma/\sqrt{t+1}$ for some $\gamma>0;$
+				
+				\begin{conf}
+					%		
+					
+				\textbf{Solution:}
+					
+					Recall that 
+					%				
+					$$  \sqrt{T} \leq \sum\nolimits_{t=0}^{T-1}  \frac{1}{\sqrt{t+1}} = \sum\nolimits_{t=1}^{T}  \frac{1}{\sqrt{t}} \leq 2\sqrt{T}. $$
+					%				
+					
+					Thus, 
+					%						
+					\begin{align*}
+						%					  	
+						\min_{0\leq t \leq T-1} \E[	\|\nabla f(\thetab_t)\|^2_2 ] 
+						%					  	
+						&\leq  \frac{\left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)}{ \sum_{t=0}^{T-1} \gamma_t}  +  \frac{  \beta V_{SGD}^2}{2}   \frac{\sum_{t=0}^{T-1} \gamma_t^2 }{\sum_{t=0}^{T-1}  \gamma_t} \\
+						%					  	
+						&\leq \frac{\left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)}{ \gamma \sqrt{T} } +  \frac{  \beta \gamma V_{SGD}^2 (\log(T)+1)}{\sqrt{T}}  
+						%					  	
+					\end{align*}	
+					i.e., a polynomial rate  $O( \log(T)/\sqrt{T})$.
+					%
+				\end{conf}
+				
+				\item [(iii)]  $\gamma_t = \gamma$ for some $\gamma>0.$
+				
+				\begin{conf}
+				\textbf{Solution:}
+				
+				In this case,
+				%						
+				\begin{align*}
+					%					  	
+					\min_{0\leq t \leq T-1} \E[	\|\nabla f(\thetab_t)\|^2_2 ] 
+					%					  	
+					&\leq  \frac{\left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)}{ \sum_{t=0}^{T-1} \gamma_t}  +  \frac{  \beta V_{SGD}^2}{2}   \frac{\sum_{t=0}^{T-1} \gamma_t^2 }{\sum_{t=0}^{T-1}  \gamma_t} \\
+					%					  	
+					&= \frac{\left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)}{ \gamma T } +   \beta \gamma V_{SGD}^2
+					%					  	
+				\end{align*}
+%				
+				i.e., a term of order $ O(1/\gamma T) + O(\gamma)$.
+				
+				Note that this is actually not bad at all, as we typically do not need an error of exactly $0$ but are happy with some small error, say $\varepsilon>0.$
+%				
+				So, if we choose $0< \gamma < \varepsilon,$ we can still achieve this.
+				
+				%
+			\end{conf}
+%				
+			\end{itemize}
+			
+			
+			
+%		
+	\end{itemize}
+%
+\end{exercise}
+
+
+\bigskip
+
+
+
+
+\begin{exercise} [\textbf{Least Squares Estimation with Stochastic Gradient Descent}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+On the previous exercise sheets we considered \emph{least squares estimation:}  Given an $ N \times d $ matrix 
+%
+$$\Xmat = \left( \begin{array}
+	{c} \x_1^\top \\ \vdots \\ \x_N^\top
+\end{array} \right), \qquad \mbox{where } \x_1,\ldots,\x_N \in \R^d, $$ 
+%
+and a vector $\y \in \R^N$, the goal is to find a vector $\thetab \in \mathbb{R}^d$ which minimizes the objective function 
+%
+$$ f(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2. $$
+%
+%We also considered related problems which introduce a regularization on the solution of the problem such as \emph{Tikhonov regularization} (a.k.a.\ $L_2$-regularization or ridge regression) and in particular 
+%%%
+%%$$ f_2(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\,\norm{\thetab}^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2 + \lambda\,\norm{\thetab}^2 $$
+%%%
+%LASSO (a.k.a.\ $L_1$-regularization):
+%%
+%$$ f_1(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\, \sum_{j=1}^d \thetab[j] = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2  + \lambda\, \|\thetab\|_1,$$
+%%
+%where $\lambda>0$ is some regularization parameter.
+
+
+%
+In this exercise, we will try to minimize $f$ by using the stochastic gradient descent and compare it with the plain gradient descent. Further,  we will also consider stochastic gradients for Nesterov's accelerated gradient descent and compare it with Nesterov's accelerated gradient descent based on full gradients.
+%
+Use the data sets as well as Python notebooks from Exercise Sheet 06.
+%
+
+
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

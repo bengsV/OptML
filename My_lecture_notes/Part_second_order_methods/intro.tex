@@ -1,0 +1,12 @@
+
+%
+Up until now, we have only considered first order methods to optimize functions, i.e., methods that only use the gradient of the objective function as the source of information to guide the search for the optimum. 
+%
+In this chapter, we will utilize second order information to achieve a faster rate of convergence.
+%
+Methods that use this type of information are called second order methods and are characterized by using information about the Hessian matrix (the second order derivative) to construct a local approximation of the objective function.
+%
+
+The majority of methods from this class of optimization methods revolve around the Newton-Raphson or the secant method, which are both initially methods to find the zero of a function. 
+%
+Accordingly, we will first make sure that we understand these procedures and then consider how they can be used for our optimization problem in \eqref{def:basic_opt_problem}.

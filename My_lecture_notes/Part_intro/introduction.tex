@@ -1,0 +1,564 @@
+
+Optimization problems are omnipresent in machine learning and are a crucial aspect of building effective and efficient models. 
+%
+In a supervised learning machine learning task the optimization problems involve finding the best set of parameters of a model that produce the desired output for a given input data.
+%
+In unsupervised machine learning, the optimization problem consists of finding the best representation of the input data without using labeled examples. 
+%
+The objective is to uncover hidden patterns and structure in the data, such as clustering data points into groups or reducing the dimensionality of the data.
+%
+The optimization problem in reinforcement learning involves finding the best policy, which maps states of the environment to actions, that maximizes the expected reward over time. 
+
+
+All these particular branches of machine learning involve an optimization process that aims to adjust the parameters of the model in order to minimize a specific objective function.
+%
+For example, in supervised learning the objective function usually depends on a loss function which in essence measures the difference between the predicted outputs and the actual outputs. 
+%
+%A policy in reinforcement learning can be represented as a machine learning model (e.g., a neural network), and the optimization problem can be framed as finding the set of parameters that produce the best policy.
+%
+Depending on the form of the objective function the underlying optimization problem, i.e., the minimization of the objective function, can be either convex or non-convex.
+%
+As convex optimization problems have a single global minimum, they are easier to solve, while non-convex optimization problems, on the other hand, have multiple local minima, which can make the optimization process challenging and result in suboptimal solutions. 
+%
+Especially the successful training of neural networks involves typically a non-convex loss function making the optimization problems non-convex and the optimization process quite challenging.
+% 
+In light of this, a variety of optimization methods have been developed for taking the nature or characteristics of the optimization problem into account rooted in different mathematical fields. 
+%
+%In the era of big data, the effectiveness and efficiency of the corresponding optimization algorithm significantly influence the popularization and application of the machine learning models.
+%
+
+In this course, we will focus on the very general problem of optimizing a given target objective function, perhaps under some conditional constraints. 
+%
+This general point of view is motivated by the typical machine learning pipeline consisting of the three main steps: specify a suitable class of models, define a suitable objective function, and solve the maximum or minimum of the objective function to determine preferably ideal parameters of the model. 
+%
+In these three steps, the first two steps are modeling problems, while the third step gives rise to solving an optimization problem for which suitable optimization methods needs to be developed.
+%
+For the third step we will provide a solid theoretical background for the analysis of existing optimization methods as well as the development of new scalable optimization methods for machine learning and data science problems.
+%
+Needless to say, that sufficient background information on the two initial modeling steps of the machine learning pipeline will be given as well.
+%
+Further questions which will be of relevance for this course are: What structural properties of the objective function may be important for the optimization process?
+%
+Can we exploit the characteristics of the optimization problem in order to carry out the optimization effectively and efficiently?
+
+\section{Notation}
+%
+For vectors in $\R^d$, we use bold font, and for their coordinates we write , e.g. $\x = (\x[1],\ldots,\x[d])^\top \in \R^d.$
+%
+Similarly, for a matrix $A \in \R^{d \times k}$ we denote its entries at $i,j$ by $A[i,j].$
+%
+Vectors are considered as column vectors, unless they are explicitly transposed to obtain a row vector: $\x$ is a column vector, and $\x^\top$ its transpose, is a row vector.
+%
+Accordingly, for two vectors $\x,\y$ the term $\x^\top \y = \sum_{i=1}^d \x[i]\y[i]$ is their scalar or inner product, while 
+%
+\begin{align*}
+%	
+	\x \y^\top =   \left( \begin{array}{ccccc} \x[1]\y[1] &  \x[1]\y[2] & \cdots & \x[1]\y[d] \\ 
+		\vdots &   \vdots  & \cdots & \vdots \\
+%		0 &  \cdots & 0 & 1 & 0 & \cdots & 0 \\
+		\vdots &   \vdots& \cdots & \vdots \\
+		\x[d]\y[1] &  \x[d]\y[2]  &   \cdots & \x[d]\y[d] 		
+	\end{array}  \right).
+%	
+\end{align*}
+%
+is their outer product.
+%
+We write $\norm{\x}$ for the Euclidean norm (or $\l_2$-norm or 2-norm) of $\x\in\R^d:$
+%
+$$	\norm{\x} = \sqrt{\x^\top \x} = \sqrt{\sum_{i=1}^d (\x[i])^2}.	$$
+%
+Whenever we consider a norm of a matrix, say $A \in \R^{d \times k}$ , we are referring to the Frobenius norm:
+%
+$$  \|A \| =  \sqrt{ \sum_{i=1}^d \sum_{j=1}^k (A[i,j])^2  }. $$
+%
+The indicator function is denoted by $\ind_{\mathrm{STATEMENT}},$ which is 1 if the statement $\mathrm{STATEMENT}$ is true and zero otherwise. For example,
+%
+$$\ind_{ \norm{\x} \geq 1  }  =\begin{cases}
+	1, & \mbox{if $\norm{\x} \geq 1 $} \\
+%	
+	0, & \mbox{else.}
+\end{cases} $$
+%
+For a differentiable function
+%	
+\begin{align*}
+	f:\R^d &\to \R \\
+	\x=(\x[1],\ldots,\x[d])^\top &\mapsto f(\x[1],\ldots,\x[d])
+\end{align*}
+%
+the $d$-dimensional column vector 
+%
+\begin{align*}
+	%		
+	\nabla f(\x) = \left(\begin{array}{c}
+		\frac{\partial f}{\partial \x[1]} \\ \vdots \\ \frac{\partial f}{\partial \x[d]} 
+	\end{array}\right),
+	%		
+\end{align*}
+%
+is called the gradient of $f$ in $\x,$ 	where $\frac{\partial f}{\partial \x[i]}$ is the $i$-th partial derivative of $f$ in $\x$ (or the partial derivative of $f$ with respect to $\x[i]$).
+%	
+If $f$ is two-times differentiable, then 
+%
+\begin{align*}
+	%		
+	\nabla \nabla^\top f(\x)
+	%		
+	= \left(\begin{array}{ccc}
+		\frac{\partial^2 f}{\partial^2 \x[1]} & \ldots & \frac{\partial^2 f}{\partial \x[1] \partial \x[d]}\\ \vdots &  & \vdots \\ 	\frac{\partial^2 f}{\partial \x[d] \partial \x[1]} & \ldots & \frac{\partial^2 f}{\partial^2 \x[d]}
+	\end{array}\right).
+	%		
+\end{align*}
+%			
+is the \emph{Hessian matrix} of $f$ in $\x.$
+% 
+The Hessian matrix is symmetric if $f$ is two-times \emph{continuously} differentiable (Schwarz's theorem).
+%
+The identity matrix of dimension $d\times d$ is denoted by $I_{d\times d}.$
+% 
+
+%Stochastic symbols
+
+%Simplex
+
+
+\section{The Basic Optimization Problem} \label{sec_basic_optimization_problem}
+
+The very basic optimization problem is the problem of finding the set of inputs to a target objective function that result in the minimum or maximum of the function.
+%
+Formally, one considers the problem
+%
+\begin{align} \label{def:basic_opt_problem}
+%	q
+	\min_{\thetab \in \Theta} f(\thetab),
+%	
+\end{align}
+%
+where $\Theta$ is the so-called \emph{search space} or \emph{solution space} and $f:\Theta \to \R$ is the \emph{objective function.}
+%
+The overall goal is to devise ``cheap'' algorithms with a low computational cost per iteration to approximate a minimizer of \eqref{def:basic_opt_problem} when it exists.
+%
+The formulation of the basic optimization problem above is general in the sense that any optimization problem can be rewritten according to equation \eqref{def:basic_opt_problem}: If one tackles the maximization problem
+%
+\begin{align} \label{def:max_problem}
+	%	q
+	\max_{\thetab \in \Theta} g(\thetab)
+	%	
+\end{align}
+%
+for an objective function $g:\X \to \R,$ the problem is equivalent to
+%
+\begin{align} \label{def:min_problem}
+	%	q
+	\min_{\thetab \in \Theta} - g(\thetab),
+	%	
+\end{align}
+%
+which is of the form as in \eqref{def:basic_opt_problem} if we set $f(\thetab)=-g(\thetab).$
+
+It can be a challenging problem as the function $f$ may have a huge number of inputs, i.e., the dimensionality of $\Theta$ is huge, and the structural properties of the function $f$ may not be known.
+%
+In particular, the function $f$ might even be non-smooth and the actual function value observations might be noisy, i.e., instead of $f(\thetab)$ one observes only $f(\thetab) + \epsilon$ for some (perhaps stochastic) error term $\epsilon.$
+%
+
+%Machine learning can be described as the problem of \emph{function approximation}. 
+%%
+%That is, approximating the unknown underlying function that maps examples of inputs to outputs in order to make predictions on new data.
+%
+%It can be challenging as there is often a limited number of examples from which we can approximate the function, and the structure of the function that is being approximated is often nonlinear, noisy, and may even contain contradictions.
+%
+%Function optimization is often simpler than function approximation, and in machine learning, we often solve the problem of function approximation using function optimization.
+
+We will mostly consider the case that the search space $\Theta$ is a subset of $\R^d,$ but in practice the search space can consists of a Cartesian product of different domains (continuous, discrete, or categorical) or even be more complex, e.g.\ a subset of all graphs with a specific number of vertices, or the probability simplex.  
+
+
+
+\subsection{Example: Supervised Machine Learning} \label{sec_regression_example}
+
+\paragraph{Scenario:} 
+%
+In a typical supervised ML setting, the learner is provided with a (training) data set $\mathcal{D}= \big\{ \big(\vec{x}^{(n)} , y^{(n)} \big) \big\}_{n=1}^N \subset \X \times \Y $, where $\X$ is some feature space and $\Y$ is a label space.
+%
+The pairs in  $\mathcal{D}$ are assumed to be i.i.d.\ samples of some unknown data-generating distribution $P^*,$ i.e., each $z^{(n)}= (\vec{x}^{(n)} , y^{(n)} )$ is an independent realization of $Z=(X,Y) \sim P^*$.
+%
+This general supervised ML setting is often categorized into different learning settings depending on the label space $\Y:$
+
+\begin{itemize}
+%	
+	\item If the label space $\Y$ is (a subset of) the set of real numbers, the learning setting is referred to as a \emph{regression problem}.
+	%
+	Take as a simple example the case where features are weights of persons and the labels (outcomes) are the corresponding heights of the persons, see Figure \ref{fig:weight-height}.
+	
+	
+	\begin{figure}[ht]
+		\centering
+		\includegraphics[width=0.9\linewidth]{Pictures/weight-height-plot}
+		\caption{Weight and height of ten persons as an example for a regression problem.}
+		\label{fig:weight-height}
+	\end{figure}
+	
+%	
+	\item If the label space $\Y$ is a discrete space, say $\Y=\{y_1,\ldots,y_K\}$ for some $K\in \N_{\geq 2}$, the learning setting is referred to as a \emph{classification problem} and the elements of $\Y$ are called \emph{classes.}
+	%
+	A simple example is where the features are pixel values of images of handwritten digits, e.g.\ as a flattened\footnote{A grayscale image is often represented as a matrix $P \in \N^{W \times H},$ where $W \in \N$ is the width and $H \in \N$ is the height of the image, so that the $(i,j)$-th entry of $P$ is the image's grayscale value at this position.} grayscale vector,  and the labels (classes) are the actual digits of the picture, see Figure \ref{fig:digits}.
+%	
+
+	
+	\begin{figure}[ht]
+		\centering
+		\includegraphics[width=0.9\linewidth]{Pictures/digits}
+		\caption{Handwritten digits as an example for a classification problem.}
+		\label{fig:digits}
+	\end{figure}
+\end{itemize}
+%
+%
+%
+%
+%
+%
+\noindent The typical task in supervised ML is that of making a prediction, which, roughly speaking, means that for a given input $\vec{x}$ one wants to predict the corresponding output (label) $y.$
+%
+For this purpose, the learner is provided with a (suitable) hypothesis or model space $\H$, which is a subset of all mappings 
+%
+\begin{align} \label{def:all_hypothesis}
+	\Y^{\X} = \{ h:\X \to \Y  \}
+\end{align}
+%
+ from the feature space $\X$ to the label space $\Y$.
+%%
+%$$ \H \subset \Y^{\X} = \{ h:\X \to \Y  \}.  $$
+%
+Thus, each hypothesis/model $h \in \H$ assigns a prediction $h(\vec{x}) \in \Y$ to a provided instance $\vec{x}\in \X.$
+%
+
+The prediction quality of a hypothesis for a given instance-label pair $(\vec{x},y)$ is assessed by means of $L(h(\vec{x}),y),$ where $L:\Y \times \Y \to \mathbb R$ is a loss function that incentives correct predictions. 
+%
+More specifically, the ``closer'' $h(\vec{x})$ is to $y$ the smaller the loss  $L(h(\vec{x}),y)$ and vice versa.
+%
+The goal in supervised ML is to induce a hypothesis/model that has the lowest expected loss (generalization error) for instance-label pairs $(\vec{x},y)$ sampled according to $P^*.$
+%
+Formally, the learner seeks to find
+%
+$$	h^* \in \arg\min_{h\in \H} \, \mathrm{GE}(h) \, , $$
+where $\mathrm{GE}(h)$ denotes the generalization error of $h$:
+
+\begin{align} \label{def:risk}
+%	
+\mathrm{GE}(h) =  \mathbb{E}_{(\vec{x},y) \sim P^*}	[ L(h(\vec{x}),y)] \, .
+%
+\end{align}
+
+\paragraph{Modeling:}
+%
+Since the generalization error depends on the unknown data-distribution $P^*,$ we cannot simply compute the generalization error.
+%
+Thus, it serves only as a theoretical benchmark to specify the theoretical quality of any hypothesis.  
+%
+However, we can approximate it by means of its empirical version, namely the empirical risk.
+%
+The empirical risk of a hypothesis $h$ for a given data set  $\mathcal{D}= \big\{ \big(\vec{x}^{(n)} , y^{(n)} \big) \big\}_{n=1}^N$ is given by
+%
+\begin{align} \label{def:empirical_risk}
+%	
+	\widehat{\mathrm{GE}}(h;\mathcal{D}) = \frac{1}{N} \sum_{i=1}^N L(h(\vec{x}_i),y_i).
+%	
+\end{align}
+%
+Under mild assumptions on the data-distribution and the loss function $L$ it holds that $\widehat{\mathrm{GE}}(h;\mathcal{D})$ converges to $\mathrm{GE}(h)$ if the data set size goes to infinity.
+%
+Thus, if minimize \eqref{def:empirical_risk}, we might get a good proxy for $h^*,$ i.e., the minimizer of \eqref{def:risk}.
+%
+This is the underlying idea of empirical risk minimization in supervised machine learning.
+
+\paragraph{(Linear) Regression:}
+%
+If we consider again the example for a regression task above, we need to think first of a suitable loss function for this case.
+%
+A quite natural choice is the quadratic loss function:
+%
+$$	L(h(\vec{x}),y) = \frac12 | h(x) - y |^2,		$$
+%
+which penalizes deviations of the prediction $h(\vec{x})$ from the observation $y$ quadratically.
+%
+This is illustrated in Figure \ref{fig:l2-loss}, where we have as the hypothesis $h(x) = 2.235\cdot x + 19.5$ given by te straight line.
+
+
+\begin{figure}[ht!]
+	\centering
+	\includegraphics[width=0.95\linewidth]{Pictures/l2-loss}
+	\caption{Quadratic loss illustration for the predicting the height of ten persons with the hypothesis $h(x) = 2.235\cdot x + 19.5$.}
+	\label{fig:l2-loss}
+\end{figure}
+
+Obviously, it is too ambitious to optimize the empirical risk with the quadratic loss function (but also all other loss functions out there) over the space of all possible hypothesis (see \ref{def:all_hypothesis}).
+%
+Thus, what is typically done in ML is that one considers a specific subspace of such functions $\H.$
+%
+In the case that $\X$ is (a subset of) $\R^d,$ an example is the space of all linear functions from $\X$ to $\Y$ given by
+%
+\begin{align}
+%	
+	\H  = \{  h(\vec{x}) = \thetab^\top \vec{x}	+ b ~|~ \thetab \in \R^d	, b \in \R	\}.
+%	
+\end{align} 
+%
+Here, each hypothesis is characterized by a weight parameter (or slope) $\theta \in \R^d$ and a bias (or intercept)	$b \in \R.$ 
+%
+Plugging this representation into \eqref{def:empirical_risk}, we obtain the minimization problem
+%
+\begin{align} \label{def:linear_regression_problem}
+%	
+	\min_{\thetab \in \R^d	, b \in \R} \  \frac{1}{N} \sum_{i=1}^N L(\thetab^\top \vec{x}_i	+ b,y_i) = \min_{\thetab \in \R^d	, b \in \R} \  \frac{1}{2N} \sum_{i=1}^N | \thetab^\top \vec{x}_i	+ b - y_i|^2.
+%	
+\end{align}
+%
+In words, we are looking for the best linear function that describes the data points $\mathcal{D}= \big\{ \big(\vec{x}^{(n)} , y^{(n)} \big) \big\}_{n=1}^N.$
+%
+This is exactly, how the line (a linear function in $\R$) on the left  in Figure \ref{fig:l2-loss} was created.
+% 
+Note that the optimization problem \eqref{def:linear_regression_problem} is exactly of the form as in \eqref{def:basic_opt_problem} with the substitution $\Theta \leftarrow \R^{d+1},$ $\thetab \leftarrow (\thetab,b)$ and $f(\thetab) \leftarrow  \frac{1}{2N} \sum_{i=1}^N | \thetab^\top \vec{x}_i	+ b - y_i|^2.$
+
+
+%\paragraph{Classification: Multi-Layers Perceptron}
+%%
+%If we consider again the example for a classification problem above, we need to think first of a suitable loss function for this case.
+%%
+%A quite natural choice is the zero-one loss function:
+%%
+%$$	L(h(\vec{x}),y) =  \ind_{   h(x) \neq y  },		$$
+%%
+%which penalizes deviations of the prediction $h(\vec{x})$ from the observation $y$ by a one, while correct predictions are not penalized (i.e., have a value of zero).
+%
+%
+%2.11. Deep Learning of Stephen Wright
+
+%\paragraph{Advanced Regression:}
+
+
+%
+%\subsection{Example: Neural Network Training} \label{sec_neural_network_example}
+
+%\paragraph{Scenario:}
+
+%\paragraph{Modeling:}
+
+
+%\subsection{Example: Hyperparameter Optimization} \label{sec_HPO_example}
+%
+%\paragraph{Scenario:}
+%
+%\paragraph{Modeling:}
+
+
+%\subsection{Example: Recommender Systems} \label{sec_recommender_system_example}
+%
+%
+%\paragraph{Scenario:}
+%
+%\paragraph{Modeling:}
+%
+%\subsection{Example: Matrix completion} \label{sec_matrix_completion_example}
+%\paragraph{Scenario:} 
+%
+%
+%\paragraph{Modeling:}
+%
+\subsection{Example: Clustering} \label{sec_clustering_example}
+%
+\paragraph{Scenario:} 
+%
+In unsupervised machine learning clustering is one of the most important tasks that involves grouping similar data points together into clusters based on their features or attributes. 
+%
+The goal of clustering is to partition the data into groups (clusters), such that data points in the same group are more similar to each other than to data points in other groups (see Figure \ref{fig:clustering}).
+
+\begin{figure}[ht!]
+	\centering
+	\includegraphics[width=0.95\linewidth]{Pictures/clustering}
+	\caption{Clustering of a given set of data points into two clusters: a good way (left) and a bad way (right).}
+	\label{fig:clustering}
+\end{figure}
+
+
+
+
+\paragraph{Modeling:}
+%
+$K$-means clustering is a popular unsupervised learning algorithm that is used to partition a set of data points into clusters.
+%
+%K-means clustering is a simple yet effective algorithm that can be used to identify patterns in data and to group similar observations together. 
+The algorithm is widely used in many applications, such as image segmentation, customer segmentation, and anomaly detection. 
+%
+%K-means clustering is also easily scalable to large datasets and can be implemented in parallel, making it a popular choice for analyzing big data.
+%
+Formally, the following optimization problem is considered by $K$-means clustering:
+%
+\begin{align} \label{def:k_means_clustering}
+%	
+	(\vec{c}_1^*, \ldots , \vec{c}_K^* ) \in {\color{red}\argmin_{\vec{c}_1, \ldots , \vec{c}_K   \in \mathbb{R}^d} }
+	\, {\color{orange}  \sum_{i=1}^N \mathrm{d} \Big(  \vec{x}_i ,} {\color{blue} \mbox{arg}\min_{\vec{c} \in {\color{red} \{\vec{c}_1, \ldots , \vec{c}_K\}}} \mathrm{d}(\vec{x}_i , \vec{c}) \Big) },
+%	
+\end{align}
+%
+where $\vec{x}_1,\ldots,\vec{x}_N \in \R^d$ are the given data points and $\mathrm{d} : \R^d \times \R^d\to \R_+$ is some distance on $\R^d.$
+%
+In words, {\color{red} $K$ cluster centres are searched} so that the {\color{orange} (cumulative deviation of the data objects (in terms of distance $d$)} to the {\color{blue} nearest cluster centre (again in terms of distance $d$)} {\color{red} becomes minimal for all possible $K$ many cluster centres}.
+%	
+%
+Note that the optimization problem \eqref{def:k_means_clustering} is exactly of the form as in \eqref{def:basic_opt_problem} with the substitution $\Theta \leftarrow \R^{d \times K},$ $\thetab \leftarrow (\vec{c}_1 \ldots  \vec{c}_K)$ and 
+%
+$f(\thetab) \leftarrow  \sum_{i=1}^N \mathrm{d} \Big(  \vec{x}_i , {\mbox{arg}\min_{\vec{c} \in  \{  \thetab \}  } \mathrm{d} (\vec{x}_i , \vec{c}) \Big) }.$
+
+%
+The algorithm works by first randomly selecting $K$ cluster centroids from the data points. 
+%
+Then, each data point is assigned to the nearest centroid, and the centroid of each cluster is updated based on the mean of the data points in the cluster. This process is repeated until convergence, when the assignment of data points to clusters no longer changes.
+%
+
+
+%However, k-means clustering does have some limitations. One of the main limitations is that it assumes that the clusters are spherical and have equal variance, which may not be true in some cases. Additionally, the algorithm can be sensitive to the initial choice of centroids and may converge to a suboptimal solution if the initial centroids are poorly chosen.
+%
+%Overall, k-means clustering is a valuable tool for data analysis and is widely used in many industries. Its simplicity and scalability make it a popular choice for many applications, but it is important to carefully consider the assumptions and limitations of the algorithm when applying it to real-world problems.
+
+%
+
+ 
+\newcommand{\T}{\mathcal{T}}
+
+\subsection{Example: Reinforcement Learning} \label{sec_RL_example}
+%
+\paragraph{Scenario:} 
+%
+Reinforcement learning (RL) is a subfield of machine learning that involves training an agent to make decisions in an environment where outcomes are partially random and (usually) depend on previous states and actions. 
+%
+For this purpose, the agent is provided feedback in the form of rewards that depend on the current state and the taken action.
+%
+The goal is to find an optimal policy that maximizes the cumulative reward over time, which can be framed as an optimization problem, where the goal is to find the policy that maximizes the expected long-term reward.
+%
+The dynamics or the environments in reinforcement learning are typically modeled by means of
+a \emph{Markov Decision Process} (MDP), which is a probabilistic model for reward-incentivized, memoryless, sequential decision-making. 
+
+\paragraph{Modeling:}
+%
+An MDP models a scenario in which an \emph{agent} (the decision maker) iteratively observes the current \emph{state}, selects an \emph{action}, observes a consequential probabilistic state \emph{transition}, and receives a loss or a reward according to the outcome.
+% 
+Importantly, the state transition is for given state and action conditionally independent of all previous states and actions, which is known as the \emph{Markov property}\footnote{''The future is independent of the past given the present''} and responsible for the name of this stochastic control process.
+%		the agent decides each action based on the current state alone and not the full history of past states 
+
+%		
+\begin{defn} [Markov Decision Process]
+	%	
+	Formally, an MDP is a tuple $(\S,\A,\T,r,\gamma)$ consisting of the following components:
+	%		
+	\begin{itemize}
+		\item a state space $\S$;
+		\item an action space  $\A$;
+		\item a transition probability function, $\T : \S \times \A \times \S \rightarrow [0,1],$ that  is the probability of getting from state $s\in \S$  to state $s'\in \S$ by taking action $a\in  \A;$
+		\item a reward function, $r : \S \times \A \rightarrow [0,1],$ so $r(s,a)$ is the reward for taking action $a$ in state $s;$
+		\item $\gamma \in (0,1]$ a discounting factor for discounting (future) rewards.
+	\end{itemize}
+\end{defn}
+
+\begin{figure}[ht!]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/Markov_Decision_process}
+	\caption{Example of an MDP with three states (green circles) and two actions (orange circles), with two rewards (orange arrows). Source: Wikipedia.}
+	\label{fig:markovdecisionprocess}
+\end{figure}
+
+
+
+
+%\noindent An MDP is called \emph{finite} iff it holds that
+%\begin{itemize}
+%	\item state- and action-spaces must both have finite size, i.e.\ $\max\{|\S|,|\A|\} < C$ for some finite constant $C>0,$
+%	\item any transition sequence $s_0, a_{0,1}, s_1, a_{1,2}, s_2, \ldots$ of nonzero probability (i.e., $\prod_{i \geq 0} \T(s_i, a_{i,i+1}, s_{i+1}) > 0$) must have finite length.
+%	In other words, all infinite transition sequences have zero probability.\\
+%	%		$\Rightarrow$ The stochastic game will eventually end in finite time.
+%\end{itemize}
+%%
+%For a finite MDP it follows that some of the states $s \in \S$ are \emph{terminal}:
+%%		
+%\begin{itemize}
+%	\item A state $s \in \S$ is terminal iff $\T(s,a,s')=0$ for any $a\in \A$ and any $s'\in \S.$
+%	\item A state $s \in \S$ is nonterminal iff  $s$ is not a terminal state.
+%\end{itemize}
+%%
+%We assume in the following throughout a finite MDP.
+%
+\noindent Intuitively, a (finite) Markov decision process can be thought of as a stochastic game with only one player.
+%
+%\begin{ex}
+	\begin{itemize}
+		\item \emph{Tetris:}
+		\begin{itemize}
+			\item State space  $\S= C \times P$, where $C$ is a configuration of the board and $P$ is the shape of the falling piece.
+			\item Actions: locations and orientation (where to put the falling piece).
+			\item Transition Probabilities: Update the board configuration with a new piece according to the action chosen, then delete rows if they are full, and finally add a new falling piece randomly.
+			\item  Rewards: Points scored for deleted (full) rows.
+			%				\item 
+		\end{itemize}
+		
+		\item Wall game (see Figure \ref{fig:mdpexample}). 
+		%			A simple $4 \times 3$ environment that presents the agent with a sequential decision problem:
+		%				\begin{itemize}
+			%					\item States: Current position in the environment. 
+			%					\item Actions: Go up, down, left, right.
+			%					\item Transition: 
+			%				\end{itemize}
+		%			
+		%%			 The two terminal states have reward +1 and ?1, respectively, and all other states have a reward of ?0.04
+		%			 (b) Illustration of the transition model of the environment: the ?intended?
+		%			outcome occurs with probability 0.8, but with probability 0.2 the agent moves at right angles
+		%			to the intended direction. A collision with a wall results in no movement. 
+		\begin{figure}[h]
+			\centering
+			\includegraphics[width=0.5\linewidth]{Pictures/MDP_example}
+			\caption{The two terminal states have rewards $+1$ and $-1$, respectively, and all other states have a reward of $+0.04.$ Right: Transition probabilities, while a collision with a wall (gray square) results in no movement.}
+			\label{fig:mdpexample}
+		\end{figure}
+		%			 
+	\end{itemize}
+	%	
+%\end{ex}
+%
+A \emph{policy} $\pi$ is a function from states to actions, i.e., $\pi : \S \rightarrow \A.$
+A policy models the decision process of an agent, that is $\pi(s)$ is the action the agent will choose when in state 
+$s.$
+%The classic problem for an MDP is to come up with a \emph{decision policy} that is optimal with respect to expected reward. A decision policy --- or simply ``policy'' --- is a function from states to actions, $\pi : \S \rightarrow \A$, and for such a policy to be optimal with respect to expected reward, it must hold that $\pi(s) = \argmax_{a \in \A} Q(s,a)$ for any state $s \in \S$. The intuition for this problem, sometimes called \emph{planning}, is that an agent following an optimal decision policy can maximize its acquired reward, in expectation.
+In order to measure the quality of a policy  define 
+%		
+\begin{itemize}
+	\item  The \emph{optimal state value function} 
+	\begin{align*}
+		V^{*} : \S &\rightarrow \mathbb{R} \\
+		s &\mapsto \max_{a \in \A} Q^{*}(s,a).
+	\end{align*}
+	
+	\item The \emph{optimal state-action value function}:
+	\begin{align*}
+		Q^{*} : \S \times \A &\rightarrow \mathbb{R} \\
+		(s,a) &\mapsto r(s,a) + \gamma 	\sum_{s' \in \S} \T(s,a,s') V^{*}(s'). 
+	\end{align*}
+	\emph{Interpretation:} $V$ gives the maximal expected reward for any decision policy when starting from state $s,$ while $Q^*$ gives the maximal expected reward for any decision policy when starting from state $s$ with action $a.$
+\end{itemize}
+%
+An optimal policy $\pi^*$ with respect to the expected reward is given by 
+%
+$$\pi^*(s) = \mbox{arg}\max_{a \in \A} Q^*(s,a)$$
+%
+for any state $s \in \S$. The intuition for this problem, sometimes called \emph{planning}, is that an agent following an optimal decision policy can maximize its acquired reward, in expectation.
+
+
+\subsection{Concluding Remarks}
+
+Although we saw a couple of examples, where the underlying learning problem can be formulated in the basic form given in \eqref{def:basic_opt_problem}, it can be in general quite challenging to reformulate the learning problem that it is of this form. 
+%
+In particular, the way we formulate an optimization problem can make the solution process either easy or difficult. 
+%
+In this course, we will mostly assume that the learning problem has been properly formulated in the sense that it is of the form as in \eqref{def:basic_opt_problem}.
+%
+We will focus on the algorithmic aspects to solve the optimization problem in \eqref{def:basic_opt_problem} in an efficient and effective manner.
+%
+To this end, we discuss various optimization algorithms, explain the motivation for their mechanism as well as their assumptions, and their advantages and disadvantages.

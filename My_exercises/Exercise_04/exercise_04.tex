@@ -1,0 +1,527 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 4 --}
+
+\smallskip
+Discussion on Tuesday, 16th May 2023
+
+Topics: Subgradient and Projected Gradient Descent 
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+\begin{exercise} [\textbf{Subgradients}]
+	$\hphantom{BLA}$ 
+%	
+\begin{itemize}
+%	
+	\item [(a)]  Let $f(\thetab) = \norm{\thetab}.$ Show that the set $S(\thetab) = \{ \z \, | \, \norm{\z}\leq 1 \}$ corresponds to $\subg(f(\mathbf{0}))$, i.e., the subgradients of $f$ at $\mathbf{0}.$ What are the subgradients for $\thetab \neq \mathbf{0}?$
+%	
+	
+	
+	\begin{conf}
+%		
+		\textbf{Solution:}
+		
+		Some $\z \in \R^d$ is called subgradient of $f$ at $\thetab$ if
+%				
+		\begin{align} \label{defi_subgradient}
+	%		
+			f(\thetab') \geq f(\thetab) + \z^\top (\thetab'-\thetab)	\qquad  \forall \thetab' \in \Theta  .
+	%		
+		\end{align}
+%	
+	Thus, for $\thetab = \mathbf{0}$ if $\norm{\z} \leq 1,$ then it holds by Cauchy-Schwarz inequality that
+%
+		\begin{align*}
+%			
+			f(\thetab) + \z^\top (\thetab'-\thetab)
+%			
+			&=  \z^\top \thetab' \\
+%			
+			&\leq \norm{\z} \norm{\thetab'} \tag{Cauchy-Schwarz inequality: $\x^\top \y \leq \norm{\x}\norm{\y}$} \\
+%			
+			&\leq \norm{\thetab'} = f(\thetab').
+%			
+		\end{align*}
+%	
+		As this is true for any $\thetab' \in \Theta$ we see that any $\z$ is a subgradient of $f$ at $\mathbf{0}$ according to \eqref{defi_subgradient}.
+%		
+		If $\norm{\z} > 1,$ then consider $\thetab':= \z.$ 
+%		
+		With this,
+%		
+		\begin{align*}
+			%			
+			f(\thetab) + \z^\top (\thetab'-\thetab)
+			%			
+			=  \z^\top \thetab' 
+			%			
+			&= \z^\top \z \\
+			%			
+			&= \norm{\z}^2 \\
+			&>  \norm{\z} \tag{Since $\norm{\z} > 1$}\\
+			&=  \norm{\thetab'} = f(\thetab').
+			%			
+		\end{align*}
+%		 
+	Thus, for any such $\z$ we can find a $\thetab'$ such that the subgradient property is not fulfilled.
+%	
+
+	For any $\thetab \neq 0$ the function $f$ is differentiable with gradient 
+%	
+	\begin{align*}
+%		
+		\nabla f(\thetab) = \left(	\begin{array}{c}
+			\frac{\partial f(\thetab)}{\partial \thetab[1]}   \\ \vdots \\  \frac{\partial f(\thetab)}{\partial \thetab[d]} 
+		\end{array}		\right) = \left(	\begin{array}{c}
+		\frac{ \thetab[1] }{ \norm{\thetab} }   \\ \vdots \\  	\frac{ \thetab[d] }{ \norm{\thetab} }  
+	\end{array}		\right)= 	\frac{ \thetab }{ \norm{\thetab} }  .
+%		
+	\end{align*}
+%	
+	Further, $f$ is convex (see Exercise sheet 2, Exercise 3 (b)) so that the subgradient at  $\thetab \neq 0$ is
+%	
+	\begin{center}
+		$	\subg(f(\thetab)):= \{ 	\nabla f(\thetab) 	\} = \{ 	\frac{ \thetab }{ \norm{\thetab} }	\} .$
+	\end{center}
+%
+	\end{conf}
+	
+%	
+	\item [(b)] Let $f(\thetab) = \sum_{j=1}^d \big |\thetab[j] \big| = \| \thetab \|_1.$ Show that the set $$S(\thetab) =  \Big\{ \z \, \Big| \, \max_{i=1,\ldots,d} |\z[i]| \leq 1 , \ \z^\top \thetab = \| \thetab \|_1 \Big\}$$ is included in $\subg(f(\mathbf{\thetab}))$, i.e., the subgradients of $f$ at $\thetab.$
+	
+	\begin{conf}
+%		
+		\textbf{Solution:}
+%		
+		Consider some $\thetab$ and let $\z \in S(\thetab),$ then
+%		
+		\begin{align*}
+			%			
+			f(\thetab) + \z^\top (\thetab'-\thetab)
+			%			
+			=  \| \thetab \|_1 + \z^\top \thetab' - \z^\top  \thetab 
+			%			
+			&= \z^\top \thetab' \tag{Property of $\z$} \\
+			%			
+			&= \sum_{i=1}^d \z[i] \thetab'[i] \\
+%			
+			&\leq  \Big| \sum_{i=1}^d \z[i] \thetab'[i] \Big| \\
+%			
+			&\leq  \sum_{i=1}^d \Big| \z[i] \thetab'[i] \Big| \\
+%			
+			&\leq  \max_{i=1,\ldots,d} |\z[i]| \sum_{i=1}^d \Big| \thetab'[i] \Big| \\
+%			
+			&\leq \| \thetab' \|_1 \tag{Property of $\z$} \\
+%			 
+			&= f(\thetab'). 
+%			 
+			%			
+		\end{align*}
+%		
+	So, one can use $	\z[i]	=	\sign(\thetab[i])$ for all $i=1,\ldots,d.$
+%		
+	\end{conf}
+	
+	
+%	
+	\item [(c)] Let $g:\R^m \to \R$ be convex and non-decreasing\footnote{A function $g:\R^m \to \R$ is non-decreasing in this case if $g(\x[1],\ldots,\x[m]) \geq g(\y[1],\ldots,\y[m])$ for any $\x,\y\in \R^m$ such that $\x[i]\geq \y[i]$ for $i=1,\ldots,m.$}. Further, let $f_1,\ldots,f_m$ be convex functions and define $h(\thetab)= g(f_1(\thetab),\ldots,f_m(\thetab)).$
+%	 
+	Show that the set 
+%	\\
+	\begin{align*}
+%		
+			S(\thetab) = \{  \z_g[1] \z_{f_1} + \ldots + \z_g[m] \z_{f_m} \, | \, &\z_g \in \subg(g(f_1(\thetab),\ldots,f_m(\thetab))), \\  &\z_{f_i} \in \subg(f_i(\thetab)), \quad \forall i=1,\ldots,m	\}	
+%		
+	\end{align*}
+%	
+	is included in $\subg(h(\thetab))$, i.e., the subgradients of $h$  at $\thetab.$ 
+%
+
+	\begin{conf}
+%		
+		\textbf{Solution:}
+		
+		
+		Consider some $\thetab$ and let  $\z_g \in \subg(g(f_1(\thetab),\ldots,f_m(\thetab))),$ and $\z_{f_i} \in \subg(f_i(\thetab)), \quad \forall i=1,\ldots,m.$
+%		
+		Thus,
+%		
+		\begin{align*}
+%			
+			h(\thetab') 
+%			
+			&= g(f_1(\thetab'),\ldots,f_m(\thetab')) \\
+%			
+			&\geq g(f_1(\thetab) + \z_{f_1}^\top (\thetab' - \thetab)  ,\ldots, f_m(\thetab) + \z_{f_m}^\top (\thetab' - \thetab) )  \tag{$g$ is non-decreasing and all $\z_{f_i}$'s are subgradients	} \\
+%			
+			&\geq g(f_1(\thetab)  ,\ldots, f_m(\thetab) )  + \z_g^\top   \left( \left(\begin{array}{c}
+				f_1(\thetab) + \z_{f_1}^\top (\thetab' - \thetab)  \\ \vdots \\ f_m(\thetab) + \z_{f_m}^\top (\thetab' - \thetab)
+			\end{array} \right)  -  \left(\begin{array}{c}
+				f_1(\thetab)    \\ \vdots \\ f_m(\thetab)  
+			\end{array} \right) \right) \tag{$\z_g$ is a subgradient of $g$ at $(f_1(\thetab),\ldots,f_m(\thetab))^\top$} \\
+%		
+			&= g(f_1(\thetab)  ,\ldots, f_m(\thetab) )  + \z_g^\top    \left(\begin{array}{c}
+				 \z_{f_1}^\top (\thetab' - \thetab)  \\ \vdots \\ \z_{f_m}^\top (\thetab' - \thetab)
+			\end{array} \right)   \\
+%		
+			&= g(f_1(\thetab)  ,\ldots, f_m(\thetab) )  + (\z_g[1] \z_{f_1} + \ldots + \z_g[m] \z_{f_m} )^\top (\thetab' - \thetab).
+%			
+		\end{align*}
+%		
+%		Thus, $\z \in S(\thetab),$ then $\z$ is of the form
+%		%		
+%		$$ \z_g[1] \z_{f_1} + \ldots + \z_g[m] \z_{f_m} ,$$ 
+%		%		
+%		where
+		
+%		
+	\end{conf}
+
+
+\end{itemize}
+%	
+\end{exercise}
+
+
+\begin{exercise} [\textbf{Deriving projections via KKT-conditions}]
+	$\hphantom{BLA}$ \\
+	%	
+	In this exercise, we will learn how to derive Euclidean projections onto specific sets in a closed form by using the Karush-Kuhn-Tucker (KKT) conditions. 
+	
+	Consider a constrained optimization problem of the form 
+	%	
+	\begin{align} \label{optim_problem}
+		\min_{\thetab} f(\thetab) \quad \mbox{subject to} \quad g(\thetab)\leq 0 \quad h(\thetab) = 0,	
+	\end{align}	
+	%	 
+	%	
+	for some functions $f,g,h:\R^d \to \R$ and define the \emph{Lagrangian} by
+	%	
+	$$	\mathcal{L}(\thetab,\lambda,\mu) = f(\thetab) + \lambda g(\thetab) + \mu h(\thetab)	.$$
+	%	
+	Then, $\thetab^*$ is local minimum for \eqref{optim_problem} iff there exist unique $\lambda^*,\mu^*$ such that
+	%		
+	\begin{enumerate}
+		%			
+		\item $\nabla_{\thetab} \mathcal{L}(\thetab^*,\lambda^*,\mu^*)=0,$
+		%			
+		\item $\lambda^*\geq 0,$ and $\mu^*\geq 0,$
+		%		
+		\item $\lambda^* g(\thetab^*) = 0,$
+%		
+		\item $g(\thetab^*)\leq 0$ and $h(\thetab^*) =0,$
+		%		
+		\item specific positive definite constraints on $\nabla_{\thetab} \nabla_{\thetab}^\top \mathcal{L}(x^*,\lambda^*,\mu^*)$ are fulfilled.
+		%			
+	\end{enumerate}
+	%
+	In the following ignore condition 5.\ and use simply the KKT conditions 1.--4 in order to 
+	
+	\begin{itemize}
+%		
+		\item [(a)] show that the Euclidean projection onto  $\Theta = \{ \thetab \in \R^d \, | \, \norm{\thetab} \leq B  \},$ i.e., the Euclidean ball with radius $B>0$ is given by
+		%
+		$$  \Pi_\Theta(\thetab) = \begin{cases}
+			% 	
+			\thetab, & \norm{\thetab}\leq B, \\
+			% 	
+			\frac{B \thetab}{\norm{\thetab}}, & \mbox{else,}
+			%	
+		\end{cases}  $$
+	
+	\begin{conf}
+%		
+		\textbf{Solution:}
+		
+		For finding the projection we consider the problem in \eqref{optim_problem} with the objective function $f(\thetab')= (\Pi_\Theta(\thetab))^2 = \norm{ \thetab - \thetab'}^2$ and the constraint functions $g(\thetab') = \norm{\thetab'}^2 - B^2$ and $h(\thetab') \equiv 0.$
+%		
+		Thus, the \emph{Lagrangian} is
+		%	
+		\begin{align*}
+%			
+			\mathcal{L}(\thetab',\lambda, \mu) 
+%			
+			= f(\thetab') + \lambda g(\thetab') + \mu h(\thetab')	 
+%			
+			&=  \norm{ \thetab - \thetab'}^2 + \lambda(\norm{\thetab'}^2 - B^2) \\
+%			
+			&= (\thetab - \thetab')^\top (\thetab - \thetab') +  \lambda( (\thetab')^\top \thetab' - B^2) \\
+%			
+			&= \thetab^\top \thetab -2\thetab^\top \thetab' + (1+\lambda) (\thetab')^\top \thetab'  - \lambda B^2.
+%			
+		\end{align*}
+%		
+		We check what needs to be fulfilled for $\thetab^*$ and $\lambda^*$ (for $\mu^*$ we can take some arbitrary non-negative value) and start with the first condition:
+%		
+		\begin{itemize}
+%			
+			\item [1.] 	 $\nabla_{\thetab} \mathcal{L}(\thetab^*,\lambda^*,\mu^*)=0:$
+%			
+				\begin{align*}
+%					
+					&\nabla_{\thetab} \mathcal{L}(\thetab^*,\lambda^*,\mu^*) = 0 \\
+%					
+				\quad \Leftrightarrow \quad 	&-2\thetab + 2 (1+\lambda^*) \thetab^*= 0 \\ 
+%				
+				\quad \Leftrightarrow \quad 	& \thetab^*= \frac{\thetab}{1+\lambda^*}. 
+%					
+				\end{align*}
+%			
+%
+		\end{itemize}
+%	
+		We continue with the third condition.
+		%
+		%		
+		\begin{itemize}
+			%			
+			\item [3.] 	 $\lambda^* g(\thetab^*) = 0.$
+%			
+			If $\thetab$ is such that $\norm{\thetab}\leq B,$ we simply set $\lambda^* = 0$ and the condition is fulfilled.
+%			
+			Otherwise,
+			%			
+			\begin{align*}
+				%					
+				&\lambda^* g(\thetab^*) = 0 \\
+				%					
+				\quad \Leftrightarrow \quad 	& \lambda^*( \norm{\thetab^*}^2 - B^2)= 0 \\ 
+				%				
+				\quad \Leftrightarrow \quad 	& \lambda^*\left( \norm{\frac{\thetab}{1+\lambda^*}}^2 - B^2 \right)= 0   \tag{$\thetab^*= \frac{\thetab}{1+\lambda^*}$} 			\\	
+%				
+				\quad \Leftrightarrow \quad 	&  \frac{1}{(1+\lambda^*)^2} \norm{\thetab}^2 - B^2 = 0   \\
+%				
+				\quad \Leftrightarrow \quad 	& \lambda^* = \frac{\norm{\thetab}}{B} -1  
+				%					
+			\end{align*}
+			%			
+			%
+		\end{itemize}
+%	
+		Now, we combine the two findings: $\thetab^*= \frac{\thetab}{1+\lambda^*}$ and $\lambda^* = 0$ if $\norm{\thetab}\leq B,$ and $ \lambda^* = \frac{\norm{\thetab}}{B} -1$ else (i.e.,  $\norm{\thetab}> B$).
+%		
+		This leads to
+%		
+		$$	\thetab^* = \begin{cases}
+			% 	
+			\thetab, & \norm{\thetab}\leq B, \\
+			% 	
+			\frac{B \thetab}{\norm{\thetab}}, & \mbox{else.}
+			%	
+		\end{cases}  $$
+%		
+		The second condition $\lambda^*\geq 0$ is fulfilled in each case and the fourth $g(\thetab^*)\leq 0$ as well. 
+%
+	\end{conf}
+	
+	
+%		
+	\item[(b)] show that the Euclidean projection onto  $\Theta = \{ \thetab \in \R^d \, | \, A \thetab = \bvec  \},$ i.e., the affine space specified by a full-rank matrix $A\in \R^{m\times d}$ (with $m>d$) and vector $\bvec\in \R^m,$ is given by
+	%
+	$$  \Pi_\Theta(\thetab) =  \thetab - A^\top (AA^\top)^{-1} (A\thetab - \bvec). $$
+%
+	
+		\begin{conf}
+		%		
+		\textbf{Solution:}
+		
+		For finding the projection we consider the problem in \eqref{optim_problem} with the objective function $f(\thetab')= (\Pi_\Theta(\thetab))^2 = \norm{ \thetab - \thetab'}^2$ and the constraint functions $g(\thetab') \equiv 0$ and $h_i(\thetab') = \left(  2 \cdot (A \thetab' - \bvec)\right)[i],$  for each $i=1,\ldots,m.$
+		%		
+		Let us write $\bm{\mu} = (\mu_1,\ldots,\mu_m)^\top.$
+%		
+		Thus, the \emph{Lagrangian} is
+		%	
+		\begin{align*}
+			%			
+			\mathcal{L}(\thetab',\lambda,\bm{\mu}) 
+			%			
+			&= f(\thetab') + \lambda g(\thetab') + \sum_{i=1}^m \mu_i h_i(\thetab')	 \\
+			%			
+			&=  \norm{ \thetab - \thetab'}^2 + 2 \cdot \bm{\mu}^\top(A \thetab' - \bvec) \\ 
+			%			
+			&= \thetab^\top \thetab -2\thetab^\top \thetab' +  (\thetab')^\top \thetab'  + 2 \cdot \bm{\mu}^\top(A \thetab' - \bvec).
+			%			
+		\end{align*}
+		%		
+		We check what needs to be fulfilled for $\thetab^*$ and $\bm{\mu}^*$ (for $\lambda^*$ we can take some arbitrary non-negative value) and start with the first condition:
+		%		
+		\begin{itemize}
+			%			
+			\item [1.] 	 $\nabla_{\thetab} \mathcal{L}(\thetab^*,\lambda^*,\bm{\mu}^*)=0:$
+			%			
+			\begin{align*}
+				%					
+				&\nabla_{\thetab} \mathcal{L}(\thetab^*,\lambda^*,\bm{\mu}^*) = 0 \\
+				%					
+				\quad \Leftrightarrow \quad 	&-2\thetab + 2 \thetab^* + 2 A^\top \bm{\mu}^* = 0 \\ 
+				%				
+				\quad \Leftrightarrow \quad 	& \thetab^*= \thetab -  A^\top \bm{\mu}^*   
+				%					
+			\end{align*}
+			%			
+			%
+		\end{itemize}
+		%	
+		We continue with the fourth condition:
+		% 
+		%		
+		\begin{align*}
+%			
+			 &h_1(\thetab^*) = 0, \ldots, h_m(\thetab^*) = 0  \\
+			 &\quad \Leftrightarrow \quad \left(  2 \cdot (A \thetab^* - \bvec)\right)[i] = 0 \ \forall i=1,\ldots,m  \\
+			 &\quad \Leftrightarrow \quad A \thetab^* = \bvec. 
+%			
+		\end{align*}
+			%			
+			%
+		%	
+		Thus, from $1.$ we see that if we multiply both sides with $A$ that
+%		
+		\begin{align*}
+			%					 
+			& \thetab^*= \thetab -  A^\top \bm{\mu}^*    \\
+			%				
+			\quad \Leftrightarrow \quad 	& \underbrace{A \thetab^*}_{=\bvec} = A \thetab -  A A^\top  \bm{\mu}^*    \\
+			%				
+			\quad \Leftrightarrow \quad 	& \bm{\mu}^*   = (A A^\top )^{-1} \left( A \thetab   - b \right) 
+			%					
+		\end{align*}
+%	
+		Thus, if we plug-in the representation of $\bm{\mu}^*  $ into $\thetab^*$ we get
+%		
+		$$	\thetab^*= \thetab - A^\top \bm{\mu}^*  = 	\thetab - A^\top (AA^\top)^{-1} (A\thetab - \bvec).	$$
+		%
+%		The fourth condition that $\mu_i^* \geq 0$ holds for each $i=1,\ldots,m$ can be fulfilled by switching 
+%		
+	\end{conf}
+	
+
+	\end{itemize}
+	
+	
+\end{exercise}
+%
+
+
+\bigskip
+
+%\begin{exercise} [\textbf{Projections onto $L_1$-Ball} ]
+%	%	
+%	
+%	
+%	
+%\end{exercise}
+%
+%\bigskip
+
+
+\begin{exercise} [\textbf{Least Squares Estimation with Regularization}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+On the previous exercise sheet we considered \emph{least squares estimation:}  Given an $ N \times d $ matrix 
+%
+$$\Xmat = \left( \begin{array}
+	{c} \x_1^\top \\ \vdots \\ \x_N^\top
+\end{array} \right), \qquad \mbox{where } \x_1,\ldots,\x_N \in \R^d, $$ 
+%
+and a vector $\y \in \R^N$, the goal is to find a vector $\thetab \in \mathbb{R}^d$ which minimizes the objective function 
+%
+$$ f(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2. $$
+%
+Related problems which introduce a regularization on the solution of the problem are \emph{Tikhonov regularization} (a.k.a.\ $L_2$-regularization or ridge regression):
+%
+$$ f_2(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\,\norm{\thetab}^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2 + \lambda\,\norm{\thetab}^2 $$
+%
+and LASSO (a.k.a.\ $L_1$-regularization):
+%
+$$ f_1(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\, \sum_{j=1}^d \thetab[j] = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2  + \lambda\, \|\thetab\|_1,$$
+%
+where in both cases $\lambda>0$ is some regularization parameter.
+%
+While $f_2$ is still differentiable, $f1$ is not (see part (b) of Exercise 1).
+%
+In this exercise, we will try to minimize $f_1$ and $f_2$ by using the subgradient descent algorithm.
+%
+One can show that the function $f_2$ is
+%
+\begin{itemize}
+%	
+	\item well conditioned with the $\beta$ parameter being $\beta = \|\frac1N \Xmat^\top \Xmat + 2\lambda I_{d\times d}\|^2_{2,\mathrm{mat}},$ where  $\|A \|_{2,\mathrm{mat}} = \sqrt{\lambda_{\mathrm{max}} (A^\top A) }$ is the spectral norm of a matrix $A$ and $\lambda_{\mathrm{max}}(B)$ denotes the largest eigenvalue of a symmetric matrix $B$.
+%	
+	\item Lipschitz continuous over $\Theta = \{  \thetab \in \R^d \, | \, \norm{\thetab}\leq B \} $ with a Lipschitz constant $L \leq \frac{1}{N} (B\|\Xmat^\top \Xmat\|_{2,\mathrm{mat}} + \|\Xmat^\top \y\|_{2}) + 2\lambda B.$
+%	
+\end{itemize}
+%
+Use the datasets from the previous exercise sheet and find the minimizer of $f_1$ and $f_2$ with subgradient descent, respectively. Use as the regularization parameter $\lambda =0.1.$
+%
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

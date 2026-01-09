@@ -1,0 +1,448 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 2 --}
+
+\smallskip
+Discussion on Tuesday, 2nd May 2023
+
+Topics: Taylor expansion and Convexity
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+
+
+\begin{exercise} [\textbf{Taylor Expansion}]
+	%		
+	$\hphantom{BLA}$ \\
+	Compute the $n$-th order Taylor approximation of $$f(\x) = \sin(\x[1]) \cdot \cos(\x[2]), \qquad \x=(\x[1],\x[2])^\top \in \R^2,$$
+	around $\avec=(0,0)^\top$ for $n=0,1,2,$ respectively.
+%	
+
+\begin{conf}
+%	
+	
+	\textbf{Solution:}
+	
+	The zeroth order Taylor approximation is 
+		\begin{align*}
+		%	
+		T_0(\x\,|\,\avec) &= f(\avec) = f((0,0)^\top) = \sin(0) \cdot \cos(0) =0,
+		%	
+		%	
+	\end{align*}
+%
+	since $\cos(0)=1$ and $\sin(0)=0.$
+	
+	The gradient of $f$ is
+%	
+	\begin{align*}
+%		
+		\nabla f(\x) = \left(	\begin{array}{c}
+			\cos(\x[1])\cos(\x[2]) \\
+			-\sin(\x[1])\sin(\x[2]) \\
+		\end{array}	\right).
+%		
+	\end{align*}
+%
+	Thus, the fist order Taylor approximation is 
+%	
+	\begin{align*}
+		%	
+		T_1(\x\,|\,\avec) 
+%		
+		&= f(\avec) + (\nabla f(\avec))^\top (\x-\avec)  \\
+%		
+		&= f((0,0)^\top) + (\nabla f((0,0)^\top))^\top \x \\
+%		
+		&= 0 \qquad + \left( \cos(0)\cos(0),-\sin(0)\sin(0) \right) \left(	\begin{array}{c}
+			\x[1] \\
+			\x[2] \\
+		\end{array}	\right) \\
+%	
+		&= \x[1].
+		%	
+		%	
+	\end{align*}
+%	
+
+	The Hessian of $f$ is
+	%	
+	\begin{align*}
+		%		
+		\nabla \nabla^\top f(\x) = - \left(	\begin{array}{cc}
+			\sin(\x[1])\cos(\x[2])  & \cos(\x[1])\sin(\x[2]) \\
+			\cos(\x[1])\sin(\x[2])  & \sin(\x[1])\cos(\x[2]) \\
+		\end{array}	\right)
+		%		
+	\end{align*}
+	%
+	and therefore $\nabla \nabla^\top f(\avec) = \nabla \nabla^\top f(0,0) = \left(	\begin{array}{cc}
+		0 & 0 \\
+		0 & 0 \\
+	\end{array}	\right).$
+%
+	Thus, the second order Taylor approximation is 
+	\begin{align*}
+		%	
+		T_2(\x\,|\,\avec) 
+%		
+		&= \underbrace{f(\avec) + (\nabla f(\avec))^\top (\x-\avec)}_{=T_1(\x\,|\,\avec) } +  \frac{ (\x-\avec)^\top \nabla \nabla^\top f(\avec)(\x-\avec)}{2} \\
+%		
+		&= \x[1] + \frac{ \x^\top \mathbf{0} \x }{2} = \x[1].
+		%	
+	\end{align*}
+
+\end{conf}
+% 
+\end{exercise}
+%
+
+\begin{exercise} [\textbf{Convexity of Taylor Expansion}]
+%	
+$\hphantom{BLA}$ \\
+Let $f:\R^d \to \R$ be a two-times continuous differentiable function. 
+%
+\begin{itemize}
+%	
+	\item [(a)] Show that the first order Taylor approximation of $f$ around an arbitrary $\avec \in \R^d,$ i.e.,   
+	%
+	\begin{align*}
+		%	
+		T_1(\x\,|\,\avec) &= f(\avec) + (\nabla f(\avec))^\top (\x-\avec),  
+		%	
+		%	
+		%	
+	\end{align*}
+	%
+	%		
+	is convex.
+	
+	\begin{conf}
+%		
+		\textbf{Solution:}
+		
+		\emph{Variant 1: Using the definition of convexity.}
+		
+		
+		$f$ is convex if and only if $dom(f)$ is convex and $\forall \x,\y\in dom(f)$ and $\forall \lambda \in[0,1]$ it holds that
+%		
+		$$	f(\lambda \x + (1-\lambda)\y) \leq \lambda f(\x) + (1-\lambda)f(\y).	$$
+%		
+		This can be directly verified:
+%		
+		\begin{align*}
+		%	
+		T_1(\lambda &\x + (1-\lambda)\y\,|\,\avec) \\
+%		
+		&= f(\avec) + (\nabla f(\avec))^\top (\lambda \x + (1-\lambda)\y-\avec) \\
+%		
+		&= \lambda f(\avec)  + (1-\lambda) f(\avec)   + (\nabla f(\avec))^\top (\lambda \x + (1-\lambda)\y- \lambda \avec - (1-\lambda) \avec) \\
+		%	
+		&= \lambda\cdot \left( f(\avec) + (\nabla f(\avec))^\top (\x-\avec) \right) + (1-\lambda) \cdot \left( f(\avec) + (\nabla f(\avec))^\top (\y-\avec)\right) \\
+%		
+		&= \lambda\cdot T_1(\x\,|\,\avec)  + (1-\lambda) \cdot T_1(\y\,|\,\avec).
+		%	
+		%	
+		\end{align*}
+	
+	
+		\emph{Variant 2: Using the first-order characterization of convexity.}
+		
+		If $f$ is differentiable, then $f$ is convex if and only if  $f(\y) \geq f(\x)+ \nabla f(\x)^\top (\y-\x)$ holds for any $\x,\y\in dom(f).$
+		
+		As the gradient of $T_1(\cdot \,|\,\avec)$ is $\nabla T_1(\x \, | \, \avec) = \nabla f(\avec),$ it follows directly that 
+%		
+		\begin{align*}
+			T_1(\x \,|\,\avec)	+ \left(\nabla T_1(\x \,|\,\avec)\right)^\top (\y-\x)
+%			
+			&= f(\avec) + (\nabla f(\avec))^\top (\x-\avec) + (\nabla f(\avec))^\top (\y-\x)\\
+			%	
+			&= f(\avec) + (\nabla f(\avec))^\top (\y-\avec) \\
+%				
+			&= 	T_1(\y \,|\,\avec).
+%
+		\end{align*}
+%		
+
+		
+		\emph{Variant 3: Using the second-order characterization of convexity.}
+		
+		If $f$ is twice-differentiable, then $f$ is convex if and only if  $\nabla \nabla^\top  f(\x)$ is positive semi-definite for any $\x\in dom(f).$ 
+		
+		The Hessian of $T_1(\cdot \,|\,\avec)$ is $\nabla \nabla^\top T_1(\x \, | \, \avec) = \mathbf{0} \in \R^{d\times d},$ which is positive semi-definite.
+		\newpage
+	\end{conf}
+	
+	%	
+	\item [(b)] Is the second order Taylor approximation of $f$ around an arbitrary $\avec \in \R^d,$ i.e.,
+	\begin{align*}
+		%	
+		T_2(\x\,|\,\avec) &= f(\avec) + (\nabla f(\avec))^\top (\x-\avec) +  \frac{ (\x-\avec)^\top \nabla \nabla^\top f(\avec)(\x-\avec)}{2},
+		%	
+	\end{align*}
+	%
+	always convex? 
+	%	
+	
+	\begin{conf}
+%		
+		\textbf{Solution:}
+		
+		Let us compute the Hessian of $T_2(\cdot\,|\,\avec):$
+%		
+		First, we start with the gradient
+%		
+		\begin{align*}
+%			
+			\nabla T_2(\x\,|\,\avec) 
+%			
+			&=   \nabla f(\avec) +  \frac{  \left(  \nabla \nabla^\top f(\avec) + (\nabla \nabla^\top f(\avec))^\top  \right)(\x-\avec) }{2} \\
+%			
+			&=   \nabla f(\avec) +   \left(  \nabla \nabla^\top f(\avec)  \right)(\x-\avec),
+%			
+		\end{align*}
+%	
+		since $ \nabla \nabla^\top f(\avec) $ is symmetric if $f$ is two-times continuous differentiable (Schwarz' theorem).
+%	
+		So, the Hessian is:
+%
+		\begin{align*}
+			%			
+			\nabla \nabla^\top T_2(\x\,|\,\avec)
+			%			
+			&= \nabla \nabla^\top f(\avec).
+			%			
+		\end{align*}
+%	
+		Thus, the second-order characterization of convexity tells us that $T_2$ is only convex is if its Hessian matrix is positive semi-definite. 
+%		
+		But as the Hessian matrix of $T_2$ coincides with that of $f$ at $\avec$ this holds only if the latter is positive semi-definite.
+		
+%		
+	\end{conf}
+%	
+\end{itemize}
+%
+\end{exercise}
+
+
+
+
+
+\begin{exercise} [\textbf{Convexity}]
+%
+$\hphantom{BLA}$\\
+%	
+%
+\begin{itemize}
+	%	
+	\item [(a)]  Let $S = \{ \x=(\x[1],\ldots,\x[d])^\top \in [0,1]^d \, | \sum_{i=1}^d \x[i] =1  \}$   and
+	%		
+	$$	f(\x)= \sum_{i=1}^d \x[i]\log(\x[i]) - \x[i]   , \quad \x\in S.$$
+%	
+	Show that $f$ is convex.
+	
+	\begin{conf}
+		
+		\textbf{Solution:}
+		
+		First, we need to show that $S$ is convex: Let $\x$ and $\y$ be elements of $S$, i.e.,
+%		\\
+		$	\sum_{i=1}^d \x[i] =1 = \sum_{i=1}^d \y[i] =1		$ and $\x,\y\in[0,1]^d.$
+%		
+		Let $\lambda \in [0,1]$ be arbitrary but fixed and define $\z = \lambda \x +(1-\lambda) \y.$
+%		
+		It holds that 
+%		
+		\begin{itemize}
+%			
+			\item [1.] $ \z \in [0,1]^d,$ since for each component $i=1,\ldots,d$ we have 
+%			
+			$$  \z[i] = \underbrace{\lambda}_{\in [0,1]} \underbrace{\x[i] }_{\in [0,1]}+  \underbrace{(1-\lambda)}_{\in [0,1]} \underbrace{\y[i]}_{\in [0,1]}. $$
+%			
+			\item [2.] $\sum_{i=1}^d \z[i] =1,$ since 
+%				
+			\begin{align*}
+%				
+				\sum_{i=1}^d \z[i] 
+%				
+				&= \sum_{i=1}^d   \lambda \x[i] +(1-\lambda) \y[i] \\
+%				
+				&= \lambda \underbrace{\sum_{i=1}^d    \x[i] }_{=1}+ (1-\lambda) \underbrace{\sum_{i=1}^d \y[i]}_{=1} \\
+%				
+				&= \lambda + (1-\lambda) =1.
+%				
+			\end{align*}
+%			
+		\end{itemize}
+		
+		Next, we show that $f_i(\x) := x[i]\log(\x[i]) - \x[i]$ is convex for each $i=1,\ldots,d.$ 
+%		
+		With this we can infer that $f(\x) = \sum_{i=1}^d f_i(\x)$ is convex, as it is the sum of convex functions.
+%		
+		Computing the gradient and the Hessian of $f_i$:
+%		
+		\begin{align*}
+%			
+			\nabla f_i(\x) = \left(		\begin{array}{c}
+				0 \\ \vdots \\ 0 \\ \log(\x[i]) \\ 0 \\ \vdots \\ 0
+			\end{array}	\right)
+%		
+			\qquad 
+%			
+			\nabla \nabla^\top f_i(\x) = \left(		\begin{array}{ccccccc}
+				0 		& \ldots & \ldots & \ldots & \ldots & \ldots & 0 \\
+				\vdots 	& \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\
+				0 		& \ldots & \ldots & \ldots & \ldots & \ldots & 0 \\
+				0 		& \ldots & 0 	  & 1/\x[i] & 0    & \ldots & 0 \\
+				0 		& \ldots & \ldots & \ldots & \ldots & \ldots & 0 \\
+				\vdots 	& \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\
+				0 		& \ldots & \ldots & \ldots & \ldots & \ldots & 0 \\
+			\end{array}	\right)
+%			
+		\end{align*}
+%		
+		The Hessian matrix of $f_i$ is a positive semi-definite matrix (for each $i=1,\ldots,d$), so $f_i$ is convex.
+		
+		
+	\end{conf}
+	
+	
+	\item [(b)]  Let $S \subset \R^d$ be a convex set and assume that $\mathbf{0}  \in S.$ Further, let $f: S \to \R$ be a function with the properties\footnote{Property 1.\ and 2.\ hold for any seminorm on $S.$}
+	%	
+	\begin{itemize}
+		\item [1.] $f(\lambda \x) = |\lambda| f(\x)$ for any $\x\in S$ and $\lambda\in \R.$
+		\item [2.] $f(\x + \tilde \x) \leq f(\x) + f(\tilde \x)$ for any $\x,\tilde \x\in S.$ 
+	\end{itemize}
+	%	
+	Show that $f$ is convex. 
+	
+	
+	\begin{conf}
+%		
+		
+		\textbf{Solution:}
+		
+		First, we show that if  $\mathbf{0}  \in S,$ then for each $\x \in S$ and each $\lambda \in[0,1]$ it holds that $\lambda \x \in S,$ as this will be needed below.
+%		
+		Since $S$ is convex, we can infer that 
+%		
+		$$		\lambda \x = \lambda \x + (1-\lambda)\mathbf{0} \in S.	$$
+%		
+		Similarly, $(1-\lambda) \y \in S$ for any $\y\in S$ and $\lambda \in [0,1].$
+		
+		
+		Now, we show convexity of $f:$ Let $\x,\y \in S$ and $\lambda \in [0,1]$ be arbitrary but fixed then
+%		
+		\begin{align}
+%			
+			f(\lambda\x+ (1-\lambda) \y) 
+%			
+			&\leq f(\lambda \x) + f( (1-\lambda) \y) \tag{Using 2.} \\
+%			
+			&= \lambda f(\x) + (1-\lambda) f(\y) \tag{Using 1.}.
+%			
+		\end{align}
+%	
+		This is the definition of convexity.
+		 
+		\clearpage
+%		
+	\end{conf}
+	
+%	
+\end{itemize}
+	%	
+\end{exercise}
+
+\bigskip
+
+
+\begin{exercise} [\textbf{Checking Convexity in Python}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+The \href{https://pytorch.org/}{PyTorch} package offers also a way to compute the Hessian matrix of a user-specified function (see \href{https://pytorch.org/docs/stable/generated/torch.autograd.functional.hessian.html}{here}) and also to compute the eigenvalues of a matrix (see \href{https://pytorch.org/docs/stable/linalg.html}{here}).
+%
+Make yourself familiar with these two things and then do the following:
+%
+\begin{itemize}
+%	 
+%	
+	\item Consider the multivariate function $f$ from 1.\ of the first exercise on the previous exercise sheet. Compute its Hessian matrix for the values $\x[1]=0.5$ and $\x[2]=-0.25.$
+%	
+	\item Determine the eigenvalues of the Hessian matrix.
+%	
+	\item Assume now that the domain of $f$ is $S=[0,1]\times [0,1].$ Describe a way how to check numerically whether the function $f$ is convex on its domain. 
+%	
+	\item Repeat the steps above for $f$ from 3.\ of the first exercise on the previous exercise sheet with $\avec=(1,-1,0.5)^\top$ and $\x[1]=\x[2]=0.5$ and $\x[3]=-0.25.$
+%	
+\end{itemize}
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

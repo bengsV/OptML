@@ -1,0 +1,1072 @@
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ \nameref{sec_first_order_methods}: \\  Stochastic Gradients}}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Stochastic Gradients}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] 	What if the objective function is an additive composition with many summands?
+			%    		
+			\item [(ii)] 	How can we deal with this structure?
+			%		
+			\item [(iii)] 	Getting to know stochastic gradients.
+			%    		
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	
+	\footnotesize
+	%	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+%		\item Yurii Nesterov. Introductory lectures on convex optimization: A basic course. Vol. 87. Springer Science \& Business Media, 2003.
+		%	
+%		\item Stephen Boyd and Lieven Vandenberghe. Convex Optimization. Cambridge University Press. 2004.
+		%	 	
+%		\item Dimitri Bertsekas. Convex Optimization Algorithms. Athena Scientific, 2015. 
+		%	
+		\item Mykel J.\ Kochenderfer and Tim A. Wheeler. Algorithms for Optimization. MIT Press, 2019.
+				
+		\item Guanghui Lan. Lectures on Optimization Methods for Machine Learning. 2019.
+		
+		\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+		
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+
+
+
+\begin{frame}  
+	\frametitle{\color{hniblue} Sum structured optimization problem}
+	%	
+	\small
+	%
+	\begin{itemize}
+		%
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Basic optimization problem}  is
+			%
+			\begin{align*} 
+				%		\label{def:basic_opt_problem}
+				%	q
+				&\mbox{minimize} \quad f(\thetab) \\
+				&\mbox{with}  \quad \qquad \thetab	\in \Theta
+			\end{align*}
+		\end{minipage}
+		%	
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=1.\linewidth]{Pictures/constrained_optim}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+		%		\pause \item \textbf{Goal:} Devise  ``cheap'' algorithms to approximate a minimizer of the basic optimization problem when it exists.
+		%
+		\pause \item \textbf{``New'' scenario:}  Sum structured objective function given by
+		%		
+		\begin{center}
+			%			 \label{def:regularized_objective_functions}
+			%	
+			$f(\thetab) = \frac1N \sum_{i=1}^N f_i(\thetab),$
+			%	
+		\end{center}
+		%	
+		\pause where
+		%		
+		\begin{itemize}
+			%			
+			\item  $N \in \N$ is typically very large,
+			%			q
+			\pause \item   $f_i:\Theta \to \R$  are functions, which can in turn also have a composite structure as before, i.e.,
+			 $f_i(\thetab) = g_i(\thetab) + \lambda \cdot h(\thetab).$
+			%			
+			%			
+		\end{itemize}  
+%	
+		\pause \item In the context of machine learning: $f_i$ is the loss of the $i$-th datapoint, taken from a training set consisting of $N$ elements in total
+		%	
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Classification (recap)}
+	%	
+	\small 
+	%	
+	\begin{itemize} \small
+		%	
+		\item Data $(\x_i,y_i):$ (28$\times$28 grayscales, number), $N$ many instances
+		%			
+		\item Model: Convolutional neural network $\mbox{Net}_{\thetab}: \X \to \Y=\{0,1,2\ldots,9\}$
+		%
+		\item Parameters $\thetab:$ Weights of the network 
+		%			
+		\item Loss function $L:$ Zero-one loss 
+		%		
+	\end{itemize}
+	%
+	$$	\min_{\thetab} \frac{1}{N} \sum_{i=1}^N L(y_i,  \mbox{Net}_{\thetab}(\x_i) )	$$
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.5\linewidth]{Pictures/digits_nn}
+	\end{figure}
+	%	
+	
+	
+	
+	
+\end{frame}
+
+\begin{frame}  
+	\frametitle{\color{hniblue} Sum structured optimization problem}
+	%	
+	\small
+	%
+	\begin{itemize}
+		%
+		\item \textbf{``New'' scenario:}  Sum structured objective function given by
+		%		
+		\begin{center}
+			%			 \label{def:regularized_objective_functions}
+			%	
+			$f(\thetab) = \frac1N \sum_{i=1}^N f_i(\thetab),$
+			%	
+		\end{center}
+		%	
+		where
+		%		
+		\begin{itemize}
+			%			
+			\item  $N \in \N$ is typically very large,
+			%			q
+			\item   $f_i:\Theta \to \R$  are functions, which can in turn also have a composite structure as before, i.e.,
+			$f_i(\thetab) = g_i(\thetab) + \lambda \cdot h(\thetab).$
+			%			
+			%			
+		\end{itemize}  
+		%	
+		%	
+		\item \textbf{Problem:} Evaluating $\nabla f(\thetab)$ of a sum structured function is expensive (sum of $N$ gradients).
+		%		
+		\pause \item \textbf{Question:} How to deal with this structure?
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Stochastic Gradients: Idea}
+	\small
+	\begin{itemize} 
+			%
+			\item \textbf{``New'' scenario:}  Sum structured objective function given by
+			%		
+			\begin{center}
+				%			 \label{def:regularized_objective_functions}
+				%	
+				$f(\thetab) = \frac1N \sum_{i=1}^N f_i(\thetab),$
+				%	
+			\end{center}
+			%	
+			where
+			%		
+			\begin{itemize}
+				%			
+				\item  $N \in \N$ is typically very large,
+				%			q
+				\item   $f_i:\Theta \to \R$  are functions, which can in turn also have a composite structure as before, i.e.,
+				$f_i(\thetab) = g_i(\thetab) + \lambda \cdot h(\thetab).$
+				%			
+				%			
+			\end{itemize}  
+			%	
+		%		
+		\item \textbf{Idea:} Use only one of the $f_i$'s (or perhaps a couple of them) as a kind of representative (or surrogate) for the gradient of $f.$
+		%		
+		\pause \item Again one could think of different strategies to choose one of these gradients.
+		%
+		\pause \item However, we will consider the simplest (and prevalent) approach of choosing it uniformly at random.
+		%	 
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Stochastic Gradients: Stochastic Gradient Descent}
+	\small
+	\begin{itemize} 
+		%
+		\item For the plain gradient descent:
+%		
+		\begin{align*} 
+%			\label{def_stochastic_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				&i_t \sim \mathrm{Unif}(1,2,\ldots,N)\\
+				%	
+				&\thetab_{t+1} = \thetab_{t} - \gamma_{t} \nabla f_{i_t}(\thetab_{t})
+				%		
+			\end{split}
+			%	
+		\end{align*}
+		%
+		\item[$\leadsto$] This is known as the \emph{stochastic gradient descent} (SGD).
+		%		 
+		\pause  \item \textbf{Explanation:} $\g_t = \nabla f_{i_t}(\thetab_{t})$ is stochastic and also called the \emph{stochastic gradient of $f$ at $\thetab_t$} (or simply the \emph{stochastic gradient}).
+		%
+		\pause \item The stochastic gradient $\g_t$ is an unbiased estimate of $\nabla f(\thetab_t):$ 
+%		
+		\begin{align*}
+			%	
+			\E[ \g_t  \, | \, \thetab_t ] 
+			%	
+			\pause &= \E_{i_t \sim \mathrm{Unif}(1,2,\ldots,N)}[ \nabla f_{i_t}(\thetab_{t})  \, | \, \thetab_t ] 
+			%	
+			\pause= \sum_{j=1}^N \frac{1}{N}  \nabla f_j(\thetab_{t}) 
+			\pause =  \nabla f(\thetab_{t}). 
+			%	 
+			%	
+		\end{align*}
+%	
+		\pause \item Note: SGD iteration is $N$ times cheaper than in full gradient descent.
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Analysis (Recap)}
+	\footnotesize
+	%	
+	\begin{itemize}
+		%		
+		\item Let us write $\thetab^*$ for a minimum point of the objective function $f,$ i.e.,
+		%
+		$$ \thetab^* \in \arg\min_{\thetab \in \Theta} f(\thetab).$$
+		%
+		
+		\begin{minipage}{0.5\textwidth}
+			%			
+			\item Assumption: $f$ is differentiable and convex. 
+			%
+			\item Then, the first-order characterization of convexity implies $\forall t=1,2,\ldots$
+			%
+			\begin{align} 
+				%				\label{first_order_characterization}
+				%	
+				f(\thetab_t)  - f(\thetab^*) \leq (\nabla f(\thetab_t))^\top (\thetab_t - \thetab^*) \tag{2}
+				%	
+			\end{align}
+			%		
+			\item Thus, we have to show that the RHS gets small the larger the iteration number $t.$
+			%	
+		\end{minipage}
+		\fbox{\begin{minipage}{0.4\textwidth}
+				\begin{figure} [ht]
+					\centering
+					\includegraphics[width=0.99\linewidth]{detection_of_convexity}
+				\end{figure}
+		\end{minipage}}
+		%
+		%
+		%		
+		\item For this purpose, we will use the 
+		
+		\fbox{\begin{minipage}{0.9\textwidth}\textbf{Fundamental Theorem of Optimization:}\\ 				%	
+				For any $\x,\y \in \R^d$ it holds that
+				%	
+				\begin{center}
+					$\x^\top \y = \frac12\left(\norm{\x}^2 + \norm{\y}^2 - \norm{\x-\y}^2\right)$
+				\end{center}
+				%
+				%			\pause or equivalently
+				%			%	
+				%				%		
+				%				\begin{center}
+					%					$\norm{\x-\y}^2 = \norm{\x}^2 + \norm{\y}^2  -2 \x^\top \y.$
+					%				\end{center}
+		\end{minipage}}
+		%		\begin{minipage}{0.45\textwidth}
+			%				%	
+			%				\begin{align} 
+				%					\label{gradient_in_GD}
+				%					%	
+				%					\Rightarrow \quad \nabla f(\thetab_{t}) = \frac{\thetab_{t} - \thetab_{t+1}}{\gamma_t } \tag{3}
+				%					%	
+				%				\end{align}	
+			%			\end{minipage}
+		%	
+		\pause {\color{red} \textbf{But:} We would need (2) with $	f(\thetab_t)  - f(\thetab^*) \leq \g_t^\top (\thetab_t - \thetab^*) $}
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Stochastic Gradient Descent: Analysis}
+	\footnotesize
+	%	
+	\begin{itemize}
+		%		
+		\item {\color{red} \textbf{But:} We would need (2) with $	f(\thetab_t)  - f(\thetab^*) \leq \g_t^\top (\thetab_t - \thetab^*) $}
+		%
+		\pause \item \textbf{Problem:} This may hold or not hold, depending on how the stochastic gradient $\g_t$ turns out.
+%		
+		\pause \item \textbf{Solution:} We can get this inequality  \emph{in expectation.}
+		\pause
+		\begin{align*} 
+%			\label{stochastic_first_order_characterization}
+			%	
+			\E[ f(\thetab_t)  - f(\thetab^*)] \leq \E[\g_t^\top (\thetab_t - \thetab^*)] \quad \forall t=1,2,\ldots	
+			%	
+		\end{align*}
+%	 
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+
+\begin{frame}
+	\frametitle{Stochastic Gradient Descent: Analysis}
+	\scriptsize
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			\begin{align*} 
+				%	
+				\mbox{To show:} \qquad 	\E[ f(\thetab_t)  - f(\thetab^*)] \leq \E[\g_t^\top (\thetab_t - \thetab^*)] \quad \forall t=1,2,\ldots	
+				%	
+			\end{align*}
+			%			 
+	\end{minipage}}
+	%
+	\pause $\bullet$ For all $t=0,1,2\ldots $ and any \textbf{fixed} $\thetab$
+	%		
+	\begin{align*}
+		%	
+		&\E[\g_t^\top (\thetab_t - \thetab^*) \, | \, \thetab_t =\thetab] 
+		%	
+		\pause =  \E[\g_t^\top (\thetab - \thetab^*) \, | \, \thetab_t =\thetab]  
+		%	
+		\pause =  \E[\g_t^\top  \, | \, \thetab_t =\thetab] (\thetab - \thetab^*)  
+		%	
+		\pause =   (\nabla f(\thetab))^\top (\thetab - \thetab^*)  \\
+		\\
+		%	
+		\pause &\Rightarrow  	\E[\g_t^\top (\thetab_t - \thetab^*) ]  \pause = 	\E\left[  \E[\g_t^\top (\thetab_t - \thetab^*) \, | \, \thetab_t ] \right] \tag{Law of total expectation} \\
+		\pause &\hphantom{\Rightarrow  	\E[\g_t^\top (\thetab_t - \thetab^*) ] \ } = \E[ (\nabla f(\thetab_t))^\top (\thetab_t - \thetab^*)]  
+		%	
+		%	
+	\end{align*}
+	%
+	\pause $\bullet$ The first-order characterization of convexity implies for any $\thetab,\thetab'$
+	%
+	\begin{align*} 
+		%				\label{first_order_characterization}
+		%	
+		f(\thetab)  - f(\thetab') \leq (\nabla f(\thetab))^\top (\thetab - \thetab') 
+%		\tag{2}
+		%	
+	\end{align*}
+	%		
+	\pause \quad and so by monotonicity of the expected value 
+%	
+	\begin{align*}
+		%	
+		\pause &\Rightarrow  \E[ f(\thetab_t)  - f(\thetab^*)] \leq \E[ (\nabla f(\thetab_t))^\top (\thetab_t - \thetab^*)] \pause =	\E[\g_t^\top (\thetab_t - \thetab^*) ]  
+		%	
+		%	
+	\end{align*}
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Stochastic Gradient Descent: Analysis}
+	\tiny
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			\begin{align} 
+				%	
+				&{\color{red} \E[ f(\thetab_t)  - f(\thetab^*)] \leq \E[\g_t^\top (\thetab_t - \thetab^*)] \quad \forall t=1,2,\ldots	 \tag{2}} \\
+				%	
+%			\end{align}
+%			%			
+%			\begin{center}
+				& \x^\top \y = \frac12\left(\norm{\x}^2 + \norm{\y}^2 - \norm{\x-\y}^2\right), \qquad \forall\x,\y \in \R^d \notag\\
+%			\end{center}
+%			\begin{align} 
+%				\label{gradient_in_SGD}
+				%	
+				&{\color{red} \thetab_{t+1} = \thetab_{t} - \gamma_t \g_t \ \Leftrightarrow \  \g_t = \nicefrac{\thetab_{t} - \thetab_{t+1}}{\gamma_t } } \tag{3}
+				%	
+			\end{align}	
+	\end{minipage}}
+	%
+	\pause $\bullet$ We repeat the analysis of GD, taking the {\color{red} new implications into account:} For all $t=0,1,2\ldots $ \pause
+	%		
+	\begin{align*}
+		%	
+		{\color{red} \E}[ f(\thetab_t)  - f(\thetab^*) {\color{red}  ] }
+		%	
+		 &\leq 	{\color{red} \E[\g_t^\top }(\thetab_t - \thetab^*)  {\color{red}  ] } \tag{Using (2)} \\
+		%	
+		 &=   	{\color{red} \E \Big[ }\frac{(\thetab_{t} - \thetab_{t+1} )^\top}{\gamma_t } (\thetab_t - \thetab^*) {\color{red}  \Big] } \tag{Using  (3)} \\
+		%	
+		 &=  	{\color{red} \E \Big[ } \frac{    \norm{\thetab_{t} - \thetab_{t+1}}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  {\color{red}  \Big] }  \tag{Fundamental Theorem with $\x \leftarrow \thetab_{t} - \thetab_{t+1} $ and $\y \leftarrow \thetab_t - \thetab^*$} \\
+		%	
+		 &= {\color{red} \E \Big[ }  \frac{    \norm{ \gamma_t \, {\color{red} \g_t}}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  {\color{red}  \Big] }    \tag{Using (3)}\\
+		%	
+		 &=     \frac{\gamma_t }{2}\, {\color{red} \E \Big[ } \norm{  {\color{red} \g_t} }^2  {\color{red}  \Big] }   +  {\color{red} \E \Big[ } \frac{\norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  {\color{red}  \Big] } .
+		%	
+	\end{align*}
+	%
+	
+	%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Stochastic Gradient Descent: Analysis}
+	\scriptsize
+	%	
+	%	\textbf{Reminder:}  
+	\fbox{\begin{minipage}{0.9\textwidth}
+			\begin{align*}
+				%	
+				\sum\nolimits_{t=1}^T {\color{red} \E \Big[ } f(\thetab_t)  - f(\thetab^*) {\color{red}  \Big] } 
+				%	
+				\leq  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, {\color{red} \E \Big[ } \norm{  {\color{red} \g_t} }^2 {\color{red}  \Big] }  +  \sum\nolimits_{t=1}^T {\color{red} \E \Big[ } \norm{\thetab_t - \thetab^*}^2 {\color{red}  \Big] }   \left(  \frac{1 }{2\gamma_{t}} - \frac{1 }{2\gamma_{t-1} }\right)  .
+				%	
+			\end{align*}
+	\end{minipage}}
+	%
+	
+	\begin{itemize}
+	%		
+	\pause \item  Now, if the squared stochastic gradient norm  gradients are not too large:  \pause There exists some $V_{SGD}>0$ such that for any $t$
+	%
+	\begin{align*} 
+%		\label{def:not_too_large_gradients}
+		%	
+		\E [\norm{ \g_t}^2] \leq V_{SGD}^2
+		%	
+	\end{align*}
+	%
+	\pause \item[]  and the deviations of the iteration sequence are bounded: There exists some $B>0$ such that for each $t$ it holds  
+	%
+	\begin{align*} 
+%		\label{def:not_too_large_deviations}
+		%	
+		\norm{\thetab_t - \thetab^*} \leq B,
+		%	
+	\end{align*}
+	%
+	\pause \item[] then by  choosing $\gamma_t = \frac{B}{V_{SGD} \sqrt{t}}$ (and $\gamma_0 =0$) we get
+	%
+	\begin{align*}
+		%	
+		\frac{\sum_{t=1}^T \E [f(\thetab_t)  - f(\thetab^*)] }{T} \leq \frac{3B V_{SGD}}{2\sqrt{T}}  = O\left(\frac{1}{\sqrt{T}}\right).
+		%	
+	\end{align*}
+	%
+	%		
+	%	
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{SGD vs GD}
+	\footnotesize
+	%	
+	\begin{itemize}
+		%		
+		\item Assuming for GD and SGD that  	 $\norm{\thetab_t - \thetab^*} \leq B \quad \forall t=0,1,2,\ldots.$
+		%	
+		%
+		\pause \item \textbf{GD:} Assuming 	
+		%	
+		\begin{center} 
+			%			\label{def:not_too_large_gradients}
+			%	
+			$\norm{ \nabla f(\thetab)}^2 \leq V^2$
+			%		\tag{4}
+			%	
+		\end{center}
+		%
+		and choosing  $\gamma_t = \tfrac{B}{V \sqrt{t}}$ we get
+		%
+		\begin{center}
+			%	
+			$\tfrac{1}{T}\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*)  
+			%		
+			%		
+			\leq\tfrac{3BV}{2\sqrt{T}}  
+			%		
+			= O\left(\tfrac{1}{\sqrt{T}}\right).$
+			%	
+		\end{center}	
+		%
+		\item \textbf{SGD:} 
+		Assuming 	
+		\begin{center} 
+			%		\label{def:not_too_large_gradients}
+			%	
+			$\E [\norm{ \g_t}^2] \leq V_{SGD}^2$
+			%	
+		\end{center}
+		%	
+		and choosing  $\gamma_t = \tfrac{B}{V_{SGD} \sqrt{t}}$ we get
+		%	
+		\begin{center}
+			%	
+			$\tfrac{1}{T}\sum_{t=1}^T \E [f(\thetab_t)  - f(\thetab^*)] \leq \tfrac{3B V_{SGD}}{2\sqrt{T}}  = O\left(\tfrac{1}{\sqrt{T}}\right).$
+			%	
+		\end{center}
+		%
+		%	
+		\pause \item[$\leadsto$] Almost same result except that it now holds in expectation and the bound on the squared gradient norm might be different.
+		%	
+		\pause \item Indeed, by Jensen's inequality for $\x \mapsto \norm{\x}^2$ we obtain 	
+		\begin{center}
+			$\norm{ \nabla f(\thetab)}^2  
+			%
+			= \norm{ \tfrac1N \sum_{i=1}^N \nabla f_i(\thetab)}^2 
+			%
+			\leq \tfrac1N \sum_{i=1}^N  \norm{ \nabla f_i(\thetab)}^2$ 
+		\end{center}
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{SGD vs GD}
+	\small
+	%	
+	\begin{itemize}
+		%		
+		\item The previous result shows that SGD converges in expectation when we use the right step size.
+%		
+		\item Usually the path taken by SGD  follows a zigzag course:
+		
+		\begin{center}
+			GD \qquad \qquad \qquad \quad vs. \qquad \qquad SGD
+		\end{center}
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.7\linewidth]{Pictures/gd_vs_sgd}
+%			\caption{}
+%			\label{fig:gdvssgd}
+		\end{figure}
+%		
+		\pause \item On average, the moves are in the ``right direction''.
+		%
+		\pause \item \textbf{Quesion:} Can we reduce the variance?
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Stochastic Gradients: Mini-batches}
+	\small
+	\begin{itemize} 
+		%
+		%		
+		\item Before: Use only \textbf{one} of the $f_i$'s as a kind of representative (or surrogate) for the gradient of $f.$
+		%		
+		\pause \item \textbf{Question:} Why not using a couple of them?
+%		
+		\pause \item[$\leadsto$] Choose uniformly at random a set of indices $i_1,\ldots,i_m \in \{1,\ldots,N\}$ and use 
+%		
+		$$	\g_t^{(m)} := \frac{1}{m} \sum\nolimits_{j=1}^m \nabla f_{i_j}(\thetab_t).		$$
+		%	 
+		\item The set $\{i_1,\ldots,i_m\}$ is called a mini-batch, where $m$ is the mini-batch size.
+%		
+		\pause \item For stochastic gradient descent: 
+%		
+		\begin{itemize}
+%			
+			\item $m=1 \leadsto $ SGD as before
+%			
+			\item $m=N \leadsto $ GD
+%			
+		\end{itemize}
+%	
+		\pause \item Note: Computation of each gradient in the mini-batch can be parallelized.
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{SGD: Variance Reduction via Mini-batches}
+	\footnotesize
+	\begin{itemize} 
+		%
+		%		
+		\item  In general: Taking an average of many independent random variables reduces
+		the variance. 
+%		
+		\pause \item[$\leadsto$]  The larger the size of the mini-batch $m$, the closer $\g_t^{(m)}$ to the full gradient $\nabla f(\thetab_t)$ in expectation: \pause
+%		
+		\begin{align*}
+%			
+			\E \Big[  \norm{ \g_t^{(m)} - \nabla f(\thetab_t) }^2  \Big]
+%			
+			\pause &= \E \Big[  \norm{ \frac{1}{m} \sum\nolimits_{j=1}^m \nabla f_{i_j}(\thetab_t) - \nabla f(\thetab_t) }^2  \Big]  \\
+%			
+			\pause &= \frac{1}{m} \E_{i_t \sim \mathrm{Unif}(1,2,\ldots,N)} \Big[  \norm{   \nabla f_{i_t}(\thetab_t) - \nabla f(\thetab_t) }^2  \Big]  \tag{Exercise} \\
+%			
+			\pause &= \frac{1}{m} \left( \E_{i_t \sim \mathrm{Unif}(1,2,\ldots,N)} \Big[  \norm{   \nabla f_{i_t}(\thetab_t)}^2\Big]  - \norm{\nabla f(\thetab_t) }^2\right)   \\
+%			
+			\pause &\leq \frac{V_{SGD}^2}{m}.
+%			
+		\end{align*}
+%	
+		\pause \item[$\leadsto$] A mini-batch size of $m$ divides the noise effect by $m.$
+%		
+		\pause \item[$\leadsto$]  Biggest gains obtained for increasing batch size, but computational effort increases!
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{SGD: Variance Reduction via Mini-batches}
+	\small
+	\begin{itemize} 
+		%
+		%		
+		\item  If we sample with replacement: $	\E \Big[  \norm{ \g_t^{(m)} - \nabla f(\thetab_t) }^2  \Big] \leq \frac{V_{SGD}^2}{m}.$
+		%	
+		%	
+		\pause \item If we sample without replacement: $ 	\E \Big[  \norm{ \g_t^{(m)} - \nabla f(\thetab_t) }^2  \Big] \leq \frac{V_{SGD}^2}{m} \frac{N-m}{N}.$
+		%		
+		\pause \item The extra term $\frac{N-m}{m}$ is called the finite sample correction.
+%		
+		\pause \item This term is less than 1 so variance is smaller.
+%		
+		\item A convergence result of SGD with the mini-batches can be derived very similarly as above.
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Stochastic Gradients: Combination with other methods}
+	\small
+	\begin{itemize} 
+		%
+		%		
+		\item  The stochastic gradient based on a mini-batch, i.e.,
+		$$	\g_t^{(m)} = \frac{1}{m} \sum\nolimits_{j=1}^m \nabla f_{i_j}(\thetab_t)		$$
+		can be combined with other first-order methods as well.
+%		
+%		
+		\pause  \item Adaptive gradient methods:
+%		
+		\begin{align*} 
+%			\label{def_generic_adam}
+			%	
+			\begin{split}
+				%		
+				\thetab_{t+1} &= \thetab_t - \gammab_t \odot \v_{t+1}, \\
+				%	
+				\v_{t+1} &= \alpha \v_t + (1-\alpha) \underbrace{\xcancel{\nabla f(\thetab_t)}}_{ \leftarrow \g_t^{(m)}  },
+				%		
+			\end{split}
+			%	
+		\end{align*}
+%			
+		\pause \item Nesterov's accelerated gradient descent:
+%		
+		\begin{align*} 
+			%			\label{def_nesterov_momentum_gradient_descent_alternative}
+			%	
+			\begin{split}
+				%		
+				%		
+				&\thetab_{t+1} = \y_{t} - \gamma_t  \underbrace{\xcancel{ \nabla f(\y_t)}}_{  \leftarrow \frac{1}{m} \sum\nolimits_{j=1}^m \nabla f_{i_j}(\y_t)}, \\
+				%		
+				&\y_{t+1}  =  \thetab_{t+1} + \alpha_{t+1} (\thetab_{t+1} - \thetab_{t}).
+				%		
+			\end{split}
+			%	
+		\end{align*}
+%		
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+		\frametitle{Practical Aspects for Step Size Choices}
+	\small
+	\begin{itemize} 
+		%
+		%		
+		\item  SGD theory: If structural property $P$ and/or $\tilde P$ holds for $f,$ choose step size $\gamma_t = s_{P,\tilde P}(t)$ for some property-dependent function $s_{P,\tilde P}.$
+		%
+		\pause \item \textbf{But:} In many ML applications we don't know for sure whether $P$ and $\tilde P$ hold and even worse, they may not hold at all.
+		%
+		\pause \item  In general, however, it can be stated that the step size should become smaller over the iterations, i.e., $s_{P,\tilde P}(\cdot)$ should decrease.
+%		
+		\pause \item With this in mind, two strategies have proven successful in practice.
+		%
+		Both are based on the concept of epochs: An epoch consists of a set number of iterations, followed by a decision on whether to adjust the step size. 
+		%		
+		\pause \item Usual decision heuristic: ``Change the step-size if it looks like it's stalled''.
+%		
+		\pause \item In machine learning problems: Measure validation set error after end of an epoch and stop if the validation set error is not improving (a.k.a.\ \emph{early stopping}).
+%		
+		\pause \item Note: We do not check gradient, since it takes a lot longer for gradient to get small \& early stopping can also reduce overfitting.
+%		
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Practical Aspects for Step Size Choices}
+	\small
+	\begin{itemize} 
+		%
+		\item 	\textbf{Geometric decrease:} 
+		%		
+		\begin{itemize}
+			%			
+			\pause \item Use a constant step size for a fixed number of iterations, say $T$. 
+			\pause \item Decrease it subsequently by a constant factor, say $\rho \in(0,1).$
+			%
+			\pause \item[$\leadsto$] If initial step size is $\gamma$, the step size in the $k$-th epoch is $\gamma \rho^{k-1}.$ 
+			%
+			
+			\pause \item  This approach often exhibits better practical robustness compared to a diminishing step size rule. 
+			%
+			\pause \item  As a rule of thumb: Choose $\gamma$ between 0.8 and 0.9.
+			
+			%			
+		\end{itemize}
+%	
+	\pause \item \textbf{Epoch Doubling:} 
+%	
+	\begin{itemize}
+%		
+		\pause \item Start with $T$ iterations using a step size of $\gamma,$
+%		
+		\pause \item Next, do $2T$ iterations using a step size of $\gamma/2,$
+%		
+		\pause \item Next, do $4T$ iterations using a step size of $\gamma/4,$
+%		
+		\pause \item \ldots
+%		
+	\end{itemize}
+%	 
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Stochastic Gradients: Bias and Variance}
+	\small
+	\begin{itemize} 
+		%
+		\item  The stochastic gradient based on a mini-batch, i.e.,
+		$$	\g_t^{(m)} = \frac{1}{m} \sum\nolimits_{j=1}^m \nabla f_{i_j}(\thetab_t)		$$
+		is unbiased:
+%		
+		\begin{align*}
+%			
+			\mathrm{Bias}(\g_t^{(m)}) = |\E[\g_t^{(m)}] - \nabla f(\thetab_t)| = 0.
+%			
+		\end{align*}
+		%		
+		\pause \item However, unless we use $m=N$ its variance might (still) be large
+%		 
+		\begin{align*}
+			%			
+			\mathrm{Var}(\g_t^{(m)}) = 	\E \Big[  \norm{ \g_t^{(m)} - \nabla f(\thetab_t) }^2  \Big] \leq \frac{V_{SGD}^2}{m}.
+			%			
+		\end{align*}
+			%			
+			\pause \item[$\leadsto$] The step size needs to decay to
+			zero, so that we cannot take ``large'' steps, and in turn
+			the convergence rate is slow.
+%			
+			\pause \item \textbf{Idea:} Decrease the variance at the expense of a (small) bias.
+			%			
+			%			
+		%	
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+\end{frame}
+
+
+ 
+ \begin{frame}
+ 	\frametitle{Variance Reduction}
+ 	\small
+ 	\begin{itemize} 
+ 		%
+ 		\item  Let $X$ be an estimator of some parameter $\eta.$
+ 		%		
+ 		\item If $X$ is unbiased, then $\E[X] = \eta.$
+% 		
+		\pause \item Consider a modified estimator $Z=X-Y$ such that $\E[Y] \approx 0.$
+%		
+		\pause \item Then, if $X$ is unbiased it holds that
+%		
+ 		\begin{align*}
+ 			%			
+ 			\pause &\mathrm{Bias}(Z) = |\E[Z] - \eta| = \big| \E[X] - \E[Y] - \eta  \big| \approx 0. \\
+% 			
+			\\
+ 			\pause &\mathrm{Var}(Z) =  \mathrm{Var}(X) + \mathrm{Var}(Y) -2 \mathrm{Cov}(X,Y).
+ 			%			
+ 		\end{align*}
+ 		%
+ 		\pause \item[$\leadsto$] We can reduce the variance of an unbiased estimator $X$ if we construct a $Y$ which is highly positively correlated with $X.$ 
+ 		%			
+ 		\pause \item[$\leadsto$] To keep the bias low, we want also that $\E[Y] \approx 0.$
+ 		%			
+ 		%		
+ 		\pause \item This idea underlies essentially all \emph{gradient aggregation} methods.
+ 		%	
+ 		\item[]
+ 		\item[]
+ 		\item[]
+ 		\item[]
+ 	\end{itemize}
+ \end{frame}
+ 
+ 
+ 
+ 
+ \begin{frame}
+ 	\frametitle{Stochastic Average Gradient}
+ 	\small
+ 	\begin{itemize} 
+ 		%
+ 		\item Stochastic average gradient (SAG) for mini-batch size $m=1:$
+ 		%	
+ 		\begin{itemize}
+% 			
+ 			\item Maintain table or $d \times N$ matrix, containing in each column   $i=1,\ldots,N$ 	gradient approximations $\g_{i}$ of $f_i$. 	
+% 			
+ 			\pause \item Initialize $\thetab_0$ and $\g_{i},$  $i=1,\ldots,N.$ 
+% 			
+			\pause \item In iteration step $t=0,1,2,\ldots$ choose $i_t \in \{1,2,\ldots,N\}$ uniformly at random and 
+%			
+			\begin{itemize}
+%				
+				\item set $\g_{i_t} \leftarrow \nabla f_{i_t}(\thetab_t);$
+%				
+				\item all other $\g_{j}$'s with $j \neq i_t$ stay the same;
+%				
+				\item do iteration update: $\thetab_{t+1} = \thetab_t - \frac{\gamma_t}{N}  \sum_{i=1}^N \g_i .$
+%				
+			\end{itemize}
+% 			
+ 		\end{itemize}	
+% 	
+ 		\pause \item Note that the update is actually cheap:
+% 		
+		$$	\thetab_{t+1} = \thetab_t - \gamma_t   \underbrace{\Big( \frac{1}{N}\nabla f_{i_t}(\thetab_t) - \frac{1}{N}\g_{i_t} +  \underbrace{\frac{1}{N}\sum_{i=1}^N \g_i }_{=\mbox{old average}} \Big)}_{=\mbox{new average}}		$$
+ 		%	
+ 		\item[]
+ 		\item[]
+ 		\item[]
+ 		\item[]
+ 	\end{itemize}
+ \end{frame}
+ 
+ 
+ 
+ \begin{frame}
+ 	\frametitle{Stochastic Average Gradient: Variance Reduction}
+ 	\small
+ 	\begin{itemize} 
+ 		%
+ 		\item Here,
+ 		% 		
+ 		\begin{align*}
+% 			
+ 			\thetab_{t+1} = \thetab_t -    \frac{\gamma_t}{N} \Big(  \underbrace{\nabla f_{i_t}(\thetab_t)}_{=X} -  \underbrace{ \g_{i_t} +  \sum_{i=1}^N \g_i }_{=Y} \Big)	
+% 			
+ 		\end{align*}	
+ 		%	
+ 		\pause \item Properties: 
+ 		\begin{itemize}
+ 			\item 	$\E[X] = \nabla f (\thetab_t);$
+ 			\item $X$ and $Y$ are correlated;
+ 			\item $\E [X-Y] \to 0$ for $t\to \infty.$
+ 		\end{itemize} 
+% 		
+		\pause \item[$\leadsto$] Reduced variance  and faster convergence!
+		
+ 		\item[]
+ 		\item[]
+ 		\item[]
+ 		\item[]
+ 	\end{itemize}
+ \end{frame}
+ 
+  \begin{frame}
+ 	\frametitle{Stochastic Average Gradient Variants}
+ 	\small
+ 	\begin{itemize} 
+ 		%
+ 		\item There are some variants with a similar idea:
+ 		% 		
+ 		\begin{align*}
+ 			% 			
+ 			&\mbox{SAGA:} \qquad \thetab_{t+1} = \thetab_t -    \gamma_t \Big(  \underbrace{\nabla f_{i_t}(\thetab_t)}_{=X} -  \underbrace{ \g_{i_t} +  \frac1N \sum_{i=1}^N \g_i }_{=Y} \Big)	\\
+ 			% 			
+ 			\pause &\mbox{SVRG:} \qquad \thetab_{t+1} = \thetab_t -    \gamma_t \Big(  \underbrace{\nabla f_{i_t}(\thetab_t)}_{=X} -  \underbrace{ \nabla f_{i_t}(\tilde{\thetab}_t) +  \frac1N \sum_{i=1}^N \nabla f_{i}(\tilde{\thetab}_t) }_{=Y} \Big) \\
+% 			
+			&\mbox{where $\tilde{\thetab}_t $  is some previous iterate.}
+ 		\end{align*}	
+ 		%	
+ 			% 			
+ 			\item For both it holds that $\E[Y]=0.$
+% 			 
+			\pause \item In general: All enjoy a faster rate of convergence
+			than SGD, but computing time is typically worse than for SGD.
+ 		%	
+ 		\item[]
+ 		\item[]
+ 		\item[]
+ 		\item[]
+ 	\end{itemize}
+ \end{frame}
+ 

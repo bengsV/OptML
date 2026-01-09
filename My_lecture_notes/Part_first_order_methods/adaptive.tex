@@ -1,0 +1,635 @@
+
+Although we saw that gradient descent with (Nesterov) momentum can achieve the theoretical limits for optimizing a convex and smooth objective function, there is still a practical issue for this additional component of the basic gradient descent.
+%
+Namely, this additional component still uses the same step size to update \emph{all} components of the solution candidate $\thetab.$ 
+%
+However, this is in many practical scenarios not a good idea in fact, as it implicitly assumes that all components are ``equally important'' to reach the optimum via a gradient step.\\
+%
+
+\emph{\textbf{Example:}} Consider the bivariate objective function 
+%
+$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$ 
+%
+Its gradient is given by 
+%
+$$ \nabla f(\thetab) =	\left(	\begin{array}{c}
+	\frac{2}{100}(\thetab[1]- \frac52) \\ 4(\thetab[2]- \frac52)
+\end{array}		\right)	$$
+%
+and its Hessian matrix is given by
+%
+\begin{align} \label{Hessian_running_example}
+	 \nabla \nabla^\top f(\thetab) =	\left(	\begin{array}{cc}
+		\frac{2}{100} & 0 \\ 0 & 4 
+	\end{array}		\right).
+\end{align}	
+%
+Thus, it is a $\gamma$-well-conditioned function with $\alpha=2/100$ and $\beta = 4$ (see \eqref{Hessian_equivalence_strong_convexity_smoothness}), so that the optimal step size would be $\gamma_t = 1/\beta = 1/4.$
+%
+Assume that we start the iteration procedure with $\thetab_0 = (-\frac52,\frac52)^\top,$ then the second component of all subsequent iterations will be zero, since  $\nabla f(\thetab_0) [2] = 0,$ so that $\thetab_t[2]$ will stay the same for all iterations $t.$
+%
+Thus, the iteration process will be driven by the first component, but the convergence will be rather slow:
+%
+\begin{allowdisplaybreaks}
+\begin{align*} 
+%	
+	\thetab_1 &= 
+	\left(	\begin{array}{c}	- \frac52 \\ \frac52 \end{array}		\right) - \frac14 \cdot \left(	\begin{array}{c}
+			\frac{2}{100}(-\frac52- \frac52) \\ 4(\frac52- \frac52)
+		\end{array}		\right) = \left(	\begin{array}{c}	-2.475 \\ \frac52 \end{array}		\right), \\
+%	
+	\thetab_2 &=    \left(	\begin{array}{c}	-2.450125 \\ \frac52 \end{array}		\right), \\
+%	
+%	\thetab_3 &=    \left(	\begin{array}{c}	-2.425374 \\ \frac52 \end{array}		\right) \\
+%	
+			&\vdots \\
+%			
+	\thetab_{300} &=  \left(	\begin{array}{c}	1.382954 \\ \frac52 \end{array}		\right), \\
+%	
+			&\vdots \\
+	\thetab_{700} &=  \left(	\begin{array}{c}    2.349581 \\ \frac52 \end{array}		\right).
+%	
+\end{align*}
+\end{allowdisplaybreaks}
+%
+Using a momentum term will have a similar issue if we start again at $\thetab_0=(-\frac52,\frac52)^\top$ and use the optimal step size and momentum coefficient:
+%
+\footnotesize
+\begin{align*}
+	%	
+	\thetab_1 &=   \left(	\begin{array}{c}	-2.475   \\ \frac52 \end{array}		\right), \
+	%	
+	\thetab_2 =    \left(	\begin{array}{c}	-2.429 \\ \frac52 \end{array}		\right), \
+	%	
+	%	
+	\ldots ,\quad
+	%			
+	\thetab_{50} =  \left(	\begin{array}{c}	1.920 \\ \frac52 \end{array}		\right), \
+	%	
+	\ldots ,\quad
+	%	
+	\thetab_{100} =  \left(	\begin{array}{c}    2.474 \\ \frac52 \end{array}		\right).
+	%	
+\end{align*}
+\normalsize
+%
+The ``lookahead gradient step'' has only lead to a quite moderate acceleration, as the difference between $\thetab_{t+1}[1]$ and $\thetab_t[1]$ are quite small.
+%
+Nevertheless, it is still converging faster than the plain gradient descent.
+
+Obviously, the problem is that the first component of $f$'s gradient has a small magnitude (see Figure \ref{fig:adaptivestepsexample}, left), which slows down the process.
+%
+If the magnitude of the gradient components would be (roughly) the same (see Figure \ref{fig:adaptivestepsexample}, right), there would be no problem.
+
+
+\begin{figure}[ht!]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/adaptive_steps_example}
+	\caption{Contour plot of $ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2$ (left). \\ Contour plot of $ f(\thetab) = 2\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2$ (right).}
+	\label{fig:adaptivestepsexample}
+\end{figure}
+
+
+%
+Indeed, consider now the bivariate objective function 
+%
+$$ f(\thetab) = 2\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$ 
+%
+Its gradient is given by 
+%
+$$ \nabla f(\thetab) =	\left(	\begin{array}{c}
+	4(\thetab[1]- \frac52) \\ 4(\thetab[2]- \frac52)
+\end{array}		\right)	$$
+%
+and its Hessian matrix is given by
+%
+\begin{align} \label{Hessian_matrix_normed_running_example}
+	\nabla \nabla^\top f(\thetab) =	\left(	\begin{array}{cc}
+		4 & 0 \\ 0 & 4 
+	\end{array}		\right).	
+\end{align}
+%
+Now, one iteration of the gradient descent would lead us directly to the optimum:
+\begin{align*}
+	%	
+	\thetab_1 &= 
+	\left(	\begin{array}{c}	- \frac52 \\ \frac52 \end{array}		\right) - \frac14 \cdot \left(	\begin{array}{c}
+		4(-\frac52- \frac52) \\ 4(\frac52- \frac52)
+	\end{array}		\right) = \left(	\begin{array}{c}	\frac52 \\ \frac52 \end{array}		\right).  
+	%	
+\end{align*}
+
+
+
+\noindent One might be tempted to solve this issue by simply normalizing the direction of steepest descent in the gradient descent-type methods:
+%
+\begin{align} \label{def_gradient_descent_normalized}
+%	
+	\thetab_{t+1} =  \thetab_{t} - \gamma_t  \frac{\nabla f(\thetab_{t})}{\norm{\nabla f(\thetab_{t})}}.
+%	
+\end{align}
+%
+%
+In this way, the magnitude of the components of the gradient are at least normalized.
+%
+This is in some cases effective but not always as the following example shows.
+
+\emph{\textbf{Example:}} In our previous example with the bivariate objective function 
+%
+$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2, $$
+%
+we would obtain for the iterations of \eqref{def_gradient_descent_normalized} (for step size $\gamma_t=1/4$):
+%
+\begin{align*}
+	%	
+	\thetab_1 &=  \left(	\begin{array}{c} -2.25 \\ \frac52 \end{array}		\right) ,\quad
+	%	
+	\thetab_2 &=    \left(	\begin{array}{c}	-2 \\ \frac52 \end{array}		\right), \quad
+	%	
+	%	
+	&\ldots ,\quad
+	%			
+	\thetab_{17} &=  \left(	\begin{array}{c}	2.25 \\ \frac52 \end{array}		\right), \quad
+	%	
+	\thetab_{18} &=  \left(	\begin{array}{c}    2.5 \\ \frac52 \end{array}		\right).
+	%	
+\end{align*}
+%
+Thus, we go exactly with the step size into the direction of the optimum.
+%
+However, this effect is due to the choice of the start position $\thetab_0=(-\frac52,\frac52)^\top.$
+%
+If we use $\thetab_0=(-\frac52,-\frac52)^\top$ instead:
+%
+\footnotesize
+\begin{align*}
+	%	
+	\thetab_1 &=  \left(	\begin{array}{c}	-2.499 \\ -2.250  \end{array}		\right), \
+	\ldots, \
+	%	
+	\thetab_{20} =    \left(	\begin{array}{c}	-2.411 \\ 2.498   \end{array}		\right), \
+	%	
+	%	\thetab_3 &=    \left(	\begin{array}{c}	-2.425374 \\ \frac52 \end{array}		\right) \\
+	%	
+	\ldots, \
+	%			
+	\thetab_{200} =  \left(	\begin{array}{c}  1.762 \\ 2.625  \end{array}		\right), \
+	%	
+	\ldots, \
+	\thetab_{400} =  \left(	\begin{array}{c}   2.400 \\ 2.375 \end{array}		\right).
+	%	
+\end{align*}
+\normalsize
+So, we go down very quickly in the second component, but are still rather slow in the first component (but still faster than without normalization). \\
+%
+
+The problem is again that we use the same step size for all components of the solution candidate $\thetab.$ 
+%
+Accordingly, the natural fix of this issue is to adapt the step size for each individual component of the solution candidate $\thetab.$ 
+%
+This is the main idea of the so-called adaptive (sub-)gradient methods, which, roughly speaking, rescale
+each individual entry of the gradient according to a running average of its magnitude.
+%
+Their general scheme is 
+%
+\begin{align} \label{def_generic_adam}
+%	
+	\begin{split}
+%		
+		\thetab_{t+1} &= \thetab_t - \gammab_t \odot \v_{t+1}, \\
+		%	
+		\v_{t+1} &= \alpha \v_t + (1-\alpha) \nabla f(\thetab_t),
+%		
+	\end{split}
+%	
+\end{align}
+%
+where $\gammab_t = ( \gammab_t[1],\ldots,\gammab_t[d]  )^\top $ is now a vector storing the step sizes for the individual components, $\v_t = ( \v_t[1],\ldots,\v_t[d]  )^\top $ is some momentum term (e.g.\ similarly as in \eqref{def_momentum_update_varying_momentum} or \eqref{def_nesterov_momentum_gradient_descent}) with momentum coefficient $\alpha$, and $\odot$ is the Hadamard product (component-wise multiplication of vectors/matrices).
+%
+Note that the momentum term boils down to the gradient if $\alpha = 0.$
+%
+Moreover, we obtain the gradient descent if $\gammab_t = ( \gamma_t,\ldots,\gamma_t )^\top $ and $\alpha =0$ and gradient descent with momentum in \eqref{def_momentum_gradient_descent_vers_2} if  $\gammab_t = ( \tilde \gamma_t,\ldots,\tilde \gamma_t )^\top $ and $\alpha$ are such that $-\alpha \tilde \gamma_t = \alpha_t$ and $-\tilde \gamma_t(1-\alpha) = \gamma_t.$
+
+\subsection{Adagrad}
+
+Adagrad (short for: \textbf{ada}ptive \textbf{grad}ient algorithm) adapts the individual step sizes by scaling them inversely proportional to the square root of the sum of the past squared partial derivatives up to some (very small) additive constant $\varepsilon>0:$
+%
+\begin{align} \label{def_adagrad_components}
+%	
+	\begin{split}
+%		
+			\gammab_t[i] &= \frac{\gamma}{\varepsilon + \sqrt{\s_t[i]}}, \quad i=1,\ldots,d, \\
+%		
+			\s_t[i]      &=  \sum_{s=0}^t (\nabla f(\thetab_s) [i])^2, \quad i=1,\ldots,d, 
+%			
+	\end{split}
+%	
+\end{align}
+%
+where $\varepsilon>0$ is a very small constant for ensuring numerical stability, i.e., not dividing by zero.
+%
+For the gradient term $\v_{t+1}$ in \eqref{def_generic_adam} it uses the actual gradient, i.e., $\alpha=0$ so that $\v_{t+1} = \nabla f(\thetab_t),$ and the overall procedure is
+%
+\begin{align} \label{def_adagrad}
+	%	
+	\thetab_{t+1} &=  \left(	\begin{array}{c}  \thetab_t[1] \\ \vdots \\ \thetab_t[d] \end{array}		\right) - \gamma \left(	\begin{array}{c}  \frac{\nabla f(\thetab_t) [1]}{\varepsilon + \sqrt{\s_t[1]}} \\ \vdots \\ \frac{\nabla f(\thetab_t) [d]}{\varepsilon + \sqrt{\s_t[d]}} \end{array}		\right) .
+	%	
+\end{align}
+% 
+%
+Roughly speaking, Adagrad dampens the influence of components with high gradients and increases the influence of components with infrequent updates. 
+%
+Practically, it shows good performance when the gradients are sparse.
+%
+%Moreover, Adagrad is rather not sensitive regarding the step size $\gamma$ and a typical default value is 0.01.
+%
+Note that the components of $\s_t$ are each non-decreasing, so that the cumulative sum
+leads to a decreasing behavior of the effective step size during the iteration procedure, which often becomes infinitesimally small before convergence. \\
+
+\emph{\textbf{Example:}} Recall our previous example with the bivariate objective function 
+%
+$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$
+%
+Using $\gamma=1/4$ and the starting position $\thetab_0 =(-\frac52,-\frac52)^\top,$ we obtain for the iterations of \eqref{def_adagrad}:
+%
+\small
+\begin{align*}
+	%	
+	\thetab_1 &=  \left(	\begin{array}{c} -2.25 \\ -2.25 \end{array}		\right) ,
+	%	
+%	\thetab_2 &=    \left(	\begin{array}{c} -2.078 \\ -2.078 \end{array}		\right), 
+	%	
+	%	
+	\ldots ,
+	%			
+	\thetab_{50} =  \left(	\begin{array}{c} 0.230 \\ 0.230 \end{array}		\right), 	\ldots ,
+	%	
+	\thetab_{100} =  \left(	\begin{array}{c}  1.122 \\ 1.122 \end{array}		\right).
+	%		
+	\ldots, \
+	\thetab_{400} =  \left(	\begin{array}{c}   2.406 \\ 2.406 \end{array}		\right).
+	%	
+\end{align*}
+\normalsize
+So, in this case it is only slightly improving (if at all) the naive fix in \eqref{def_gradient_descent_normalized}.
+
+\subsection{RMSprop}
+
+
+RMSprop (short for:  \textbf{r}oot \textbf{m}ean \textbf{s}quare \textbf{prop}agation) tries to avoid the effect of a monotonically decreasing step size that Adagrad has by using a decaying average of squared gradients: For each $i=1,\ldots,d$ define
+%
+%
+\begin{align} \label{def_rmsprop_components}
+	%	
+	\begin{split}
+		%		
+		\gammab_t[i] &= \frac{\gamma}{\varepsilon + \sqrt{\s_t[i]}},  \\
+		%		
+		\s_t[i]      &=  c \s_{t-1}[i] + (1-c) (\nabla f(\thetab_t) [i])^2
+					 =  (1-c) \sum_{s=0}^{t} c^{t-s} (\nabla f(\thetab_s) [i])^2, 
+		%			
+	\end{split}
+	%	
+\end{align}
+%
+where $c>0$ is the decay rate of the moving average (typically close to 0.9), and $\varepsilon>0$ is again a very small constant for ensuring numerical stability, i.e., not dividing by zero.
+% 
+%
+For the gradient term $\v_{t+1}$ in \eqref{def_generic_adam} RMSprop uses the actual gradient, i.e.,  $\alpha=0$ so that $\v_{t+1} = \nabla f(\thetab_t),$ and the overall procedure is as in \eqref{def_adagrad}, but with $\s_t$ replaced by \eqref{def_rmsprop_components}
+%
+
+%
+So the main difference between Adagrad and RMSprop is in the squared gradient term $\s_t:$ 
+%
+Adagrad stores the cumulative sum of the squared past gradients, while RMSprop stores an exponential moving average of these. 
+%
+Note that the sum and the average have different scales and if the gradient scale remains consistent, then they will differ by approximately a factor of $t$. 
+%
+As a consequence, the updates of the step sizes will be different by a scale factor of $O(1/\sqrt{t}).$
+%
+%This means Adagrad implements an implicit step size decay schedule.
+
+
+\emph{\textbf{Example:}} Recall our previous example with the bivariate objective function 
+%
+$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$
+%
+Using $\gamma=1/4,$  the starting position $\thetab_0 =(-\frac52,-\frac52)^\top,$ and the decay $c=0.9,$ we obtain for the iterations of RMSprop:
+%
+%
+\small
+\begin{align*}
+	%	
+	\thetab_1 &=  \left(	\begin{array}{c} -1.709 \\ -1.709 \end{array}		\right) ,
+	%	
+	%	\thetab_2 &=    \left(	\begin{array}{c} -2.078 \\ -2.078 \end{array}		\right), 
+	%	
+	%	
+	\ldots ,
+	%			
+	\thetab_{10} =  \left(	\begin{array}{c} 0.993 \\ 0.993 \end{array}		\right), 	\ldots ,
+	%	
+	\thetab_{20} =  \left(	\begin{array}{c}  2.147 \\ 2.147  \end{array}		\right).
+	%		
+	\ldots, \
+	\thetab_{40} =  \left(	\begin{array}{c}  2.499 \\ 2.499 \end{array}		\right).
+	%	
+\end{align*}
+\normalsize 
+
+\subsection{Adam}
+
+Adam (short for: \textbf{ada}ptive \textbf{m}oment estimation) attempts to have the benefits of both Adagrad and RMSProp.
+%
+Similarly as RMSProp, it uses an exponentially decaying average of squared gradients for scaling, but instead of using the gradient for $\v_{t+1}$ in \eqref{def_generic_adam} uses an exponentially decaying average of past gradients.
+%
+The latter is essentially a momentum term, so that is almost fair to say that Adam is RMSprop with momentum.
+%
+The ``almost'' is because Adam also introduces a bias correction. 
+%
+Formally, for each $i=1,\ldots,d:$ 
+%
+\begin{align} \label{def_adam_components}
+	%	
+	\begin{split}
+		%		
+		\gammab_t[i] &= \frac{\gamma  }{(1-\alpha^{t}) (\varepsilon + \sqrt{\s_t[i]})},  \\
+		%		
+		\tilde \s_t[i]      &=  c \tilde \s_{t-1}[i] + (1-c) (\nabla f(\thetab_t) [i])^2 \\
+%		=  (1-c) \sum_{s=0}^{t} c^{t-s} (\nabla f(\thetab_s) [i])^2, \\
+%		
+		\s_t[i]      &= \frac{\tilde \s_t[i] }{1-c^{t}},    \\
+		%			
+		\v_{t+1}[i]     &=   \alpha  \v_{t}[i] + (1-\alpha) \nabla f(\thetab_t) [i], \\
+%		
+%		\v_t[i] &= \frac{	\tilde  \v_t[i]}{1-\alpha^{t}},
+%		
+	\end{split}
+	%	
+\end{align}
+%
+where $c>0$ is the decay rate of the moving average of the squared gradients (typically very close to 1), $\alpha>0$ is the decay rate of the moving average of the gradients (typically close to 0.9), and $\varepsilon>0$ is again a very small constant for ensuring numerical stability, i.e., not dividing by zero.
+%
+Thus, the overall procedure follows \eqref{def_generic_adam} and is given by
+%
+\begin{align} \label{def_adam}
+	%	
+	\thetab_{t+1} &=  \left(	\begin{array}{c}  \thetab_t[1] \\ \vdots \\ \thetab_t[d] \end{array}		\right) - \frac{\gamma}{(1-\alpha^{t})} \left(	\begin{array}{c}  \frac{	\v_{t+1}[1]}{\varepsilon + \sqrt{\s_t[1]}} \\ \vdots \\ \frac{\v_{t+1}[d]}{\varepsilon + \sqrt{\s_t[d]}} \end{array}		\right) .
+	%	
+\end{align}
+%
+The bias-corrections, i.e., the division by $(1-c^t)$ and $(1-\alpha^t),$ are intended to compensate for the fact that the moments are initialized to zero ($\tilde s_{-1} = \mathbf{0}$ and $\v_{0} = \mathbf{0}$), so that they would otherwise be too small at the start of the iteration procedure.
+
+
+\emph{\textbf{Example:}} Recall our previous example with the bivariate objective function 
+%
+$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$
+%
+Using $\gamma=1/4,$  the starting position $\thetab_0 =(-\frac52,-\frac52)^\top,$ and the decays $c=0.999, \alpha=0.9,$ we obtain for the iterations of Adam:
+%
+%
+\small
+\begin{align*}
+	%	
+	\thetab_1 &=  \left(	\begin{array}{c} -2.25 \\ -2.25 \end{array}		\right) ,
+	%	
+	%	\thetab_2 &=    \left(	\begin{array}{c} -2.078 \\ -2.078 \end{array}		\right), 
+	%	
+	%	
+	\ldots ,
+	%			
+	\thetab_{10} =  \left(	\begin{array}{c} -0.061 \\ -0.061 \end{array}		\right), 	\ldots ,
+	%	
+	\thetab_{20} =  \left(	\begin{array}{c}  1.943 \\ 1.943  \end{array}		\right).
+	%		
+	\ldots, \
+	\thetab_{24} =  \left(	\begin{array}{c}  2.503 \\ 2.503 \end{array}		\right).
+	%	
+\end{align*}
+\normalsize 
+
+\subsection{Analysis of AdaGrad, RMSprop and Adam}
+%
+Since the algorithms introduced so far are still quite new, a lot of research is still being done to theoretically analyze these algorithms in terms of their convergence rates.
+%
+As these algorithms share the overall scheme in \eqref{def_generic_adam}, one can in most cases conveniently analyze them all at once.
+%
+%
+In most cases, some specific assumption are necessary for establishing a suitable convergence rate.
+%
+In the following, we will take a look at one specific case, when we deal with a continuously differentiable and $\beta$-smooth objective function $f$ (not necessarily convex).
+
+\emph{\textbf{Assumption:}} There exists some $\Gamma>0$ such that
+%
+\begin{align}
+%	
+	\gammab_{t+1}[i] \leq \frac{\gammab_{t}[i]}{\Gamma}, \quad i=1,\ldots,d.
+%	
+\end{align}
+%
+Suppose that $1-\Gamma < 1- \alpha \leq 1$ and let $\varepsilon >0$ s.t. $\Gamma_{\sup} = \frac{2}{\beta}\left( 1- \frac{(1-\alpha- \Gamma)^2}{2(1-\alpha)\Gamma} - \frac{\Gamma}{2(1-\alpha)} - \varepsilon\right)$ is non-negative.
+%
+Let $\delta >0$ s.t.\ for all $t = 0,1,2\ldots$,
+%
+\begin{equation}
+	\label{hyp:stepsize_bound}
+	\delta \leq \gammab_{t+1}[i] \leq \min \left(\Gamma_{\sup},\frac{\gammab_{t}[i]}{\Gamma}\right)\,, \quad i=1,\ldots,d.
+\end{equation}
+%
+Then, for the iterations in \eqref{def_generic_adam} it holds that 
+%
+ \begin{equation*}
+	\min_{0\leq k \leq T-1} \|\nabla f(\thetab_k)\|^2 \leq \frac{4}{T(1-\alpha)^2} \left(\frac{H_0 - \inf f}{\delta \varepsilon}+\|\v_0\|^2\right),
+\end{equation*}
+%
+where 
+$H_0 = f(\thetab_0)+ \frac{1}{2(1-\alpha)} \gammab_0^\top     (\v_{0} \odot\v_0).$
+%
+%Thus, the minimal norm of the gradient 
+
+For the gradient descent one can show a similar result, although the above also provides a theoretical result for the gradient descent (recall the discussion after \eqref{def_generic_adam}).
+
+
+
+
+
+\subsection{Hypergradient Descent}
+
+Another idea to adapt the step size in a suitable way is to perform a gradient descent over the step size for the underlying gradient descent-type algorithm. 
+%
+More specifically, one considers the choice of the step size as an optimization problem which is tackled by gradient descent.
+%
+This is the key idea of the \emph{Hypergradient Descent} scheme.
+%
+It is a scheme in the sense that for a given gradient descent method it provides yet another gradient descent method. 
+%
+Accordingly, the scheme requires the derivative of the objective function evaluated at the current iteration with respect to the step size, which is called the \emph{hypergradient}.
+%
+For the gradient descent (see \eqref{def_gradient_descent}) the hypergradient is
+%
+\begin{align} \label{def_hypergradient_step_size_GD}
+		\begin{split}
+			%	
+			\frac{\partial f(\thetab_{t+1})}{\partial \gamma_t} 
+			%	
+			&=  \frac{\partial \left( f\left( \thetab_{t} - \gamma_t \nabla f(\thetab_{t})  \right)\right)}{\partial \gamma_t} \\
+%			
+			&= (\nabla f(\thetab_{t+1}) )^\top \frac{\partial \left( \thetab_{t} - \gamma_t \nabla f(\thetab_{t})\right)}{\partial \gamma_t} \\
+			%
+			&= (\nabla f(\thetab_{t+1}) )^\top  (- \nabla f(\thetab_{t}) ).
+			%	
+		\end{split}
+\end{align}
+%
+The hypergradient descent algorithm uses this hypergradient to update the step size according to the gradient descent procedure as follows:
+%
+\begin{align} \label{def_hypergradient_4_GD}
+	\begin{split}
+		%	
+		\gamma_{t+1} 
+		%	
+		&= \gamma_{t} - \gamma_{t}^{\mathrm{Hyp}}\frac{\partial f(\thetab_{t+1})}{\partial \gamma_t} \\
+		%	
+		&= \gamma_{t} - \gamma_{t}^{\mathrm{Hyp}}(\nabla f(\thetab_{t+1}) )^\top  (- \nabla f(\thetab_{t}) ) \\
+%		
+		&= \gamma_{t} + \gamma_{t}^{\mathrm{Hyp}}(\nabla f(\thetab_{t+1}) )^\top  \nabla f(\thetab_{t}) ,
+		%	
+	\end{split}
+\end{align}
+%
+where $ \gamma_{t}^{\mathrm{Hyp}}\geq 0$ is the step size of the hypergradient descent.
+%
+Accordingly, the hypergradient descent for the gradient descent is given by
+%
+\begin{align} \label{def_hypergradient_4_GD_all}
+%	
+	\begin{split}
+%		
+		\thetab_{t+1} &= \thetab_t - \gamma_t \nabla f(\thetab_t) \\
+%		
+		\gamma_{t+1}  &= \gamma_t +  \gamma_{t}^{\mathrm{Hyp}} (\nabla f(\thetab_{t+1}) )^\top  \nabla f(\thetab_{t})
+%		
+	\end{split}
+%	
+\end{align}
+
+
+This derivation can be applied to any gradient-based descent method, which uses a step size update similar to \eqref{def_gradient_descent}. 
+%
+For instance, for the accelerated gradient descent method (see \eqref{def_nesterov_momentum_gradient_descent_alternative}) we obtain as a hypergradient:
+%
+\begin{align} \label{def_hypergradient_step_size_AGD}
+	\begin{split}
+		%	
+		\frac{\partial f(\thetab_{t+1})}{\partial \gamma_t} 
+		%	
+		&=  \frac{\partial \left( f\left( \y_{t} - \gamma_t \nabla f(\y_t)  \right)\right)}{\partial \gamma_t} \\
+		%			
+		&= (\nabla f(\thetab_{t+1}) )^\top \frac{\partial \left( \y_{t} - \gamma_t \nabla f(\y_t) \right)}{\partial \gamma_t} \\
+		%
+		&= (\nabla f(\thetab_{t+1}) )^\top  (- \nabla f(\y_{t}) ).
+		%	
+	\end{split}
+\end{align}
+%
+And the hypergradient descent method will update the step size by means of
+%
+\begin{align} \label{def_hypergradient_4_AGD}
+	\begin{split}
+		%	
+		\gamma_{t+1} 
+		%	
+%		&= \gamma_{t} - \gamma_{t}^{\mathrm{Hyp}}\frac{\partial f(\thetab_{t+1})}{\partial \gamma_t} \\
+		%	
+		&= \gamma_{t} + \gamma_{t}^{\mathrm{Hyp}}(\nabla f(\thetab_{t+1}) )^\top  \nabla f(\y_{t}).
+		%	
+	\end{split}
+\end{align}
+%
+Thus, the hypergradient descent for the Nesterov's accelerated gradient descent is given by
+%
+\begin{align} \label{def_hypergradient_4_AGD_all}
+	%	
+	\begin{split}
+		%		
+		\thetab_{t+1} &= \y_t - \gamma_t \nabla f(\y_t) \\
+%		
+		\y_{t+1}  &=  \thetab_{t+1} + \alpha_{t+1} (\thetab_{t+1} - \thetab_{t}) \\
+		%		
+		\gamma_{t+1}  &= \gamma_t +  \gamma_{t}^{\mathrm{Hyp}} (\nabla f(\thetab_{t+1}) )^\top  \nabla f(\y_{t})
+		%		
+	\end{split}
+	%	
+\end{align}
+
+The update rule of the hypergradient descent for $\gamma_t$ has a geometric interpretation: 
+%
+For a point on the line $g_t(\gamma) = \thetab_t - \gamma \nabla f(\thetab_t)$ the gradient of $f$ at $g_t(\gamma)$ is perpendicular to  $\nabla f(\thetab_t)$ if and only if the value of $f(g_t(\gamma))$ is optimal on the line.
+%
+Thus, there is no better step size $\gamma_{t+1}$ to improve the local optimization at iteration $t.$
+%
+Moreover, the inner product between $\nabla  f(g_t(\gamma))$ and $\nabla  f(\thetab_t)$ is negative (or positive) if $\gamma_{t+1}$ is less (or greater) than an optimal value for $\gamma$ on the line. 
+%
+As a consequence, the update rule for gradient descent-type methods increases or decreases its step size  for the next step if it had to be greater or lower at the current one. \\
+
+\emph{\textbf{Example:}} Let us consider again our previous example with the bivariate objective function 
+%
+$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$
+%
+Let us use the plain gradient descent algorithm as the underlying gradient-based method for hypergradient and let us use for the step size of hypergradient descent $ \gamma_{t}^{\mathrm{Hyp}} = 1/\left(\norm{f(\thetab_t)}^2\right)$.
+%
+We obtain for the iterations of \eqref{def_hypergradient_4_GD_all} (for step size $\gamma_0=1/4$):
+%
+\begin{align*}
+	%	
+	\thetab_1 &=  \left(	\begin{array}{c}  -2.475 \\ \frac52 \end{array}		\right) \quad  &&\gamma_1 = 0.250,\\
+	%	
+	\thetab_2 &=    \left(	\begin{array}{c} -2.450 \\ \frac52 \end{array}		\right)\quad  &&\gamma_2 = 0.499, \\
+	%	
+	&\vdots &&\vdots\\
+	%			
+	\thetab_{20} &=  \left(	\begin{array}{c} 0.581 \\ \frac52 \end{array}		\right)\quad  &&\gamma_{20} = 4.769, \\
+	%	
+	&\vdots&&\vdots \\
+	%	
+	\thetab_{50} &=  \left(	\begin{array}{c}    2.489 \\ \frac52 \end{array}		\right) \quad  &&\gamma_{50} = 11.084 .
+	%	
+\end{align*}
+%
+Thus, hypergradient descent increases the step size of the underlying gradient descent.   
+
+\paragraph{Analysis.}
+%
+Although the hypergradient descent procedure might alleviate the problem of choosing the step size of the underlying gradient descent procedure, it itself introduces a new (hyper)parameter, namely its own step size $ \gamma_{t}^{\mathrm{Hyp}}.$
+%
+So the question is how to choose this parameter in an appropriate way.
+%
+
+%Recalling the geometrical interpretation, we see that hypergradient descent essentially considers the optimization problem for $\gamma$ of the function $\gamma \mapsto f(g_t(\gamma))$ and approaches this via the gradient descent iteration procedure. 
+%%
+%If $f$ is $\beta$-smooth, then the latter is $\left(\beta \cdot \norm{\nabla f(\thetab_t)}^2\right)$-smooth.
+%%
+%From our considerations of the gradient descent for $\beta$-smooth functions, we now that the optimal (constant) step size is $\gamma^{\mathrm{opt}}=1/\beta$ (see the table in Section \ref{subsec:smoother_funtions_gd}).
+%%
+%Accordingly, the step size of hypergradient descent should be proportional to $1/\left(\beta \cdot \norm{\nabla f(\thetab_t)}^2\right),$ which is of the form $\gamma^{\mathrm{opt}}/\left( \norm{\nabla f(\thetab_t)}^2\right).$
+%%
+%This consideration suggests that the general form of  $ \gamma_{t}^{\mathrm{Hyp}}$ should be $\gamma/\left( \norm{\nabla f(\thetab_t)}^2\right)$ for some $\gamma\geq 0,$ which would work well for the underlying gradient descent-type method.
+%
+
+The answer to this question depends in general on the underlying gradient decent-type method.
+%		
+In the following, let us consider the accelerated gradient descent (see \eqref{def_nesterov_momentum_gradient_descent_alternative}) with $g(\gamma)= f\left( \y_{t} - \gamma \nabla f(\y_t)  \right)$ being the objective function for the hypergradient descent.
+%		
+Note that if $f$ is $\beta$-smooth, then $g$ is $\left(\beta \cdot \norm{\nabla f(\y_t)}^2\right)$-smooth.
+%
+From our considerations of the gradient descent for $\beta$-smooth functions, we now that the optimal (constant) step size is $\gamma^{\mathrm{opt}}=1/\beta$ (see the table in Section \ref{subsec:smoother_funtions_gd}).
+%
+Accordingly, if the objective function $f$ is $\kappa$-well conditioned with $\kappa=\alpha/\beta$ (which implies $\beta$-smoothness of $f$) we can choose $\gamma=1/\beta$ and  $ \gamma_{t}^{\mathrm{Hyp}} =1/\left(\beta \cdot  \norm{\nabla f(\y_t)}^2\right)$ and obtain for the accelerated gradient descent as the underlying gradient descent-type method of hypergradient that
+%
+$$	f(\thetab_{t})	- f(\thetab^*) \leq (f(\thetab_0) - f(\thetab^*))\left( 1- \kappa	\right)^t \prod_{s=1}^t \left(	1 - \kappa \cos^2(\varphi_s)	\right),	$$
+%
+where $\varphi_s$ is the angle between $\nabla f(\y_{s-1})$ and $\nabla f(\thetab_s).$
+%
+Note that for any $x\in[0,1]$ it holds that $1-x \leq \exp(-x),$ so that the latter reveals an exponentially decaying behavior with the iteration number:
+%
+$$	f(\thetab_{t})	- f(\thetab^*)  \leq (f(\thetab_0) - f(\thetab^*)) \exp\left(-t\kappa - \sum_{s=0}^t\kappa \cos^2(\varphi_s) \right).	$$

@@ -1,0 +1,981 @@
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ \nameref{sec_first_order_methods}: \\  Gradient Descent with Momentum }}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent with Momentum}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] Are there situations where gradient descent is converging very slowly?
+			%    		
+			\item [(ii)]  How can we speed up/accelerate the process?
+			%		
+			\item [(iii)] Is there an optimal speed or acceleration?
+			%			 
+			\item [(iv)] Did we find the best optimization algorithm?
+			%    		
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	
+	\footnotesize
+	%	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+		\item Yurii Nesterov. Introductory lectures on convex optimization: A basic course. Vol. 87. Springer Science \& Business Media, 2003.
+		%	
+		\item Stephen Boyd and Lieven Vandenberghe. Convex Optimization. Cambridge University Press. 2004.
+		%	 	
+		\item Dimitri Bertsekas. Convex Optimization Algorithms. Athena Scientific, 2015. 
+		%	
+		\item Guanghui Lan. Lectures on Optimization Methods for Machine Learning. 2019.
+		
+		\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+		
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Recap}
+	\small
+	\begin{itemize}
+		%		
+		\item \textbf{Idea:} At the current position $\thetab_t$ take a step in a ``good'' direction:
+		%
+		\begin{align*} 
+%			\tag{\ref{def_gradient_descent}}
+			%	
+			\thetab_{t+1} = \thetab_{t} - \gamma_t \nabla f(\thetab_{t}),
+			%	
+		\end{align*}
+		%
+		where $\gamma_t$ is the magnitude of the step size which is (usually) tending to zero.
+		%
+		%		\pause \item  In machine learning contexts, the step size is also often called the learning rate.
+		%			
+		\item The optimization algorithm specified by the iteration procedure is called the \textbf{Gradient Descent.} The first iteration point $\thetab_0$ has to be chosen manually.
+		%		
+		\begin{minipage}{0.5\textwidth}
+			\pause \item \textbf{Problem:} If $\nabla f(\thetab_{t})$ is small, the convergence can be slow.
+			\pause \item The same problem might occur for the projected subgradient descent algorithm.
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.85\linewidth]{Pictures/momentum_motivation}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Slow Gradient Descent: Example}
+	\small
+	\begin{itemize}
+		%		
+		\begin{minipage}{0.5\textwidth}
+		\item \textbf{Example:}  Consider the univariate function $f(\thetab) = - \exp(-\thetab^2),$ which we want to minimize. 
+		%
+		\pause \item Let us choose as the starting point $\thetab_0 = 3$ and for the step size a constant step size of $\gamma_t = 1.$
+		%
+		\pause \item The gradient of $f$ is $\nabla f(\thetab) = 2 \thetab \exp(-\thetab^2),$  and we will see for the first 200 iterations:	\pause
+		\end{minipage}
+	\begin{minipage}{0.4\textwidth}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.8\linewidth]{Pictures/momentum_motivation}
+		%			\caption{}
+		%			\label{fig:constrainedoptim}
+	\end{figure}
+\end{minipage}
+		%
+	\begin{minipage}{0.5\textwidth}
+		\begin{align*}
+			%	
+			\thetab_1 &=  2.998516, \\ 
+			%	
+			 \thetab_{50} &= 2.957648,   \\ 
+			%	
+			 \thetab_{100} &= 2.903427,   \\ 
+			%	
+			 \thetab_{150} &= 2.826232,    \\ 
+			%	
+			 \thetab_{200} &= 2.698148
+			%	
+		\end{align*}	
+	\end{minipage}
+	\begin{minipage}{0.4\textwidth}
+		\begin{figure}
+		\centering
+		\includegraphics[width=0.6\linewidth]{Pictures/snail}
+		%			\caption{}
+		%			\label{fig:constrainedoptim}
+		\end{figure}
+	\end{minipage}
+				%		  
+	\pause \item				It will take another 100 iterations to reach the minimum. 
+	\item[] 
+	\item[] 
+	\item[] 
+	\item[] 
+	\item[] 
+	\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent with momentum: Idea}
+	\small
+	\begin{itemize}
+		%		
+
+\item Major drawback of gradient descent: If we are at a plateau, i.e., a region that is nearly flat (having gradients with small magnitudes) it may require many iterations of gradient descent to traverse this region.
+
+\pause \item Idea: Introduce a ``velocity'' (or momentum) term that keeps track of the previous updates. 
+
+%At each iteration, the current update is a combination of the current gradient and the previous velocity. This helps to smooth out the updates and reduce oscillations, which may lead to faster convergence.
+
+\pause \item Formally: 
+%
+\begin{align*} 
+%	\label{def_momentum_gradient_descent}
+	%	
+	\begin{split}
+		%		
+		&\v_{t+1} = \alpha \v_{t} - \gamma_t \nabla f(\thetab_{t}), \\
+		%		
+		&\thetab_{t+1} = \thetab_{t} + \v_{t+1},
+		%		
+	\end{split}
+	%	
+\end{align*}
+%
+where 
+%
+\begin{itemize}
+%	
+	\pause \item  $\v_t$ represents the velocity (or momentum) at iteration $t,$ 
+%	
+	\pause \item  $\alpha \in [0,1]$ is the momentum coefficient controlling the velocity.
+%	
+\end{itemize} 
+%
+\pause \item For $\alpha = 0$ we obtain again the gradient descent update.
+
+\pause \item The momentum term acts as a sort of force, allowing to ``remember'' previous gradients and build up speed in consistent directions. 
+
+		\item[] 
+\item[] 
+\item[] 
+\item[] 
+\item[] 
+\item[] 
+\end{itemize}
+%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent with momentum: Example}
+	\small
+	\begin{itemize}
+		%		
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Example:}  Consider the univariate function $f(\thetab) = - \exp(-\thetab^2),$ which we want to minimize. 
+			%
+			\pause \item Let us choose as the starting point again $\thetab_0 = 3$ and for the step size a constant step size of $\gamma_t = 1.$
+			%
+			\pause \item Now, we use as the momentum coefficient  $\alpha=0.3$  and we will see for the first 200 iterations of the gradient descent with momentum:
+			%
+			%
+	\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.8\linewidth]{Pictures/momentum_motivation}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+		%
+		\begin{minipage}{0.5\textwidth}
+%
+			\begin{align*}
+				%	
+				\thetab_1 &=  2.99926 \\
+				%	
+				\thetab_{50} &=  2.936847    \\
+				%	
+				\thetab_{100} &= 2.840976     \\
+				%	
+				\thetab_{150} &= 2.640611    \\
+				%	
+				\thetab_{200} &= -0.0005118437
+				%	
+			\end{align*}	
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.6\linewidth]{Pictures/rocket}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+		%		   
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+\begin{frame}
+	\frametitle{Gradient Descent with momentum: Insights}
+	\small
+		\fbox{\begin{minipage}{0.99\textwidth} 
+			\begin{align*} 
+				%	\label{def_momentum_gradient_descent}
+				%	
+				\begin{split}
+					%		
+					&\v_{t+1} = \alpha \v_{t} - \gamma_t \nabla f(\thetab_{t}), \\
+					%		
+					&\thetab_{t+1} = \thetab_{t} + \v_{t+1},
+					%		
+				\end{split}
+				%	
+			\end{align*}
+			\end{minipage}}
+%
+		\begin{itemize}
+		\pause \item The gradient descent with momentum accumulates via $\v_t$ an exponentially decaying moving average of past gradients and continues to move in their direction.
+		%
+		\pause \item Indeed, by simply re-inserting the terms one obtains
+		%
+		\begin{align*} 
+%			\label{def_momentum_update}
+			%	
+			\thetab_{t+1} = \thetab_t + \underbrace{ \alpha^{t+1} \v_0 - \sum_{s=0}^t \alpha^s \cdot \gamma_{t-s}  \cdot  \nabla f(\thetab_{t-s})}_{=\v_{t+1}}.
+			%	
+		\end{align*}
+		%
+		\pause \item[$\leadsto$] The term $\sum_{s=0}^t \alpha^s \cdot \gamma_{t-s}  \cdot  \nabla f(\thetab_{t-s})$ captures the weighted average of past gradients, where more recent gradients potentially get a higher weight (depends on the step size $\gamma_{t-s}$).
+		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent with momentum: Insights}
+	\small
+	\fbox{\begin{minipage}{0.99\textwidth} 
+			\begin{align*} 
+				%			\label{def_momentum_update}
+				%	
+				\thetab_{t+1} = \thetab_t +  \alpha^{t+1} \v_0 - \sum\nolimits_{s=0}^t \alpha^s \cdot \gamma_{t-s}  \cdot  \nabla f(\thetab_{t-s}).
+				%	
+			\end{align*}
+	\end{minipage}}
+	%
+	\begin{itemize}
+		\item If for instance the step sizes are constant, i.e., $\gamma_t=\gamma>0$ and the gradients are all the same $\nabla f(\thetab_{t}) = \nabla f(\thetab_{0})$  for each $t,$ then for $\alpha \in[0,1)$ we obtain \pause
+		%
+		\begin{align*}
+			%	
+			\thetab_{t+1} 
+			%	
+			&= \thetab_t + \alpha^{t+1} \v_0 - \sum\nolimits_{s=0}^t \alpha^s \cdot \gamma_{t-s}  \cdot  \nabla f(\thetab_{t-s}) \\
+			%	
+			\pause  &= \thetab_t + \alpha^{t+1} \v_0 - \gamma \cdot \nabla f(\thetab_{0}) \cdot \sum\nolimits_{s=0}^t \alpha^s   \\
+			%	
+			\pause  &= \thetab_t + \alpha^{t+1} \v_0 - \gamma \cdot \nabla f(\thetab_{0}) \cdot \frac{1-\alpha^{t+1}}{1-\alpha}.
+			%	
+		\end{align*}
+		%
+		\pause \item[$\leadsto$]  For large $t:$ (i) $\alpha^{t+1} \v_0 \approx 0$ \pause and (ii) $\gamma \cdot \nabla f(\thetab_{0}) \cdot \frac{1-\alpha^{t+1}}{1-\alpha} \approx \gamma \cdot \nabla f(\thetab_{0}) \cdot \frac{1}{1-\alpha}.$
+		%
+		\pause \item[$\leadsto$] Step size $\gamma$ is accelerated by the factor $\frac{1}{1-\alpha}.$ \\
+		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+\begin{frame}
+	\frametitle{Gradient Descent with momentum: Example}
+	\small
+	\begin{itemize}
+		%		
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Example:} Let $f(\thetab) = - \exp(-\thetab^2).$ 
+			%
+			\pause \item Let us choose as the starting point again $\thetab_0 = 3$ and for the step size a constant step size of $\gamma_t = 1.$
+			%
+			\pause \item Let us now use as the momentum coefficient  $\alpha=0.9$ \pause and we will see for iterations 48 to 66 the following:
+			%
+			%
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.8\linewidth]{Pictures/momentum_motivation}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+		%
+%		\begin{minipage}{0.5\textwidth}
+			%
+\resizebox{0.9\textwidth}{!}{
+	\begin{tabular}{ccccc}
+		\hline
+		$\thetab_1$ = $2.99926$ &
+		$\thetab_{48}$ = $1.652289$ &
+		$\thetab_{49}$ = $1.21162$ &
+		$\thetab_{50}$ = $0.2567518$ &
+		$\thetab_{51}$ = $-1.083374$ \\
+		\pause $\thetab_{52}$ = $-1.619484$ &
+		$\thetab_{53}$ = $-1.866819$ &
+		$\thetab_{54}$ = $-1.974972$ &
+		$\thetab_{55}$ = $-1.992397$ &
+		$\thetab_{56}$ = $-1.932846$ \\
+		\pause  $\thetab_{57}$ = $-1.787046$ &
+		$\thetab_{58}$ = $-1.509194$ &
+		$\thetab_{59}$ = $-0.9496713$ &
+		$\thetab_{60}$ = $0.324667$ &
+		$\thetab_{61}$ = $0.887199$ \\
+		\pause  $\thetab_{62}$ = $0.5858555$ &
+		$\thetab_{63}$ = $-0.5166561$ &
+		$\thetab_{64}$ = $-0.7176846$ &
+		$\thetab_{65}$ = $-0.04103734$ &
+		$\thetab_{66}$ = $0.6498818$ \\
+		\hline \\
+\end{tabular}}	
+%		\end{minipage}
+%		\begin{minipage}{0.4\textwidth}
+%			\begin{figure}
+%				\centering
+%				\includegraphics[width=0.6\linewidth]{Pictures/rocket}
+%				%			\caption{}
+%				%			\label{fig:constrainedoptim}
+%			\end{figure}
+%		\end{minipage}
+		%		   
+		\pause \item[$\leadsto$] With this choice of $\alpha$ the gradient descent has too much momentum and accordingly overshoots the target.
+		%
+		\pause \item Although the direction is corrected with time, the iteration still oscillates around the minimum. 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent with momentum: Fixes}
+	\small
+	%
+	\begin{itemize}
+		\item Easy Fix: Let the momentum coefficient vary with the iteration as well:
+		%
+		\begin{align*} 
+%			\label{def_momentum_gradient_descent_vers_2}
+			%	
+			\begin{split}
+				%		
+				&\v_{t+1} = \alpha_t \v_{t} - \gamma_t \nabla f(\thetab_{t}), \\
+				%		
+				&\thetab_{t+1} = \thetab_{t} + \v_{t+1}.
+				%		
+			\end{split}
+			%	
+		\end{align*}
+		%
+		\pause \item \textbf{Question:} How to choose these momentum coefficient suitably over time?
+		%
+		\pause \item  The update step above can be rewritten  as
+		%
+		\begin{align*} 
+%			\label{def_momentum_update_varying_momentum}
+			%	
+			\thetab_{t+1} = \thetab_t +  \v_0 \prod_{s=0}^{t} \alpha_s - \sum_{s=0}^t \prod_{i=0}^{s-1} \alpha_i \cdot \gamma_{t-s}  \cdot  \nabla f(\thetab_{t-s}).
+			%	
+		\end{align*}
+		%
+		\pause \item[$\leadsto$]  Still an iterative algorithm, which starts at some point $\thetab_0$ and determines the next iteration by combining gradients evaluated at previous iterations in a linear way.
+%		
+		\pause \item \textbf{Question:} What is the best we can get for such type of algorithms?
+		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{First-order methods: Theoretical limits}
+	\footnotesize
+	%
+	\begin{itemize}
+%		
+		\item Let us consider iterative optimization methods that are of the form
+		%
+		\begin{center} 
+%			\label{first-order-methods}
+			%	
+			$\thetab_{t+1} = \thetab_0 + \x_{t,\mathrm{LIN}},$
+			%	
+		\end{center}
+		%
+		\pause 	where 
+		$\x_{t,\mathrm{LIN}} \in \mathrm{LIN}(\nabla f(\thetab_0), \nabla f(\thetab_1), \ldots, \nabla f(\thetab_t))$
+		and 
+		%
+		$$ \mathrm{LIN}(\x_1,\ldots,\x_n) = \{ c_1\x_1 + \ldots + c_n\x_n \ | \ c_i\in \R, \quad i=1,\ldots,n			\}   $$
+		%
+		is the linear span of points $\x_1,\ldots,\x_n \in \R^d.$
+		%
+		\pause \item \textbf{Theorem [Y.\ Nesterov]} \
+			%	
+			For any $1\leq t \leq \frac12(d-1)$ and $\thetab_0 \in \Theta,$ there exists a $\beta$-smooth and convex objective function $f$ \pause such that for any (iterative) optimization algorithm with update steps as above, \pause it holds that
+			%	
+			\begin{center}
+				$	f(\thetab_t) - f(\thetab^*) \geq \frac{3 \beta \norm{\thetab_0 - \thetab^*}^2 }{32 (t+1)^2} \in \Omega\left( \frac{\beta}{t^2} \right).	$
+			\end{center}
+			%	
+		%
+		\pause \item[$\leadsto$] 	The best error bound after $t$ iterations we can obtain with an optimization algorithm with update steps as above is of order $O(\beta/t^2)$ for $\beta$-smooth functions.
+		%
+		\pause \item But gradient descent's error bound is $O(\beta/t)$ for $\beta$-smooth functions.
+		%
+		\pause \item Possibly two reasons: 
+%		
+		\begin{itemize}
+%			
+			\pause \item the analysis is not tight for $\beta$-smooth functions,
+%			
+			\pause \item or simply gradient descent is suboptimal.
+%			
+		\end{itemize}
+		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+\begin{frame}
+	\frametitle{Nesterov's Momentum}
+	\small
+	%
+	\begin{itemize}
+		%		
+		\item One way to reach the theoretical limits is to use the gradient at the projected future position: \pause
+		%
+		\begin{align*}
+%			 \label{def_nesterov_momentum_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				&\v_{t+1}^{\mathrm{N}} = \alpha_t \v_{t}^{\mathrm{N}} - \gamma_t \nabla f(\thetab_{t} + \alpha_t \v_t^{\mathrm{N}}), \\
+				%		
+				&\thetab_{t+1} = \thetab_{t} + \v_{t+1}^{\mathrm{N}}.
+				%		
+			\end{split}
+			%	
+		\end{align*}
+%	
+		\pause \item This variant is known as the \emph{Nesterov Accelerated Gradient Descent} (or simply \emph{Accelerated Gradient Descent}) and the modified momentum $\v_t^{\mathrm{N}} $ is called  \emph{Nesterov momentum}.
+		%
+		\pause\item Improvement over momentum before: Gradient update of the future position instead of the current position.
+%		
+		\pause\item [$\leadsto$] More gradient information is taken into account.\\ 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Understanding Nesterov's Accelerated Gradient Descent}
+	\small
+			\fbox{\begin{minipage}{0.99\textwidth} 
+		\begin{align*}
+				%			 \label{def_nesterov_momentum_gradient_descent}
+				%	
+				\begin{split}
+					%		
+					&\v_{t+1}^{\mathrm{N}} = \alpha_t \v_{t}^{\mathrm{N}} - \gamma_t \nabla f(\thetab_{t} + \alpha_t \v_t^{\mathrm{N}}), \\
+					%		
+					&\thetab_{t+1} = \thetab_{t} + \v_{t+1}^{\mathrm{N}}.
+					%		
+				\end{split}
+				%	
+			\end{align*}
+	\end{minipage}}
+	%
+	\begin{itemize}
+		%		  
+		%	
+		\pause \item An alternative way to express the update step is:
+		%
+		\begin{align*} 
+%			\label{def_nesterov_momentum_gradient_descent_alternative}
+			%	
+			\begin{split}
+				%		
+				%		
+				&\thetab_{t+1} = \y_{t} - \gamma_t \nabla f(\y_t), \\
+				%		
+				&\y_{t+1}  =  \thetab_{t+1} + \alpha_{t+1} (\thetab_{t+1} - \thetab_{t}).
+				%		
+			\end{split}
+			%	
+		\end{align*}
+		%
+		\pause \item  Indeed 
+		%
+		\begin{align*}
+			%	 
+			\thetab_{t+1} &= \thetab_{t} + \alpha_t \v_{t}^{\mathrm{N}} - \gamma_t \nabla f(\thetab_{t} + \alpha_t \v_t^{\mathrm{N}}), \\
+			%	
+			\pause \v_{t}^{\mathrm{N}} &= \thetab_{t} - \thetab_{t-1}, \\
+			%	
+			\pause \Rightarrow \thetab_{t+1} &= \underbrace{\thetab_{t} + \alpha_t (\thetab_{t} - \thetab_{t-1} )}_{=\y_t} - \gamma_t \nabla f\big(\underbrace{\thetab_{t} + \alpha_t (\thetab_{t} - \thetab_{t-1} )}_{=\y_t} \big).
+			%	
+		\end{align*}
+		% 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+\begin{frame}
+	\frametitle{Understanding Nesterov's Accelerated Gradient Descent}
+	\footnotesize
+	\fbox{\begin{minipage}{0.99\textwidth} 
+			\begin{align*}
+%				 \label{def_nesterov_momentum_gradient_descent_alternative}
+				%	
+				\begin{split}
+					%		
+					%		
+					&\thetab_{t+1} = \y_{t} - \gamma_t \nabla f(\y_t), \\
+					%		
+					&\y_{t+1}  =  \thetab_{t+1} + \alpha_{t+1} (\thetab_{t+1} - \thetab_{t}).
+					%		
+				\end{split}
+				%	
+			\end{align*}
+	\end{minipage}}
+	%
+	\begin{itemize}
+		%		  
+		%	
+		\begin{minipage}{0.52\textwidth}
+		\item Difference between the AGD and the GD: \pause GD is a local algorithm, both in space and time, as the next iteration only depends on the information at our current iteration $\thetab_t.$ 
+		%
+		\pause \item  Accelerated gradient descent uses additional past information to take a ``lookahead gradient step`` at $\y_t = \thetab_{t} + \alpha_t (\thetab_{t} - \thetab_{t-1}).$
+		%
+		\pause \item  This point in turn is constructed by adding a ``momentum'' term $\thetab_{t} - \thetab_{t-1}$ to the current point $\thetab_t.$  
+		%
+		\pause \item  Note that $\y_t$ is not a convex combination of $\thetab_t$ and $\thetab_{t-1}$\pause, but rather, we add the momentum $\thetab_{t} - \thetab_{t-1}$ (with a momentum coefficient $\alpha_t$) to form an estimate or projection from $\thetab_t$ to its near future.
+%		
+	 \end{minipage}
+	 \begin{minipage}{0.4\textwidth}
+	 \begin{figure}
+	 	\centering
+	 	\includegraphics[angle=270,width=0.65\linewidth]{Pictures/accelrated_gradient_rev}
+	 	%			\caption{}
+	 	%			\label{fig:constrainedoptim}
+	 \end{figure}
+	\end{minipage} 
+		% 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Nesterov's Accelerated Gradient Descent: Example}
+	\small
+	\begin{itemize}
+		%		
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Example:} Let $f(\thetab) = - \exp(-\thetab^2).$ 
+			%
+			\item Let us again use as the (fixed) momentum coefficient  $\alpha=0.9,$ but use a smaller (fixed) step size $\gamma=0.5.$ 
+%			
+			\pause \item We obtain:
+			%
+			%
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.8\linewidth]{Pictures/momentum_motivation}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+		%
+			%
+			\resizebox{0.9\textwidth}{!}{
+					\begin{tabular}{cccccc}
+					\hline
+					$\thetab_1 =  2.99963$ & $\thetab_{50} =  2.757426$ & $\thetab_{75} = 1.959451$ & $\thetab_{76} = 1.793688$ & $\thetab_{77} = 1.534466$ & $\thetab_{78} = 1.061803$ \\
+					$\thetab_{79} = 0.2119437$ & $\thetab_{80} = -0.1456504$ & $\thetab_{81} = -0.09177221$ & $\thetab_{82} = -8.100478e-05$ & $\thetab_{83} = 0.0005584136$ & $\thetab_{84} = 1.457849e-09$ \\
+					\hline \\
+				\end{tabular}}
+		%		   
+		\pause \item[$\leadsto$] Accelerated gradient descent might still oscillate.
+		\item[] 
+		\pause \item \textbf{Question:} But how to choose $\alpha_t$ appropriately?
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+\begin{frame}
+	\frametitle{Nesterov's Accelerated Gradient Descent: Analysis}
+	\footnotesize
+	%	
+	\fbox{\begin{minipage}{0.9\textwidth}
+		%	
+		\begin{align*}  
+			%				
+			&\mbox{AGD:\qquad }
+				%		
+				%		
+				&&\thetab_{t+1} = \y_{t} - \gamma_t \nabla f(\y_t) \\
+				%		
+			&	&&\y_{t+1}  =  \thetab_{t+1} + \alpha_{t+1} (\thetab_{t+1} - \thetab_{t}) \\
+				%		 
+			%	
+			\pause
+			&\mbox{$\alpha$-strong convexity:\qquad }	&&f(\thetab') \geq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta \\
+			%	
+			%	
+			\pause
+			&\mbox{$\beta$-smoothness:\qquad } &&f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta \\
+			%	
+			\pause
+			&\mbox{$\gamma$-well conditioned: \qquad} &&\mbox{$f$ is $\alpha$-strongly convex \emph{and} $\beta$-smooth, then $\gamma = \alpha/\beta$} 
+			%	
+		\end{align*}
+		%	 
+	\end{minipage}}
+	%
+	\begin{itemize}
+%		
+		\pause \item Let us first consider the case that the objective function is both $\alpha$-strongly convex and $\beta$-smooth, i.e., $\gamma$-well conditioned with $\gamma= \alpha/\beta.$ 
+%		
+		\pause \item 	For the momentum coefficients and step size let us choose:
+		%
+		\begin{center}
+			%	
+			$\alpha_t = \frac{\sqrt{\gamma^{-1}}-1}{\sqrt{\gamma^{-1}}+1}, \quad \gamma_t = 1/\beta.$
+			%	
+		\end{center}
+%		
+			\pause \item Then, it can be shown that the average error (after $T$ iterations) made by accelerated gradient descent is of order $O(\exp(-\sqrt{\gamma} T)).$ 
+%
+			\pause \item 	This is a tighter result than for the gradient descent algorithm, whose bound on the average error in this  case is of order  $O(\exp(-{\gamma} T)).$
+		%
+%			\pause \item For a proof of this statement, see Theorem 3.18. in S.\ Bubeck ``Convex Optimization: Algorithms and Complexity'' or Theorem 2.2.3 in Yurii Nesterov ``Introductory lectures on convex optimization: A basic course.''
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Nesterov's Accelerated Gradient Descent: Analysis}
+	\footnotesize
+	%	
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%	
+			\begin{align*}  
+				%				
+				&\mbox{AGD:\qquad }
+				%		
+				%		
+				&&\thetab_{t+1} = \y_{t} - \gamma_t \nabla f(\y_t) \\
+				%		
+				&	&&\y_{t+1}  =  \thetab_{t+1} + \alpha_{t+1} (\thetab_{t+1} - \thetab_{t}) \\
+				%		 
+				%	
+				&\mbox{$\alpha$-strong convexity:\qquad }	&&f(\thetab') \geq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta \\
+				%	
+				%	
+				&\mbox{$\beta$-smoothness:\qquad } &&f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta \\
+				%	
+				&\mbox{$\gamma$-well conditioned: \qquad} &&\mbox{$f$ is $\alpha$-strongly convex \emph{and} $\beta$-smooth, then $\gamma = \alpha/\beta$} 
+				%	
+			\end{align*}
+			%	 
+	\end{minipage}}
+	%
+	\begin{itemize}
+		%		
+		\pause \item If we only assume that $f$ is convex and $\beta$-smooth\pause, then we can choose $\gamma_t = 1/\beta$ \pause and for the momentum coefficient:
+		%
+		\begin{align*}
+			%	
+			\alpha_t &= \frac{\lambda_t - 1}{\lambda_{t+1}}, \quad
+			%	
+			\lambda_{0} = 0, \quad
+			%	
+			\lambda_{t+1} = \frac{1}{2} \left(		1 + \sqrt{1+ 4 \lambda_t^2  }	\right).
+			%	
+		\end{align*}
+		%
+		\pause \item Then, the average error (after $T$ iterations) made by accelerated gradient descent is of order $O(\beta/T^2),$ i.e., the optimal order in light of Nesterov's Theorem.
+		%
+		\pause \item 	This is again a tighter result than for the gradient descent algorithm, whose bound on the average error in this case is of order  $O(\beta/T).$
+		%
+		%			\pause \item For a proof of this statement, see Theorem 3.18. in S.\ Bubeck ``Convex Optimization: Algorithms and Complexity'' or Theorem 2.2.3 in Yurii Nesterov ``Introductory lectures on convex optimization: A basic course.''
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+%	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Nesterov's Accelerated Gradient Descent: Analysis}
+	\footnotesize
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%	
+			\begin{align*}  
+				%				
+				&\mbox{AGD:\qquad }
+				%		
+				%		
+				&&\thetab_{t+1} = \y_{t} - \gamma_t \nabla f(\y_t) \\
+				%		
+				&	&&\y_{t+1}  =  \thetab_{t+1} + \alpha_{t+1} (\thetab_{t+1} - \thetab_{t}) \\
+				%		 
+				%	
+				\pause
+				&\mbox{If $\beta$-smooth:\qquad }	&&
+				\alpha_t = \frac{\lambda_t - 1}{\lambda_{t+1}}, \quad
+				%	
+				\lambda_{0} = 0, \quad
+				%	
+				\lambda_{t+1} = \frac{1}{2} \left(		1 + \sqrt{1+ 4 \lambda_t^2  }	\right). \\
+				%	
+				%	 
+				%	
+				\pause 
+				&\mbox{If $\gamma$-well conditioned: \qquad} && \alpha_t = \frac{\sqrt{\gamma^{-1}}-1}{\sqrt{\gamma^{-1}}+1}, \quad \gamma_t = 1/\beta.
+				%	
+			\end{align*}
+			%	 
+	\end{minipage}}
+	%
+	\begin{itemize}
+		%		
+		%
+		\pause \item The choice of the momentum coefficients is far from intuitive and there are other attempts that provide a more natural or easier-to-grasp choice.
+		%
+		\pause \item One way to understand the choice is by viewing the accelerated gradient descent as the ``optimal'' first-order method. 
+		%
+		\pause \item This can be done by unfolding the recursion formula for a constant step size $\gamma_t:$
+		%
+		\begin{center}  
+			%	
+			$\thetab_{t+1} = \y_0  - \gamma \sum_{s=0}^t \alpha_{t,s} \cdot  \nabla f(\y_{s}),$
+			%	
+		\end{center}
+		%
+		for some coefficients $(\alpha_{t,s})_{s=0}^{t}.$
+		%  
+		\pause \item Then we can try to find the optimal first-order method by optimizing over all possible coefficients, and the optimal solution actually recovers AGD. 
+		%
+		%			\pause \item For a proof of this statement, see Theorem 3.18. in S.\ Bubeck ``Convex Optimization: Algorithms and Complexity'' or Theorem 2.2.3 in Yurii Nesterov ``Introductory lectures on convex optimization: A basic course.''
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Nesterov's Accelerated Gradient Descent = Best Choice?}
+	\small
+	%	
+	%
+	\begin{itemize}
+		%		
+		%
+		\pause \item Given the results from the previous section one might wonder why we shouldn't use the accelerated gradient descent all the time?
+		%
+		\pause \item  Indeed, the previous results state that it provably obtains the optimal convergence rate, while the gradient descent method does not.
+		%
+		\pause \item But these results are focusing on convergence rates in an ideal scenario, where we have access to the ``clean'' values of the objective function and its gradients, i.e., without numerical errors or noise.
+		%
+		\pause \item In practice, however, we have rarely the case of an ideal scenario, as it is common that these are not ``clean''.
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Objective Values with Errors}
+	\small
+	%	
+	%
+	\begin{itemize}
+		%		
+		%
+		\pause \item In the following, we illustrate what can go wrong with accelerated gradient descent if we only have access to gradients of a $\beta$-smooth objective function up to some error $\delta.$
+		%
+		
+		\pause \item The definition of a $\beta$-smooth function implies in the ideal case \pause that we can obtain in each iteration of a first-order method a pair $(f(\thetab),\nabla f(\thetab))$ at any point $\thetab \in \Theta$ we like, such that
+		%
+		\begin{center} 
+%			\label{reframed_beta_smoothness}
+			%	
+			$0 \leq  f(\thetab') - \left( f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) \right) \leq  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2 , \quad \forall \thetab,\thetab'\in \Theta.$
+			%	
+		\end{center}
+		%
+		%
+		\pause \item  For illustration purposes, let us abbreviate the gradient of $f$ by $g.$ 
+		%
+		\pause \item  Now, suppose that instead of clean pairs $(f(\thetab),g(\thetab)),$ \pause we can only obtain for some $\delta>0$ a pair $(f_\delta(\thetab), g_\delta(\thetab) )$ at any point $\thetab \in \Theta$ we like, such that
+		%
+		\begin{center} 
+%			\label{inexact_pair}
+			%	
+			$0 \leq  f_\delta(\thetab') - \left( f_\delta(\thetab) + (g_\delta(\thetab))^\top (\thetab' - \thetab) \right) \leq  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2 + \delta , \quad \forall \thetab,\thetab'\in \Theta.$
+			%	
+		\end{center}
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Robustness and Acceleration Trade-offs}
+	\small
+	%	
+	%
+	\begin{itemize}
+		%		
+		%
+		\pause \item Then, in this case, one can derive a bound on the average error (after $T$ iterations) of gradient descent which is of order $O(\beta/T + \delta).$
+		%
+		\pause \item[$\leadsto$] Gradient descent is not affected by obtaining unclean objective values and/or gradient values in the sense that it does not accumulates errors over iterations.
+		%
+		\pause \item  However, for accelerated gradient descent one can derive a bound on its average error (after $T$ iterations) which is of order $O(\beta/T^2 + \delta T),$ 
+%			
+		\pause \item[$\leadsto$]
+			AGD accumulates an error linearly with the number of iterations.
+		%
+		\pause \item  In fact, it can be shown that \emph{any} accelerated method will accumulate errors.
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]				\tiny See Olivier Devolder, François Glineur, and Yurii Nesterov. First-order methods of smooth convex optimization with inexact oracle. Mathematical Programming, 146(1--2):37--75, 2014.
+		\item[]
+		\item[]
+	\end{itemize}
+	%	
+\end{frame}
+
+ 

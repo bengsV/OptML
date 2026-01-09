@@ -1,0 +1,1078 @@
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ \nameref{sec_first_order_methods}: \\  Coordinate Descent }}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Coordinate Descent}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] What if dimensionality $d$ is large?
+			%    		
+			\item [(ii)] How to avoid doing expensive full gradient calculations?
+			%	
+			\item [$\leadsto$] Update only one component at a time 
+			%			
+			\item [(iii)] Which strategies are good? Are there any theoretical guarantees?
+			%    		
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	
+	\footnotesize
+	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+%		\item Benyamin Ghojogh et al. KKT Conditions, First-Order and Second-Order Optimization, and
+%		Distributed Optimization: Tutorial and Survey. arXiv preprint arXiv:2110.01858, 2021.
+		%	
+%		\item Shiliang et al. A Survey of Optimization Methods from a Machine Learning Perspective. IEEE transactions on cybernetics 50.8 (2019): 3668-3681. 2019.
+		\item Stephen J.\ Wright. Coordinate descent algorithms. Mathematical Programming. 151 (1): 3--34, 2015.
+		%	 	
+		\item Mykel J.\ Kochenderfer and Tim A. Wheeler. Algorithms for Optimization. MIT Press, 2019.	
+%		
+		\item Sebastien Bubeck. Convex Optimization: Algorithms and Complexity. Foundations and Trends in Machine Learning, 8(3-4), 231-357. 2015.
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+ \end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Basic Optimization Problem with First-order Methods: Recap}
+	\small
+	\begin{itemize}
+		%		
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Basic optimization problem}  is
+			%
+			\begin{align*} 
+				%		\label{def:basic_opt_problem}
+				%	q
+				&\mbox{minimize} \quad f(\thetab) \\
+				&\mbox{with}  \quad \qquad \thetab	\in \Theta
+			\end{align*}
+%		
+		\item \textbf{First-order methods (so far):}  Compute $\nabla f(\thetab_{t})$ and make a clever update of the current solution candidate.
+%		
+		\end{minipage}
+		%	
+					\fbox{
+		\begin{minipage}{0.4\textwidth}
+			
+			\begin{center}
+				Low-dimensional optimization
+			\end{center}
+			\begin{align*}
+%				
+			\thetab \cong  \left(	\begin{array}{c}  \mbox{comfort} \\ \mbox{price} \\ \mbox{carbon footprint} \end{array}		\right) 
+%				
+			\end{align*}
+		
+		
+		\end{minipage}}
+	
+
+		
+		%		
+		\begin{minipage}{0.5\textwidth}
+			\pause \item \textbf{Problem:} If the number of components of $\nabla f(\thetab_{t})$ is large, the computational costs are high!
+			%			
+			\pause \item The same problem holds for any first-order method that revolves around computing the \emph{full} gradient.
+		\end{minipage}	
+%	
+		\fbox{
+			\begin{minipage}{0.4\textwidth}
+				
+				\begin{center}
+					High-dimensional optimization
+				\end{center}
+				\begin{align*}
+					%				
+					\thetab \cong  \left(	\begin{array}{c}  \mbox{feature 1} \\ \mbox{feature 2} \\ \vdots \\ \mbox{feature 123456789} \end{array}		\right) 
+					%				
+				\end{align*}
+				
+				
+		\end{minipage}}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Coordinate Descent: Idea}
+	\small
+	\begin{itemize}
+		%		
+		\item \textbf{Idea:} Update one coordinate at a time, while keeping others fixed.
+%		
+		\pause \item[$\leadsto$] This scheme is called \textbf{Coordinate Descent.} 
+		%
+%		
+		\pause \item  It is a scheme in the sense that for a given gradient descent method it provides yet another gradient descent method. 
+		%
+		\pause \item For the plain gradient descent:
+%		
+		\begin{align*} 
+%			\label{def_coordinate_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				&i \leftarrow \texttt{ActiveCoordinateChoice}(t;1,2,\ldots,d)\\
+				%	
+				&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i,
+				%		
+			\end{split}
+			%	
+		\end{align*}
+		%
+		where
+%		
+		\begin{itemize}
+			%			
+			\item $\e_i$ is the $i$-th unit base vector,
+			%			
+			\item $\gamma_{i,t}$ is the coordinate step size,
+%			
+			\item  and \texttt{ActiveCoordinateChoice} is some strategy (subroutine) to determine which coordinate of the current solution should be updated.
+			%		
+		\end{itemize}	
+		%	
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+
+\begin{frame}
+	\frametitle{Coordinate Descent: Example}
+	\small
+	\begin{itemize}
+		%		 
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Example:}  Consider the bivariate objective function 
+			%
+			$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$ 
+			%
+			\item  Its gradient is given by 
+			%
+			$$ \nabla f(\thetab) =	\left(	\begin{array}{c}
+				\frac{2}{100}(\thetab[1]- \frac52) \\ 4(\thetab[2]- \frac52)
+			\end{array}		\right)	.$$
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=1.2\linewidth]{Pictures/coordinate_descent_motivation}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+		%
+		\item Using a round-robin \texttt{ActiveCoordinateChoice} with step sizes $\gamma_{1,t}=10,$  $\gamma_{2,t}=0.2,$ and the starting position $\thetab_0 =(-\frac52,-\frac52)^\top,$ we obtain for the iterations of Coordinate descent:
+		%
+		\scriptsize
+		\begin{align*}
+			%	
+			\thetab_1 &=  \left(	\begin{array}{c} -1.5 \\ -2.5 \end{array}		\right) ,
+			%	
+			\thetab_2 =    \left(	\begin{array}{c} -1.5 \\ 1.5  \end{array}		\right), 
+			%	
+			%	
+			%			
+			\thetab_{3} =  \left(	\begin{array}{c} -0.7 \\  1.5  \end{array}		\right),  
+			%	
+			\thetab_{4} =  \left(	\begin{array}{c} -0.7 \\ 2.3   \end{array}		\right), \
+			\thetab_{5} =  \left(	\begin{array}{c} -0.06 \\  2.3 \end{array}		\right), \\
+%			
+			\thetab_6 &=  \left(	\begin{array}{c} -0.06 \\ 2.46 \end{array}		\right) ,
+			%	
+			\ldots,
+			%	
+			\thetab_{39} =  \left(	\begin{array}{c} 2.442 \\ 2.5    \end{array}		\right), \
+			\thetab_{40} =  \left(	\begin{array}{c} 2.442 \\ 2.5 \end{array}		\right).
+			%	
+		\end{align*}
+		%
+		%
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Coordinate Smoothness}
+	\small
+	
+	\begin{itemize}
+%		
+		\item \textbf{Definition.}
+			%	
+			A differentiable function $f:\Theta \to \R$ is \emph{$\betab$-smooth}, where $\betab=(\betab[1],\ldots,\betab[d])^\top\in \R_+^d,$ if for each $i=1,\ldots,d:$
+			%
+			\begin{center} 
+%				\label{def_beta_coordinate_smoothness}
+				%	
+			$	f(\thetab + \lambda \e_i) \leq f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \lambda^2 , \quad \forall \thetab \in \Theta, \lambda \in \R.$
+				%	
+			\end{center}
+			% 
+			%	
+		%
+		\pause \item Coordinate $\betab$-smoothness means that for each dimension $i=1,\ldots,d,$ the univariate quadratic function 
+		%
+		\begin{center}
+%			
+			$ \lambda \mapsto  f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \lambda^2 $
+%			
+		\end{center}
+		globally overestimates the marginal function 
+		%
+		\begin{center}
+			$	\lambda \mapsto 	f(\thetab + \lambda \e_i).$
+		\end{center}
+		%
+%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Coordinate Smoothness}
+	\small
+	
+	\begin{itemize}
+		%		
+		\fbox{\begin{minipage}{0.9\textwidth}
+		\item[] \textbf{Definition.}
+		%	
+		A differentiable function $f:\Theta \to \R$ is \emph{$\betab$-smooth}, \\where $\betab=(\betab[1],\ldots,\betab[d])^\top\in \R_+^d,$ if 
+		%
+		\begin{center} 
+			%				\label{def_beta_coordinate_smoothness}
+			%	
+			$	f(\thetab + \lambda \e_i) \leq f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \lambda^2 , \quad \forall i\in \{1,\ldots,d\}, \thetab \in \Theta, \lambda \in \R.$
+			%	
+		\end{center}
+		\end{minipage}}
+		% 
+		%	
+		%
+		\pause \item Recalling definition of $\beta$-smoothness:  
+		%
+		$$f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta. $$
+		
+		\pause \item[$\leadsto$] If $f$ is $\beta$-smooth, then $f$ is coordinate-wise smooth with parameter $\betab =(\beta,\ldots,\beta).$
+		%
+		\pause \item[$\leadsto$] Conversely, if $f$ is coordinate-wise smooth with $\betab,$ then it is $\beta$-smooth with $\beta = \norm{\betab}.$
+		%
+		\pause \item In general, coordinate-wise smoothness provides a more fine-grained picture of $f$ than just $\beta$-smoothness.
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Coordinate Smoothness: Example}
+	\small
+	\begin{itemize}
+		%		 
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Example:}  Consider the bivariate objective function 
+			%
+			$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$ 
+			%
+			\item  Its gradient is given by 
+			%
+			$$ \nabla f(\thetab) =	\left(	\begin{array}{c}
+				\frac{2}{100}(\thetab[1]- \frac52) \\ 4(\thetab[2]- \frac52)
+			\end{array}		\right)	.$$
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.7\linewidth]{Pictures/adaptive_motivation}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+	\item Its Hessian matrix is given by
+	%
+		$$ \nabla \nabla^\top f(\thetab) =	\left(	\begin{array}{cc}
+		\frac{2}{100} & 0 \\ 0 & 4 
+		\end{array}		\right).	$$
+		%
+		\item[$\leadsto$] $f$ is $\beta$-smooth with $\beta=4.$
+		%
+		\item[$\leadsto$]  $f$ is coordinate-wise smooth with $\betab=(2/100,4).$
+		%
+		\item[$\leadsto$]  The smoothness in the first component is quite different from the second.
+		%
+		%
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Coordinate Smoothness: Example}
+	\small
+	\begin{itemize}
+		%		 
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Example:}  Consider the bivariate objective function 
+			%
+			$$ f(\thetab) = 2\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$ 
+			%
+			\item  Its gradient is given by 
+			%
+			$$ \nabla f(\thetab) =	\left(	\begin{array}{c}
+				4(\thetab[1]- \frac52) \\ 4(\thetab[2]- \frac52)
+			\end{array}		\right)	.$$
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.7\linewidth]{Pictures/adaptive_motivation_2}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+		\item Its Hessian matrix is given by
+		%
+		$$ \nabla \nabla^\top f(\thetab) =	\left(	\begin{array}{cc}
+			4 & 0 \\ 0 & 4 
+		\end{array}		\right).	$$
+		%
+		\item[$\leadsto$] $f$ is $\beta$-smooth with $\beta=4.$
+		%
+		\item[$\leadsto$]  $f$ is coordinate-wise smooth with $\betab=(4,4).$
+		%
+		\item[$\leadsto$]  $\beta$-smoothness is already providing the whole picture about  $f.$ 
+		%
+		%
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Coordinate Smoothness: Potential Decrease for CD}
+	\small
+		\fbox{\begin{minipage}{0.9\textwidth}
+%			
+%			
+		\begin{align*}
+			&\mbox{Coordinate Descent:} &&i \leftarrow \texttt{ActiveCoordinateChoice}(t;1,2,\ldots,d)\\
+			%	
+			& &&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i,	\\
+%			
+			&\mbox{$\betab$-smoothness:}	
+			%	
+			&&f(\thetab + \lambda \e_i) \leq f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \tfrac{\betab[i]}{2} \lambda^2 , \quad \forall \thetab \in \Theta, \lambda \in \R.
+			%	
+		\end{align*}
+	\end{minipage}}
+\begin{itemize}
+	%	
+	%
+	\pause \item Choose coordinate-step size  $\gamma_{i,t} = 1/\betab[i]$ and obtain \footnotesize
+%	
+	\begin{align*}
+		%	
+		f(\thetab_{t+1})
+		%	 
+		= f\left(\thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i \right) 
+		%	
+		\pause &= f\left( \thetab_{t} -  \tfrac{1}{\betab[i]}  (\nabla f(\thetab_{t}) [i]) \e_i\right) \\
+		%	
+		\pause  &\leq f(\thetab_t) +   \lambda (\nabla f(\thetab))^\top \e_i + \tfrac{\betab[i]}{2} \lambda^2 \tag{$\betab$-smoothness} \\
+		%	
+		\pause  &=  f(\thetab_t)  -   \tfrac{ \nabla f(\thetab_t)[i]}{\betab[i]} (\nabla f(\thetab))^\top \e_i + \tfrac{\betab[i]}{2} \left(  \tfrac{ \nabla f(\thetab_t)[i]}{\betab[i]} \right)^2 \tag{Substitution  $\lambda \leftarrow -  \tfrac{ \nabla f(\thetab_t)[i]}{\betab[i]}$} \\
+		%	
+		\pause  &= f(\thetab_t)  - \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2. 
+		%	
+	\end{align*}
+	%		
+	\item[] 
+	\item[] 
+	\item[] 
+	\item[] 
+	\item[] 
+	\item[] 
+\end{itemize}
+
+	%
+\end{frame}
+
+\input{Revision_probability}
+\input{Revision_cond_prob}
+%\addtocounter{framenumber}{+15}
+
+\begin{frame} [plain]
+	\centering{Back to \\ \huge\textbf{\textcolor{hniblue}{ \nameref{sec_first_order_methods}: \\  Coordinate Descent }}}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Randomized Coordinate Descent}
+	\small
+%	\fbox{\begin{minipage}{0.9\textwidth}
+%			%			
+%			%			
+%			\begin{align*}
+%				& &&i \leftarrow \texttt{ActiveCoordinateChoice}(t;1,2,\ldots,d)\\
+%				%	
+%				& &&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i,
+%					\\
+%				%			
+%				&\mbox{$\betab$-smoothness:}	
+%				%	
+%				&&f(\thetab + \lambda \e_i) \leq f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \tfrac{\betab[i]}{2} \lambda^2 , \quad \forall \thetab \in \Theta, \lambda \in \R.
+%				%	
+%			\end{align*}
+%	\end{minipage}}
+	\begin{itemize}
+		%	
+		%
+		\item Without any knowledge of the underlying optimization problem one simple idea is to choose the active coordinate in every iteration uniformly at random.
+		%
+		\pause \item[$\leadsto$]
+		%
+		\begin{align*}
+%			 \label{def_randomized_coordinate_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				%		
+				&i \sim \mathrm{Unif}(1,2,\ldots,d)\\
+				%	
+				&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+				%		
+			\end{split}
+			%	
+		\end{align*} 
+		%
+		\pause \item This variant is called the \emph{randomized coordinate descent.} 
+%		
+		\pause \item Faster convergence than plain gradient descent, if coordinate step is significantly cheaper than full gradient step.
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Randomized Coordinate Descent: Analysis}
+	\footnotesize
+		\fbox{\begin{minipage}{0.9\textwidth}
+						%			
+						%			
+						\begin{align*}
+								&\mbox{Randomized CD:} &&i \sim \mathrm{Unif}(1,2,\ldots,d)\\
+								%	
+								& &&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+									\\
+								%			
+								&\mbox{$\betab$-smoothness:}	
+								%	
+								&&f(\thetab + \lambda \e_i) \leq f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \tfrac{\betab[i]}{2} \lambda^2 , \quad \forall i \in \{1,\ldots,d\}, \thetab \in \Theta, \lambda \in \R.
+								%	
+							\end{align*}
+				\end{minipage}}
+	\begin{itemize}
+		%	
+		%
+		\item It can be shown (we have shown this on the previous exercise sheet) that if $f$ is $\alpha$-strongly convex,  then 
+		%		
+		\begin{center} 
+%			\label{PL_inequality}
+			%	
+			$\frac{1}{2\alpha} \norm{\nabla f(\thetab)}^2 \geq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta.$
+			%	
+		\end{center}
+		%
+		\pause \item This is also known as Polyak-Lojasiewicz (PL) inequality:
+%		
+		\begin{itemize}
+%			
+				\pause \item squared gradient norm at every point $\thetab$ is at least proportional to the error in the objective function value at $\thetab.$ 
+%				
+				\pause \item every critical point, i.e., a point where $\nabla f(\thetab)=0,$ is a minimizer of $f.$
+%			
+		\end{itemize}
+		%		
+		\pause \item Recall that coordinate-wise smoothness implies	for coordinate descent-type algorithms:
+%		
+		\begin{center}
+			%	
+			$f(\thetab_{t+1})
+			%	 
+			\leq  f(\thetab_t)  - \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2, $
+			%	
+		\end{center}
+		when $ \gamma_{i,t}  = 1/\betab[i].$
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Randomized Coordinate Descent: Analysis}
+	\footnotesize
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%			
+			%			
+			\begin{align*}
+%				&\mbox{Randomized CD:} &&i \sim \mathrm{Unif}(1,2,\ldots,d)\\
+				%	
+%				& &&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+%				\\
+				%			
+				&\mbox{$\betab$-smoothness (implication):}	
+				%	
+				&&f(\thetab_{t+1})
+				%	 
+				\leq  f(\thetab_t)  - \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2. \tag{1}  \\
+%				
+				&\mbox{PL-inequality:}	
+				&&\frac{1}{2\alpha} \norm{\nabla f(\thetab)}^2 \geq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta. \tag{2}
+				%	
+			\end{align*}
+	\end{minipage}}
+	\begin{itemize}
+		%	
+		%
+		\pause \item[] \footnotesize \begin{align*}
+			%	
+			\leadsto \quad \qquad \E \left[ f(\thetab_{t+1}) \, | \, \thetab_t \right] 
+			%	 
+			\pause &\leq \E \left[  f(\thetab_t)  - \tfrac{1}{2 \betab[i]}  \  \nabla f(\thetab_t)[i] |^2  \, \Big| \, \thetab_t  \right]  \tag{Using (1)}\\
+			%	 
+			\pause  &=  f(\thetab_t) - \E \left[ \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2  \, \Big| \, \thetab_t  \right] \\
+			%	
+			\pause  &=  f(\thetab_t) - \sum\nolimits_{i=1}^d \tfrac{1}{d} \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2 \tag{Uniformly at random choice} \\
+			%	
+			\pause  &\leq  f(\thetab_t) -   \frac{1}{2 d \max_i \betab[i]} \sum\nolimits_{i=1}^d |  \nabla f(\thetab_t)[i] |^2 \\
+			%	
+			\pause  &=  f(\thetab_t) -  \frac{1}{2 d \max_i \betab[i]} \norm{  \nabla f(\thetab_t) }^2 \\
+			%	
+			\pause  &\leq  f(\thetab_t) -  \frac{\alpha}{ d \max_i \betab[i]} \left( f(\thetab_t) -f(\thetab^*) \right). \tag{Using (2)}
+			%
+		\end{align*}  
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Randomized Coordinate Descent: Analysis}
+	\footnotesize
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%			
+			%			
+			\begin{align*}
+				%				&\mbox{Randomized CD:} &&i \sim \mathrm{Unif}(1,2,\ldots,d)\\
+				%	
+				%				& &&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+				%				\\
+				%			
+				&\E \left[ f(\thetab_{t+1}) \, | \, \thetab_t \right]  \leq f(\thetab_t) -  \frac{\alpha}{ d \max_i \betab[i]} \left( f(\thetab_t) -f(\thetab^*) \right).
+				%	
+			\end{align*}
+	\end{minipage}}
+	\begin{itemize}
+		%	
+		%
+		\pause \item Subtract $f(\thetab^*)$ on both sides to get
+		%
+		\begin{align*}
+			%	
+			\E \left[ f(\thetab_{t+1}) \, | \, \thetab_t \right] - f(\thetab^*) 
+			%
+			&\leq  f(\thetab_t) - f(\thetab^*) -  \frac{\alpha}{ d \max_i \betab[i]} \left( f(\thetab_t) -f(\thetab^*) \right) \\
+			%
+			\pause &= \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right) \left( f(\thetab_t) -f(\thetab^*) \right).
+			%	
+		\end{align*} 
+		%
+		\pause \item Thus, if we take the expectation on both sides, we obtain
+		%
+		\begin{align*}
+			%	
+			\E \left[ f(\thetab_{t+1}) - f(\thetab^*) \right] \leq \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right) \E \left[ f(\thetab_t) -f(\thetab^*) \right],
+			%	
+		\end{align*}
+		%
+		\pause \item Iteratively until some fixed iteration number $T$ to get
+		%
+		\begin{center}
+%			 \label{exp_error_randomized_coordinate_descent}
+			%	
+			$\E \left[ f(\thetab_{T}) - f(\thetab^*) \right] \leq \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right)^T \E \left[ f(\thetab_0) -f(\thetab^*) \right].$
+			%	
+		\end{center}
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Randomized Coordinate Descent: Analysis}
+	\footnotesize
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%			
+			%			
+			\begin{align*}
+				%				&\mbox{Randomized CD:} &&i \sim \mathrm{Unif}(1,2,\ldots,d)\\
+				%	
+				%				& &&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+				%				\\
+				%			
+				&\mbox{\textbf{Randomized CD result:}} \quad \E \left[ f(\thetab_{T}) - f(\thetab^*) \right] \leq \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right)^T \E \left[ f(\thetab_0) -f(\thetab^*) \right].
+				%	
+			\end{align*}
+	\end{minipage}}
+	\begin{itemize}
+		%	
+		%
+		\pause \item For the plain gradient descent algorithm with step size $\gamma_t = 1/\max_i \betab[i]:$ 
+		%
+		\begin{align*} 
+%			\label{error_gradient_descent_PL_ineq_smoothness}
+			%	
+			f(\thetab_{T}) - f(\thetab^*) \leq \left( 1- \frac{\alpha}{\max_i \betab[i]}		\right)^T   \left(f(\thetab_0) -f(\thetab^*)\right).
+			%	
+		\end{align*}
+		%
+		\pause \item[$\leadsto$] Expected number of iterations for RCD is by a factor $d$ higher than for the plain gradient descent, \pause since for $\alpha/\max_i \betab[i]$ small it holds that
+		%
+		$$		\left( 1- \frac{\alpha}{\max_i \betab[i]}		\right) \approx \left( 1- \frac{\alpha}{ d \max_i \betab[i]}		\right)^d.	$$
+		%
+		\pause \item[$\leadsto$] Iterations of RCD are by a factor of $d$ cheaper, but the number of (expected) iterations is by a factor of $d$ larger.
+		% 
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Randomized Coordinate Descent: Importance Sampling}
+	\small
+		%	
+		\begin{itemize}
+		%
+		\item Choosing the active coordinate uniformly at random is perhaps not the best idea when the coordinate-wise smoothness parameters $\betab[1],\betab[2],\ldots,\betab[d]$ differ. 
+		%
+		\pause \item Intuitively, coordinates with a higher smoothness should be sampled more often.
+%		
+		\pause \item[$\leadsto$] Sample the active coordinate proportional to its smoothness parameter: 
+		%
+		\begin{align*}
+			%			 \label{def_randomized_coordinate_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				%		
+				&i \sim \mathrm{Cat}\left( \frac{\betab[1]}{\sum_{i=1}^d \betab[i]} , \ldots, \frac{\betab[d]}{\sum_{i=1}^d \betab[i]}  \right)  \\
+				%	
+				&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i,
+				%		
+			\end{split}
+			%	
+		\end{align*} 
+%	
+		where $\mathrm{Cat}(p_1,\ldots,p_d)$ is a categorical distribution with probabilistic weight $p_i\in[0,1]$ for category $i=1,\ldots,d.$
+		%
+		\pause \item This variant is called the \emph{randomized coordinate descent with importance sampling.}
+		%		
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Randomized Coordinate Descent: Importance Sampling}
+	\small
+		\fbox{\begin{minipage}{0.9\textwidth}
+			%			
+			%			
+			\begin{align*}
+				&\mbox{RCD-IS:} &&i \sim \mathrm{Cat}\left( \nicefrac{\betab[1]}{\sum_{i=1}^d \betab[i]} , \ldots, \nicefrac{\betab[d]}{\sum_{i=1}^d \betab[i]}  \right)  \\
+				%	
+				& &&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+				\\
+				%			
+				&\mbox{$\betab$-smoothness (implication):}	
+				%	
+				&&f(\thetab_{t+1})
+				%	 
+				\leq  f(\thetab_t)  - \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2. \tag{1}  \\
+				%				
+				&\mbox{PL-inequality:}	
+				&&\frac{1}{2\alpha} \norm{\nabla f(\thetab)}^2 \geq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta. \tag{2}
+				%	
+			\end{align*}
+	\end{minipage}}
+	%	
+	\begin{itemize}
+		%
+		\pause \item[] \footnotesize 
+%		
+		\begin{align*}
+			%	
+			\leadsto \quad \qquad \E \left[ f(\thetab_{t+1}) \, | \, \thetab_t \right] 
+			%	 
+			\pause &\leq  f(\thetab_t) - \E \left[ \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2  \, \Big| \, \thetab_t  \right]  \tag{Using (1)}\\
+			%	  
+			%	
+			\pause  &=  f(\thetab_t) - \sum\nolimits_{i=1}^d \tfrac{\betab[i]}{\sum_{j=1}^d \betab[j]} \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2 \tag{Importance Sampling} \\
+			%	
+			\pause  &=  f(\thetab_t) -   \frac{1}{2 d \overline{\betab} } \norm{  \nabla f(\thetab_t) }^2 \tag{$\overline{\betab} = \frac1d \sum_{j=1}^d \betab[j]$} \\
+			%	 
+			%	
+			\pause  &\leq  f(\thetab_t) -  \frac{\alpha}{ d \overline{\betab}} \left( f(\thetab_t) -f(\thetab^*) \right). \tag{Using (2)}
+			%
+		\end{align*}  
+		%		
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Randomized Coordinate Descent: Importance Sampling}
+	\small
+	%	
+	\begin{itemize}
+		%
+		\pause \item Similar as for uniformly at random choice, we get:
+		%		
+		\begin{align*}
+			%	
+			\E \left[ f(\thetab_{T}) - f(\thetab^*) \right] \leq \left( 1- \frac{\alpha}{d \overline{\betab} }		\right)^T \E \left[ f(\thetab_0) -f(\thetab^*) \right].
+			%
+		\end{align*}  
+		%		
+		%		
+		\pause \item Recall that for uniformly at random choice, we get
+%		
+		\begin{center}
+			%			 \label{exp_error_randomized_coordinate_descent}
+			%	
+			$\E \left[ f(\thetab_{T}) - f(\thetab^*) \right] \leq \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right)^T \E \left[ f(\thetab_0) -f(\thetab^*) \right].$
+			%	
+		\end{center}
+%	
+		\pause \item[$\leadsto$] If $\overline{\betab} \ll \max_i \betab[i],$ then RCD with importance sampling much faster than RCD with uniform sampling.
+%		
+		\pause \item[$\leadsto$] If $\overline{\betab} = \max_i \betab[i],$ then RCD with importance sampling is the same as RCD with uniform sampling.
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Steepest Coordinate Descent}
+	\small
+	%	
+	\begin{itemize}
+		%
+		\item Another reasonable and deterministic strategy: Choose for the active coordinate in each iteration the coordinate with the steepest decrease.
+		%
+		\item Formally,
+%		
+		\begin{align*} 
+%			\label{def_steepest_coordinate_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				%		
+				&i = \arg\max_{j=1,\ldots,d} |\nabla f(\thetab_{t}) [j]| \\
+				%	
+				&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+				%		
+			\end{split}
+			%	
+		\end{align*} 
+		%
+		\pause \item This strategy is also known as the \emph{Gauss-Southwell} rule.
+		
+		\pause \item Obviously, needs to calculate the full gradient as well.
+		%
+		\pause \item However, there are cases in which $f$ has a specific structure so that the  Gauss-Southwell rule can be implemented efficiently.
+		%	
+		%
+		%		
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Steepest Coordinate Descent: Analysis}
+	\small
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%			
+			%			
+			\begin{align*}
+				&\mbox{Gauss-Southwell:} &&i = \arg\max_{j=1,\ldots,d} |\nabla f(\thetab_{t}) [j]| \\
+				%	
+				& &&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+				\\
+				%			
+				&\mbox{$\betab$-smoothness (implication):}	
+				%	
+				&&f(\thetab_{t+1})
+				%	 
+				\leq  f(\thetab_t)  - \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2. \tag{1}  \\
+				%				
+				&\mbox{PL-inequality:}	
+				&&\frac{1}{2\alpha} \norm{\nabla f(\thetab)}^2 \geq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta. \tag{2}
+				%	
+			\end{align*}
+	\end{minipage}}
+	%	
+	\begin{itemize}
+		%
+		\pause \item With a very similar proof, we get \footnotesize 
+		%		
+		\begin{align*}
+			%	
+			 f(\thetab_{T}) - f(\thetab^*)  \leq \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right)^T  \left(f(\thetab_0) -f(\thetab^*)\right).
+			%
+		\end{align*}  
+		%		
+		\pause \item[$\leadsto$] Disappointing result: In the worst-case as expensive as plain gradient descent, while its convergence rate is in the worst-case by a factor $d$ slower. 
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Steepest Coordinate Descent: Refined Analysis}
+	\small
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%			
+			%			
+			\begin{align*}
+				&\mbox{Gauss-Southwell:} &&i = \arg\max_{j=1,\ldots,d} |\nabla f(\thetab_{t}) [j]| \\
+				%	
+				& &&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+				\\
+				%			
+				&\mbox{$\betab$-smoothness (implication):}	
+				%	
+				&&f(\thetab_{t+1})
+				%	 
+				\leq  f(\thetab_t)  - \tfrac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2. \tag{1}  \\
+				%				
+				&{\color{red}\mbox{Refined PL-inequality :}}	
+				&&{\color{red}\frac{1}{2 \tilde \alpha} \|\nabla f(\thetab) \|_\infty^2 \geq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta.} \tag{3}
+				%	
+			\end{align*}
+	\end{minipage}}
+	%	
+	\begin{itemize}
+		%
+		\pause \item With a very similar proof, we get \footnotesize 
+		%		
+		\begin{align*}
+			%	
+				f(\thetab_{T}) - f(\thetab^*)  \leq \left( 1- \frac{\tilde \alpha}{\max_i \betab[i]}		\right)^T   \left(f(\thetab_0) -f(\thetab^*)\right).
+			%
+		\end{align*}  
+		%		
+		\pause \item[$\leadsto$] Not necessarily a blow-up by the factor $d$ anymore.
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Greedy Coordinate Descent}
+	\small
+	%	
+	\begin{itemize}
+		%
+		\item Another reasonable and deterministic strategy: Perform a line search for the active coordinate in each iteration.
+		%
+		\item Formally,
+		%		
+		\begin{align*} 
+%			\label{def_greedy_coordinate_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				&i \leftarrow (t \mod d) + 1 \\
+				%	
+				&\thetab_{t+1} = \thetab_{t} + \e_i \cdot \arg\min_{\lambda \in \R} f(\thetab_{t} + \lambda \e_i),
+				%		
+			\end{split}
+			%	
+		\end{align*}
+		%
+		\pause \item This strategy is sometimes called the \emph{coordinate descent,}  although it is again rather one instantiation of the coordinate descent idea. 
+%		
+		\pause \item It doesn't even need the gradient of the objective function $f$ and thus works for non-differentiable objective functions $f.$
+		%
+		\pause \item There are cases where the line search can exactly be done analytically, or approximated in a suitable way. 
+		%	
+		%
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+

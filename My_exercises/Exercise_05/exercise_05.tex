@@ -1,0 +1,327 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 5 --}
+
+\smallskip
+Discussion on Tuesday, 23th May 2023
+
+Topics: Conditional Gradient Descent 
+
+\end{center}
+
+\medskip
+
+\bigskip
+\begin{exercise} [\textbf{Convex Hull of $L_\infty$-Balls}]
+	$\hphantom{BLA}$ \\
+	%	
+	 Consider as the search space the unit $L_\infty$-ball:
+	%
+	$\Theta = \left\{  \thetab \in \R^d \, \Big| \, \| \thetab \|_\infty = \max\limits_{i=1,\ldots,d} |\thetab[i]| \leq 1 \right\}.$
+	%	
+	\begin{itemize}
+		%		
+		\item [(a)] Find a finite set of atoms $A \subset \R^d$ such that $\conv(A)=\Theta.$
+		
+		\begin{conf}
+%			
+			\textbf{Solution:}
+			
+
+			
+		A finite set of atoms are $A = \{ \avec_{0},\avec_1,\avec_{2},\avec_{3},\ldots, \avec_{2^d-1}   \}$	with
+
+%		
+	\begin{minipage}{0.5\textwidth}
+		\begin{align*}
+%			
+			\avec_{0} &= (-1,-1,\ldots,-1,-1,-1)^\top   \\
+%			
+			\avec_{1} &= (-1,-1,\ldots,-1,-1,+1)^\top \\
+%			
+			\avec_{2} &= (-1,-1,\ldots,-1,+1,-1)^\top \\
+%			
+			\avec_{3} &= (-1,-1,\ldots,-1,+1,+1)^\top \\
+%
+				&\vdots			\\
+%
+			\avec_{2^d-2} &= (+1,+1,\ldots,+1,+1,-1)^\top \\
+			\avec_{2^d-1} &= (+1,+1,\ldots,+1,+1,+1)^\top \\
+%			
+		\end{align*}
+	\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+%						\begin{figure}[ht!]
+				\centering
+				\includegraphics[width=0.99\linewidth]{L_inf_ball}
+				%				\caption{}
+				%				\label{fig:linfball}
+%			\end{figure}
+		\end{minipage}
+		
+	
+%			
+		\end{conf}
+		
+		%		
+		\item[(b)] What are the extreme points of $A?$
+		
+		\begin{conf}
+			%			
+		\textbf{Solution:}
+		
+		These are the extreme points: If we remove one atom $\avec_j$ from $A,$ it is not possible to convexly combine $\avec_j$ from the remaining ones.
+%		
+
+		For illustration purposes, consider the case $d=2,$ so that 
+%		
+		$$A = \{  (-1,-1)^\top, (-1,+1)^\top,(+1,-1)^\top,(+1,+1)^\top  \}.$$
+%		
+		Removing $\avec_0 = (-1,-1)^\top:$ There are no $\lambda_1,\lambda_2,\lambda_3 \in [0,1]$ with $\sum_{i=1}^3 \lambda_i =1$ and
+%		
+		\begin{align*}
+%			
+			\avec_{0} &\stackrel{!}{=} \lambda_1 \avec_{1} + \lambda_2 \avec_{2} + \lambda_3 \avec_{3} \\
+%			
+			-\avec_{3} &\stackrel{!}{=} \lambda_1 \avec_{1} - \lambda_2 \avec_{1} + \lambda_3 \avec_{3} \\
+%			
+			(\lambda_2-\lambda_1) \avec_{1}  &\stackrel{!}{=} (1 + \lambda_3) \avec_{3} \\
+%		
+		\quad \Leftrightarrow \quad 	\left( \begin{array}{c}
+				-(\lambda_2 - \lambda_1) \\ \lambda_2 - \lambda_1
+			\end{array}  \right) &\stackrel{!}{=}  
+			\left( \begin{array}{c}
+			1+ \lambda_3 \\ 1+\lambda_3
+				\end{array}  \right)  
+%			
+		\end{align*}
+%		
+		But the only possible solution is  $\lambda_1 = \lambda_2$ and $\lambda_3 = -1,$ which is not allowed.  
+		
+		
+		For the general case: Assume $d \in \N$ arbitrary.
+%		
+		It is sufficient to show that $\avec_{2^d-1}= (+1,+1,\ldots,+1,+1,+1)^\top$ cannot be convexily combined from the rest, as otherwise we can simply rotate the vectors via a matrix $R \in \R^{d\times d}$ such that 
+		$$  \{ \avec_{0},\avec_1,\avec_{2},\avec_{3},\ldots, \avec_{2^d-1}   \} = \{  R\avec_{0}, R \avec_1, R \avec_{2}, R\avec_{3},\ldots, R \avec_{2^d-1}  \} $$ and for some $\avec_j$ it holds that $R \avec_{2^d-1} =  \avec_j .$ 
+%		
+		Thus, if there were a convex combination of $\avec_{2^d-1}$ via $\avec_{0},\ldots,\avec_{2^d-2}$ with convex weights $\lambda_{0},\ldots,\lambda_{2^d-2} \in[0,1]$ and $\sum_{i=0}^{2^d-2} \lambda_i =1,$ i.e.,
+%		
+		\begin{align}\label{convex_combi}
+				\avec_{2^d-1} = \sum_{i=0}^{2^d-2} \lambda_i \avec_i,	
+		\end{align}
+%		
+		then, 
+%		
+		$$ 	\avec_j  = R \avec_{2^d-1} =  R \sum_{i=0}^{2^d-2} \lambda_i \avec_i  = \sum_{i=0}^{2^d-2} \lambda_i \underbrace{R \avec_i}_{\in \A \setminus \{\avec_j\}},	$$
+		%			
+%		
+		and $\avec_j$ could also be convexily combined from the rest.
+%		
+		However, if \eqref{convex_combi} would be true, then it must be true that
+%		
+		\begin{align*}
+%			\label{convex_combi}
+			\avec_{2^d-1}^\top  \avec_{2^d-1} &= \sum_{i=0}^{2^d-2} \lambda_i 	\avec_{2^d-1}^\top \avec_i	\\
+%			
+		\quad \Leftrightarrow \quad d = (+1,+1,\ldots,+1,+1,+1) \left( \begin{array}{c}
+			+1 \\ \vdots \\ +1
+		\end{array}  \right)  &= \sum_{i=0}^{2^d-2} \lambda_i 	\avec_{2^d-1}^\top \avec_i.
+		\end{align*}
+%		
+		But for each $i=0,\ldots,2^d-2$ it holds $\avec_{2^d-1}^\top \avec_i < d-1,$ so
+%		
+		$$  \sum_{i=0}^{2^d-2} \lambda_i 	\avec_{2^d-1}^\top \avec_i <  \sum_{i=0}^{2^d-2} \lambda_i 	(d-1) = (d-1)  \underbrace{\sum_{i=0}^{2^d-2} \lambda_i}_{=1} = d-1 < d. $$
+%
+		Thus, \eqref{convex_combi} cannot hold.
+%
+	 \clearpage
+	\end{conf}
+%		
+		\item [(c)]  Describe how we can find a minimizer of the linear optimization problem
+		%	
+		\begin{align*}
+%			 \label{optim_problem}
+			%
+			\min_{\thetab \in \Theta} \ \z^\top \thetab,	
+			%
+		\end{align*}	
+		%
+		where  $\z \in \R^d.$
+		
+		\begin{conf}
+%		
+		\textbf{Solution:}
+		
+		We only need to check the extreme point: 
+%		
+		\begin{align*}
+			%			 \label{optim_problem}
+			%
+			\min_{\thetab \in \Theta} \ \z^\top \thetab 
+%			
+			&= \min_{\avec \in A} \ \z^\top \avec \\
+%			
+			&= \min_{\avec \in A} \sum_{i=1}^d \z[i] \avec[i] \\
+%			
+			&= \sum_{i=1}^d  \min_{\avec[i] \in \{-1,+1\}} \z[i] \avec[i]
+			%
+		\end{align*}
+%	
+		Thus, we only need to check the coordinates of $\z:$ 
+%		
+		\begin{align*}
+					 &\mbox{	If} \quad \z[i] >0  \quad \leadsto \quad \avec[i] = - 1  = -\sign(\z[i]). \\
+			%		
+			%		
+		&\mbox{	If} \quad\z[i] <0  \quad \leadsto \quad \avec[i] =  1  = -\sign(\z[i]).  \\		%		
+			&\mbox{	If} \quad \z[i] = 0  \quad \leadsto \quad \mbox{It doesn't matter what $\avec[i]$ is, so $ \avec[i]  = -\sign(\z[i]).$ } 
+		\end{align*}
+%		
+		So, one minimizer is simply $\thetab = -( \sign(\z[1]), \ldots, \sign(\z[d]) )^\top.$
+		%			
+		
+		Note: This is the unique minimizer if all entries of $\z$ are non-zero.
+	\end{conf}
+		
+		%
+		\item [(d)] What needs to be changed if we consider an $L_\infty$-ball of radius $B>0?$ That is, if	$\Theta = \left\{  \thetab \in \R^d \, \Big| \, \| \thetab \|_\infty = \max\limits_{i=1,\ldots,d} |\thetab[i]| \leq B \right\}.$
+		
+		
+		\begin{conf}
+			%		
+			\textbf{Solution:}
+			
+			The extreme points are now $A_B = \{ B\cdot \avec_{0},B\cdot \avec_{1}, B\cdot \avec_{2}, B\cdot\avec_{3},\ldots, B\cdot \avec_{2^d-1}   \}$ and for (c) we still  need only to check the extreme point: 
+%			
+			\begin{align*}
+				%			 \label{optim_problem}
+				%
+				\min_{\thetab \in \Theta} \ \z^\top \thetab 
+				%			
+				&= \min_{\avec \in A} \ \z^\top \avec \\
+				%			
+				&= \min_{\avec \in A} \sum_{i=1}^d \z[i] \avec[i] \\
+				%			
+				&= \sum_{i=1}^d  \min_{\avec[i] \in \{-B,+B\}} \z[i] \avec[i]
+				%
+			\end{align*}
+			%	
+			Thus, we only need to check the coordinates of $\z:$ 
+			%		
+			\begin{align*}
+				&\mbox{	If} \quad \z[i] >0  \quad \leadsto \quad \avec[i] = - B  = -\sign(\z[i])\cdot B. \\
+				%		
+				%		
+				&\mbox{	If} \quad\z[i] <0  \quad \leadsto \quad \avec[i] =  B  = -\sign(\z[i]) \cdot B.  \\		%		
+				&\mbox{	If} \quad \z[i] = 0  \quad \leadsto \quad \mbox{It doesn't matter what $\avec[i]$ is, so $ \avec[i]  = -\sign(\z[i]) \cdot B.$ } 
+			\end{align*}
+			%		
+			So, one minimizer is simply $\thetab = -B\cdot( \sign(\z[1]), \ldots, \sign(\z[d]) )^\top.$
+			%			
+		\end{conf}
+		
+		
+%		
+	\end{itemize}
+	
+	
+\end{exercise}
+
+\bigskip
+
+
+\begin{exercise} [\textbf{Least Squares Estimation with Conditional Gradient}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+On the previous exercise sheets we considered \emph{least squares estimation:}  Given an $ N \times d $ matrix 
+%
+$$\Xmat = \left( \begin{array}
+	{c} \x_1^\top \\ \vdots \\ \x_N^\top
+\end{array} \right), \qquad \mbox{where } \x_1,\ldots,\x_N \in \R^d, $$ 
+%
+and a vector $\y \in \R^N$, the goal is to find a vector $\thetab \in \mathbb{R}^d$ which minimizes the objective function 
+%
+$$ f(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2. $$
+%
+%We also considered related problems which introduce a regularization on the solution of the problem such as \emph{Tikhonov regularization} (a.k.a.\ $L_2$-regularization or ridge regression):
+%%
+%$$ f_2(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\,\norm{\thetab}^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2 + \lambda\,\norm{\thetab}^2 $$
+%%
+%and LASSO (a.k.a.\ $L_1$-regularization):
+%%
+%$$ f_1(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\, \sum_{j=1}^d \thetab[j] = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2  + \lambda\, \|\thetab\|_1,$$
+%%
+%where in both cases $\lambda>0$ is some regularization parameter.
+%
+
+%
+In this exercise, we will try to minimize $f$ by using the conditional gradient descent algorithm over $\Theta = \left\{  \thetab \in \R^d \, \Big| \, \| \thetab \|_\infty = \max\limits_{i=1,\ldots,d} |\thetab[i]| \leq 100 \right\}.$
+%
+Use the data sets as well as Python notebooks from the previous exercise sheets.
+%
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

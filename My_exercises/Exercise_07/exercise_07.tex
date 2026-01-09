@@ -1,0 +1,410 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 7 --}
+
+\smallskip
+Discussion on Tuesday, 13th June 2023
+
+Topics: Adaptive Gradient Methods and Hypergradient Descent 
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+
+
+\begin{exercise} [\textbf{Bug in Adam's Original Paper}]
+	$\hphantom{BLA}$ \\
+	%	
+	Although Adam (and its variant) is now considered the state-of-the-art first-order method and is used in a variety of optimisation problems in machine learning, the original paper that proposed it had a flaw in its theoretical analysis.
+	%	
+	In the following we will consider one soft spot in the proof\footnote{Specifically, we look at Lemma 10.3 in [1]. \newline
+		[1] Diederik Kingma and Jimmy Ba, \emph{Adam: A method for stochastic optimization}, arXiv preprint arXiv:1412.6980 (2014).}.
+	%	
+	In the original proof it has been claimed that the following inequality is true:
+	% 	
+	$$		\sum_{t=1}^T \frac{|\nabla f(\thetab_t)[i]|}{\sqrt{t}} \leq 2 G_\infty \norm{g_{1:T,i}},	\quad i=1,\ldots,d, $$
+	%	
+	where $g_{1:T,i} = (\nabla f(\thetab_1)[i],\ldots,\nabla f(\thetab_T)[i])^\top$ and  $\max\limits_{i=1,\ldots,d} |\nabla f(\thetab_t)[i]| \leq G_\infty$ for some $t=1,\ldots,T.$
+	%
+	
+	Give a counterexample showing that this inequality is not true in general.
+	%
+	
+	\begin{conf}
+%		
+
+	\textbf{Solution:}
+	
+	Take for example the case that $\nabla f(\thetab_t) = (1/2,\ldots,1/2)^\top$ for $t=1,\ldots,5,$ so that $T=5.$
+%	
+	Then, 
+%	
+	$$  \norm{g_{1:T,i}} = \sqrt{\sum_{t=1}^T \left( \nabla f(\thetab_t)[i] \right)^2 } = \frac12 \sqrt{5} $$
+%		
+	and $G_\infty = 1/2.$
+%	
+	Accordingly,
+%	
+	\begin{align*}
+%		
+		\sum_{t=1}^T \frac{|\nabla f(\thetab_t)[i]|}{\sqrt{t}} 	
+%		
+		= 	\frac12	\sum_{t=1}^5 \frac{1}{\sqrt{t}} 	
+%		
+		&>		\frac32	 \\
+%		
+		&> \frac{\sqrt{5}}{2} \\
+%		
+		&= 2 \cdot \frac12 \cdot \frac12 \sqrt{5}
+%		
+		= 2 G_\infty \norm{g_{1:T,i}}.
+%		
+	\end{align*}
+%		
+	\clearpage
+%
+	\end{conf}
+	
+\end{exercise}
+
+\bigskip
+ 
+\begin{exercise}  
+	[\textbf{Gradient Descent for Smooth Objective Functions}]
+	$\hphantom{BLA}$ \\
+	In the lecture we have seen a theoretical guarantee (under some assumptions) for the adaptive gradient methods for $\beta$-smooth but not necessarily convex objective functions.
+	% 	
+	Now, we want to show a similar result for the plain gradient descent algorithm when we use the fixed step size $\gamma=1/\beta.$ 
+	%	
+	%
+	\begin{itemize}
+		%		
+		\item [(a)] Show that for the iterations of gradient descent it holds that
+		%		
+		$$	f(\thetab_{t+1}) \leq f(\thetab_t) - \frac{1}{2\beta} \norm{\nabla f(\thetab_t)}^2, \quad t=0,1,\ldots		$$
+		
+		\begin{conf}
+			%			
+			\textbf{Solution:}
+			
+			%		
+			
+			If $f$ is $\beta$-smooth, then 	
+%				
+			\begin{align*} 
+				%			\label{reframed_beta_smoothness}
+				%	
+				  f(\thetab') \leq  f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) +  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2 , \quad \forall \thetab,\thetab'\in \Theta.
+				%	
+			\end{align*}
+%				
+			Let us use $\thetab = \thetab_{t}$ and $\thetab' = \thetab_{t+1},$ so that
+%			
+			\begin{align*} 
+			%			\label{reframed_beta_smoothness}
+			%	
+			f(\thetab_{t+1}) \leq  f(\thetab_{t}) + (\nabla f(\thetab_{t}))^\top (\thetab_{t+1} - \thetab_{t}) +  \frac{\beta}{2}  \norm{\thetab_{t} - \thetab_{t+1}}^2.
+			%	
+			\end{align*}
+%		
+			Now, the iteration procedure of the gradient descent with fixed step size $\gamma=1/\beta,$ implies that
+%			
+			\begin{align*}
+%				
+				\thetab_{t+1} = \thetab_{t} - \frac{1}{\beta} \nabla f(\thetab_t) , \quad t=0,1,\ldots	
+%				
+			\end{align*} 
+%		
+			Plugging-in this into the previous inequality gives
+%			
+			\begin{align*} 
+			%			\label{reframed_beta_smoothness}
+			%	
+			f(\thetab_{t+1}) 
+%			
+			&\leq  f(\thetab_{t}) + (\nabla f(\thetab_{t}))^\top (- \frac{1}{\beta} \nabla f(\thetab_t)) +  \frac{\beta}{2}  \norm{- \frac{1}{\beta} \nabla f(\thetab_t)}^2 \\
+%			
+			&=  f(\thetab_{t}) - \frac{1}{\beta} \norm{\nabla f(\thetab_t)}^2 +  \frac{1}{2\beta} \norm{ \nabla f(\thetab_t)}^2 \\
+%			
+			&= f(\thetab_{t}) - \frac{1}{2\beta} \norm{\nabla f(\thetab_t)}^2.
+			%	
+			\end{align*}
+			
+		\end{conf}
+		
+		\item [(b)] For any $T\in \N$ derive that
+		%		
+		$$	\sum_{t=0}^{T-1}	\|\nabla f(\thetab_t)\|^2_2 \leq 2\beta \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right).	$$
+		
+		\begin{conf}
+			%			
+			\textbf{Solution:}
+			
+			%		
+			Rearranging the inequality
+%			
+			$$	f(\thetab_{t+1}) \leq f(\thetab_t) - \frac{1}{2\beta} \norm{\nabla f(\thetab_t)}^2, \quad t=0,1,\ldots		$$
+%			
+			leads to
+%			
+			$$ \norm{\nabla f(\thetab_t)}^2 \leq 2\beta( f(\thetab_t) - f(\thetab_{t+1})) ,  \quad t=0,1,\ldots	 $$
+%			
+			When we are summing over all $t=0,1,\ldots,T-1$ we get
+%			
+			\begin{align*}
+%				
+				\sum_{t=0}^{T-1}	\|\nabla f(\thetab_t)\|^2_2 
+%				
+				&\leq \sum_{t=0}^{T-1} 2\beta( f(\thetab_t) - f(\thetab_{t+1})) \\
+%				
+				&= 2\beta( f(\thetab_0) - f(\thetab_{T})) \tag{Telescoping sum}\\
+%				
+				&\leq 2\beta \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right).	\tag{$\inf_{\thetab} f(\thetab) \leq f(\thetab_{T})$}
+%				
+			\end{align*}
+		\end{conf}
+		
+		\item [(c)] Conclude that
+		%		
+		\begin{equation*}
+			\min_{0\leq t \leq T-1} \|\nabla f(\thetab_t)\|^2_2 \leq \frac{2\beta}{T} \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right).
+		\end{equation*}
+		
+		\begin{conf}
+			%			
+			\textbf{Solution:}
+			
+			Take the minimum over all summands on the left-hand side in
+%			
+			$$	\sum_{t=0}^{T-1}	\|\nabla f(\thetab_t)\|^2_2 \leq 2\beta \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right)	$$
+%			
+			to obtain
+%			
+			\begin{align*}
+%				
+				T \min_{0\leq t \leq T-1} \|\nabla f(\thetab_t)\|^2_2 
+%				
+				\leq 2\beta \left(f(\thetab_0) - \inf_{\thetab} f(\thetab) \right).
+%				
+			\end{align*}
+%		
+			Now, divide by $T$ on both sides.
+			%				
+			\clearpage
+		\end{conf}
+		%		
+		%
+	\end{itemize}
+	
+	
+	
+\end{exercise}
+
+
+\begin{exercise} [\textbf{Smoothness of Hypergradient Objective Function for AGD}]
+	$\hphantom{BLA}$ \\
+	%	 
+	Let $f:\Theta \to \R$ be some objective function, which is $\beta$-smooth for some $\beta>0.$
+%	
+	Define  $g(\gamma)= f\left( \y_{t} - \gamma \nabla f(\y_t)  \right)$  for any $\gamma \in \R,$
+%	
+	where $\y_t$ is following Nesterov's accelerated gradient descent:
+%	
+	\begin{align*}
+%		 \label{def_nesterov_momentum_gradient_descent_alternative}
+		%	
+		\begin{split}
+			%		
+			%		
+			&\thetab_{t+1} = \y_{t} - \gamma_t \nabla f(\y_t), \\
+			%		
+			&\y_{t+1}  =  \thetab_{t+1} + \alpha_{t+1} (\thetab_{t+1} - \thetab_{t}).
+			%		
+		\end{split}
+		%	
+	\end{align*}
+%	
+	Show that $g$ is $\left(\beta \cdot \norm{\nabla f(\y_t)}^2\right)$-smooth. 
+%	
+
+\emph{Hint:} Use the Cauchy-Schwarz inequality.
+
+
+			\begin{conf}
+		%			
+		\textbf{Solution:}
+		
+		For the accelerated gradient descent method the  hypergradient is
+		%
+		\begin{align*} 
+%			\label{def_hypergradient_step_size_AGD}
+			\begin{split}
+				%	
+				\frac{\partial g(\gamma)}{\partial \gamma}
+%				
+				=\frac{\partial f(\thetab_{t+1})}{\partial \gamma} 
+				%	
+				&=  \frac{\partial \left( f\left( \y_{t} - \gamma \nabla f(\y_t)  \right)\right)}{\partial \gamma} \\
+				%			
+				&= (\nabla f(\thetab_{t+1}) )^\top \frac{\partial \left( \y_{t} - \gamma \nabla f(\y_t) \right)}{\partial \gamma} \\
+				%
+				&= (\nabla f(\thetab_{t+1}) )^\top  (- \nabla f(\y_{t}) ) \\
+%				
+				&= \big(\nabla f(\y_{t} - \gamma \nabla f(\y_t) \big)^\top  (- \nabla f(\y_{t}) ).
+				%	
+			\end{split}
+		\end{align*}
+%	
+		Similarly, $$  	\frac{\partial g(\gamma')}{\partial \gamma'} =  \big(\nabla f(\y_{t} - \gamma' \nabla f(\y_t) \big)^\top  (- \nabla f(\y_{t}) ). $$
+		%		
+		We have to show that $\nabla g(\gamma) = \frac{\partial g(\gamma)}{\partial \gamma}$ is $\left(\beta \cdot \norm{\nabla f(\y_t)}^2\right)$-Lipschitz continuous.
+%		
+		This can be seen as follows: For any $\gamma,\gamma'\in \R$ we have
+%		
+		\begin{align*}
+%			
+			| \nabla g(\gamma)  - \nabla g(\gamma')   |
+%			
+			&= 	\Big| 	\frac{\partial g(\gamma)}{\partial \gamma}  - \frac{\partial g(\gamma')}{\partial \gamma'}   \Big| \\
+%			
+			&= 	\Big| 	\big(\nabla f(\y_{t} - \gamma \nabla f(\y_t) \big)^\top  (- \nabla f(\y_{t}) ) - \big(\nabla f(\y_{t} - \gamma' \nabla f(\y_t) \big)^\top  (- \nabla f(\y_{t}) ) \Big| \\
+%			
+			&= \Big| 	\Big( \nabla f(\y_{t} - \gamma \nabla f(\y_t)) -  \nabla f(\y_{t} - \gamma' \nabla f(\y_t) \Big)^\top  \nabla f(\y_{t})  \Big| \\
+%			
+			&\leq \norm{( \nabla f(\y_{t} - \gamma \nabla f(\y_t)) -  \nabla f(\y_{t} - \gamma' \nabla f(\y_t)} \norm{\nabla f(\y_{t}) } \tag{Cauchy-Schwarz inequality:  $|\x^\top\y| \leq \norm{\x}\norm{\y}$} .
+%			 
+%
+		\end{align*} 
+%	
+		Now, $f$ is $\beta$-smooth by assumption, which means that $\nabla f$ is $\beta$-Lipschitz continuous:
+%		
+		$$	\norm{  \nabla f(\thetab) - \nabla f(\thetab') } \leq \beta \norm{\thetab - \thetab'}, \quad \forall \thetab,\thetab'\in \Theta.		$$
+		%				
+%		
+		Using this with $\thetab = \y_{t} - \gamma \nabla f(\y_t)$ and $\thetab' = \y_{t} - \gamma' \nabla f(\y_t)$ we get for the previous inequality
+%		
+		\begin{align*}
+			%			
+			| \nabla g(\gamma)  - \nabla g(\gamma')   |
+			%
+			&\leq \norm{( \nabla f(\y_{t} - \gamma \nabla f(\y_t)) -  \nabla f(\y_{t} - \gamma' \nabla f(\y_t)} \norm{\nabla f(\y_{t}) } \\
+%							
+			&\leq \beta \norm{(\y_{t} - \gamma \nabla f(\y_t) -  (\y_{t} - \gamma' \nabla f(\y_t))} \norm{\nabla f(\y_{t}) }  \\
+%			
+			&= \beta \norm{ (\gamma - \gamma') \nabla f(\y_t))} \norm{\nabla f(\y_{t}) } \\
+%			
+			&= \beta \norm{ \nabla f(\y_t))}^2   |\gamma - \gamma'| .
+			%			 
+			%
+		\end{align*} 
+%	
+	Thus,  $\nabla g(\gamma)$ is $\left(\beta \cdot \norm{\nabla f(\y_t)}^2\right)$-Lipschitz continuous or $g$ is $\left(\beta \cdot \norm{\nabla f(\y_t)}^2\right)$-smooth.
+%	
+	\end{conf}
+
+\end{exercise}
+
+
+\bigskip
+
+
+
+
+\begin{exercise} [\textbf{Least Squares Estimation with Adaptive Gradient Methods}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+On the previous exercise sheets we considered \emph{least squares estimation:}  Given an $ N \times d $ matrix 
+%
+$$\Xmat = \left( \begin{array}
+	{c} \x_1^\top \\ \vdots \\ \x_N^\top
+\end{array} \right), \qquad \mbox{where } \x_1,\ldots,\x_N \in \R^d, $$ 
+%
+and a vector $\y \in \R^N$, the goal is to find a vector $\thetab \in \mathbb{R}^d$ which minimizes the objective function 
+%
+$$ f(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2. $$
+%
+%We also considered related problems which introduce a regularization on the solution of the problem such as \emph{Tikhonov regularization} (a.k.a.\ $L_2$-regularization or ridge regression):
+%%
+%$$ f_2(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\,\norm{\thetab}^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2 + \lambda\,\norm{\thetab}^2 $$
+%%
+%and LASSO (a.k.a.\ $L_1$-regularization):
+%%
+%$$ f_1(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\, \sum_{j=1}^d \thetab[j] = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2  + \lambda\, \|\thetab\|_1,$$
+%%
+%where in both cases $\lambda>0$ is some regularization parameter.
+%
+
+%
+In this exercise, we will try to minimize $f$ by using the adaptive gradient methods Adagrad, RMSprop and Adam.
+%
+Use the data sets as well as Python notebooks from the previous exercise sheets.
+%
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

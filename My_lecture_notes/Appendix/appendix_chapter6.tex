@@ -1,0 +1,54 @@
+
+
+%
+\begin{itemize}
+	%		
+	\item The \emph{Gradien-descent method} is a popular and powerful method to solve optimization problems. It is used (or variants of it) for many  algorithms in the realm of Machine Learning.	
+%	
+		\item \textbf{Goal:} Let $f:\R^d \to \R$ be a differentiable function and one seeks to find $\min_{x \in\R^d } f(x).$ 
+%			
+
+%	\begin{minipage}{.4\textwidth}
+		%			
+		\item \textbf{Gradient:} The Gradient $\nabla f(x) $  describes the direction with the steepest increase of $f$ in the point $x.$
+		%			
+		\item \textbf{Idea:} Choose a starting point $x_0 \in \R^d$ and follow iteratively the direction with the steepest decrease, as it tendentially leads into the direction of the minimum.
+		\begin{figure} [h]
+			\centering
+			\includegraphics[width=0.5\linewidth]{gradienten_verfahren}
+		\end{figure}
+		%	
+%		{\color{blue} $-\nabla f(x_0)$ $-\nabla f(x_1)$ $-\nabla f(x_2)$}
+%		$x_0$ $x_1$ $x_2$ $f(x_0)$ $f(x_1)$ $f(x_2)$
+%		
+%		
+%	\end{minipage}
+%% 
+%	\begin{minipage}{.4\textwidth}
+
+%	\end{minipage}
+
+	%			
+	\item \textbf{Formally:} Let $\eta_k>0$ be some step size for iteration $k$ (to be chosen), then one iterates as follows:
+	%			
+	\begin{align*} 
+%	\label{eq_grad_desc}
+%	
+	x_{k+1} = x_{k} - \eta_k \nabla f(x_{k}).	
+%	
+	\end{align*}
+	%			
+	\item There are many variations for the appropriate choice of $\eta_k,$ see    Nocedal \& Wright ''Numerical Optimization'' (\href{http://www.bioinfo.org.cn/~wangchao/maa/Numerical_Optimization.pdf}{Link}).
+	%			
+%	\item For sake of simplicity we will only consider the case set $\eta_k=\eta$ for each iteration $k.$
+	%			
+	\item The iteration above is repeated until some specific termination criterion is fulfilled (e.g.\ $ ||\nabla f(x_{k})||_2 < \varepsilon$).
+	%			
+	\item It can be shown that this method converges by an appropriate choice of the step sizes $\eta_k$ if $f$ or $\nabla f$ satisfy certain properties such as convexity and suchlike.
+%	Das Verfahren konvergiert, falls  $f$ bzw.\ $\nabla f$ bestimmte Kriterien erf?llen und $\alpha_k$ geeignet gew?hlt wurde (siehe Literaturhinweis oben).
+	%				 
+\end{itemize}
+
+
+
+

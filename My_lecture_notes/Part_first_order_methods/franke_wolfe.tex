@@ -1,0 +1,349 @@
+
+Recall the issues which might occur due to the projection step: Computing $\Pi_\Theta(\tilde \thetab_{t+1})$ means in the worst case that one has to solve an auxiliary convex constrained minimization problem in each step!
+%
+In this section, we will consider the conditional gradient method that provides an appealing alternative, as it does not need to compute projections.
+%
+This method is also sometimes called the Frank-Wolfe algorithm in honor of Marguerite Frank and Philip Wolfe, who first suggested this method in 1956\footnote{Marguerite Frank and Philip Wolfe. An algorithm for quadratic programming. Naval Research Logistics Quarterly, 3(1-2):95?110, 1956.}.
+
+
+\subsection{The Algorithm}
+%
+The question is on how to get rid of the perhaps costly projection?
+%
+Recall our starting point for the general idea of the gradient descent, i.e.,
+%
+\begin{align*} \tag{\ref{def_gradient_descent_general}}
+	%	
+	\thetab_{t+1} = \thetab_{t} + \v_t.
+	%	
+\end{align*}
+%
+The tempting was question: How to choose the step $\v_t?$
+%
+If $f$ is differentiable, then by using a first-order Taylor approximation (see Section \ref{appendix:taylor}), we obtained for $\norm{\v_t}$ close to zero that
+%
+\begin{align*} \tag{\ref{display:taylor_approx_motivation_gradient_descent}}
+	%	
+	\begin{split}
+		%	
+		f(\thetab_{t+1} ) 
+		%	
+		%	
+		&\approx f(\thetab_t) + (\nabla f(\thetab_{t}))^\top \v_t
+		%	
+	\end{split}
+	%
+\end{align*}
+%
+In light if this, one idea is to consider a linear optimization step that determines a good direction from the current position $\thetab_t$ to proceed:
+%
+\begin{align} \label{eq:linear_optim_frank_wolfe}
+	%	
+	\tilde \thetab_t = \arg\min_{\thetab \in \Theta} f(\thetab_t) + (\nabla f(\thetab_t) )^\top \thetab.
+	%	
+\end{align}
+%
+Note that \eqref{eq:linear_optim_frank_wolfe} considers a linear approximation (first-order Taylor approximation, see Section \ref{appendix:taylor}) at the current iteration $\thetab_t$ of the objective function, and moves towards a minimizer of this linear function that is taken over the search space $\Theta$.
+%
+Moreover, as the term $f(\thetab)$ is just a constant for the minimization problem, \eqref{eq:linear_optim_frank_wolfe} is equivalent to
+%
+\begin{align} \label{eq:linear_optim_frank_wolfe_equiv}
+	%	
+	\tilde \thetab_t = \arg\min_{\thetab \in \Theta}(\nabla f(\thetab_t) )^\top \thetab .
+	%	
+\end{align}
+%
+As it might be too ``risky'' if we go too quickly into the direction of $\tilde \thetab_t,$ we relax the update step by considering a convex combination with weight $\gamma_t\in[0,1]$ of the current position $\thetab_t$ and $\tilde \thetab_t:$ 
+%
+%
+\begin{align} \label{def:conditional_gradient_descent}
+	%	
+	\begin{split}
+		%				
+		\thetab_{t+1} 
+		%		
+		&= (1-\gamma_t) \thetab_{t} + \gamma_t \tilde \thetab_{t} 
+		%		
+		= \thetab_{t} + \underbrace{ \gamma_t (\tilde \thetab_t  - \thetab_{t} )}_{=\v_t}.
+		%		
+	\end{split}
+	%	
+\end{align}
+%
+Note that if $\Theta$ is convex, the iteration $\thetab_{t+1}$ stays always within $\Theta.$
+%
+Thus in summary, instead of taking a gradient step and possibly projecting onto the search space, we optimize a linear function (defined by the gradient) inside the search space.
+%
+The rationale is that the gradient defines the best linear approximation of $f$ at $\thetab_t,$ so that one seeks to minimize this linear approximation over the set $\Theta$ and go into the direction of the minimizer.
+
+
+% TODO: \usepackage{graphicx} required
+\begin{figure} [ht!]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/conditional_gradient_descent}
+	\caption{Source: Lacoste-Julien at el., \emph{Block-Coordinate Frank-Wolfe Optimization for Structural SVMs}, ICML 2013. }
+	\label{fig:conditionalgradientdescent}
+\end{figure}
+
+\subsection{Linear Minimization Oracles} \label{subsec:linear_minimization_CGD}
+
+The conditional gradient descent algorithm (i.e., \eqref{def:conditional_gradient_descent}) is particularly useful for cases when the search space $\Theta$ can be described as a convex hull of a finite (or otherwise ``nice'') set of points $A \subset \Theta.$
+%
+Formally, if $\conv(A) = \Theta,$
+%
+where 
+$$ \conv(A) = \left\{ \sum_{i=1}^n \lambda_i \avec_i \, \Big| \, \avec_i \in A, n \in \N, \, \sum_{i=1}^n \lambda =1, \, \lambda_i\geq 0		\right\} $$
+%
+is the convex hull of $A.$
+%
+It consists of all possible convex combinations of finitely many points of $A.$
+%
+In case $A$ is finite set of points in $\Theta,$ we call $A$ the set of atoms and consequently the elements of $A$ are called atoms.
+%
+Obviously, if $A$ is convex, then $\conv(A) =A.$
+
+% TODO: \usepackage{graphicx} required
+\begin{figure} [ht!]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/convex_hull.pdf} 
+\end{figure}
+
+
+In this case, a solution to the linear subproblem defined in \eqref{eq:linear_optim_frank_wolfe_equiv} is always attained by an atom $\avec \in A,$ which can be seen as follows:
+%
+%Let us introduce
+%%
+%\begin{align*}
+%%	
+%	\begin{split}
+	%		g: \ &\R^d \to \R \\
+	%		&\z \mapsto \arg\min_{\thetab \in \Theta} \z^\top \thetab,
+	%	\end{split}
+%%	
+%\end{align*}
+%so that  \eqref{eq:linear_optim_frank_wolfe_equiv} is equivalent to $g(\nabla f(\thetab_t)).$
+%
+Every point $ \avec \in \conv(A) = \Theta$ is a convex combination $\avec = \sum_{i=1}^n \lambda_i \avec_i$ of some $n\in \N$ many atoms $\avec_1,\ldots,\avec_n$ (with $\sum_{i=1}^n \lambda =1, \, \lambda_i\geq 0	$).
+%
+It follows that for every $\z \in \R^d$, there is always an atom $\avec_j$ such that 
+%
+$ \z^\top \avec \geq \z^\top \avec_j.$
+%
+Indeed, let $\avec_j = \arg\min_{i=1,\ldots,n} \z^\top \avec_i,$ then
+%
+$$	\z^\top \avec  = \z^\top \sum_{i=1}^n \lambda_i \avec_i = \sum_{i=1}^n \lambda_i \z^\top \avec_i 	\geq \sum_{i=1}^n \lambda_i \z^\top \avec_j =   \z^\top \avec_j \sum_{i=1}^n \lambda_i  = \z^\top \avec_j.	$$
+%
+Hence, if $\avec \in \Theta$ minimizes the left-hand side, then there is also an atomic minimizer of the same linear function $\thetab \mapsto \z^\top \thetab.$
+%
+Thus, if we use for $\z=\nabla f(\thetab_t)$ we recover the linear optimization problem of the conditional gradient descent in \eqref{eq:linear_optim_frank_wolfe_equiv}.
+
+In light of this, the candidate solutions for \eqref{eq:linear_optim_frank_wolfe_equiv} can be reduced significantly, namely only to the set of atoms $A.$ 
+%
+It is worth noting that \eqref{eq:linear_optim_frank_wolfe_equiv} might still have optimal solutions which are not atoms, but, as we just saw, there is always at least one atomic solution.
+
+The next question is how we can find a useful set of atoms?
+%
+Obviously, we can use $\Theta$ itself as the set of atoms, since $\conv(\Theta) =\Theta,$ but this is unfortunately not a very useful set of atoms.
+%
+The optimal set of atoms is the set of extreme points of $\Theta,$ where an element $\thetab \in \Theta$ is called extreme if $\thetab \notin \conv(\Theta \setminus \{\thetab\}).$
+%\\
+Such an extreme point must be in every set of atoms, but not every atom must be extreme.
+%
+For example, in the figure above only the points that are on the boundary are extreme, while all others are not extreme.
+%
+In this regard, removing all non-extreme points of a set of atoms, results in the same convex hull.\\
+
+
+\emph{\textbf{Example:}} Consider as the search space the unit $L_1$-ball:
+%
+$$\Theta = \left\{  \thetab \in \R^d \, \big| \, \| \thetab \|_1 = \sum_{i=1}^d |\thetab[i]| \leq 1 \right\}.$$
+%	
+\begin{minipage}{0.55\textwidth}
+	%
+	The extreme points of $\Theta$ are the signed unit base vectors $A=\{\pm \e_1 , \ldots, \pm \e_d\},$
+	where 
+	%
+	\begin{align*}
+		\e_1 & =(1,0,\ldots,0)^\top \\
+		%	
+		\e_2&=(0,1,0,\ldots,0)^\top \\
+		%	
+		&\vdots \\
+		%	
+		\e_d&=(0,\ldots,0,1)^\top.
+		%	
+	\end{align*}
+	%
+\end{minipage}
+\begin{minipage}{0.3\textwidth}
+	% TODO: \usepackage{graphicx} required
+	%	\begin{figure} [ht!]
+		\centering
+		\includegraphics[width=1.8\linewidth]{Pictures/l1-ball} 
+		%	\end{figure}
+\end{minipage}
+%
+
+\noindent If we seek to minimize the linear function $\thetab \mapsto \z^\top \thetab$ for some $\z\in \R^d$ over $\Theta,$ we obtain 
+%
+\begin{align*}
+	%	
+	\arg\min_{\thetab \in \Theta}\z^\top \thetab 
+	%	
+	&= \arg\min_{\thetab \in \{\pm \e_1 , \ldots, \pm \e_d\}}\z^\top \thetab 
+	%	
+	= -\sign(\z[j])\e_j, 
+	%	
+\end{align*}
+%
+where $j=\arg\max_{i=1,\ldots,d}|\z[i]|.$
+%
+Thus, we only have to find the largest coordinate (in absolute value) of $\z,$ which in \eqref{eq:linear_optim_frank_wolfe_equiv} is  $\z=\nabla f(\thetab_t).$
+%
+Needless to say, this is more efficient than a projection onto the unit $L_1$-ball.
+
+\subsection{Analysis}
+
+We consider the theoretical analysis only for the case, where the objective function is convex and $\beta$-smooth (see Definition \ref{def:beta-smooth}) and $\Theta$ is a convex set such that $\norm{\thetab - \thetab'}\leq B$ (compare to \eqref{def:not_too_large_deviations}).
+%
+Let us assume that the step size $\gamma_t$ in \eqref{def:conditional_gradient_descent} is
+%
+\begin{align} \label{def_optimal_step_size_franke_wolfe}
+%	
+	\begin{split}
+%		
+		\gamma_t &= \min\{ 2H/t , 1 \}, \quad \mbox{where} \quad 
+%		
+		H \geq \max\{1, f(\thetab_1) - f(\thetab^*)  \}.
+%	
+	\end{split}
+%	
+\end{align} 
+%
+Using the update rule of the conditional gradient descent method, we obtain
+%
+\begin{align*}
+%	
+	f(\thetab_{t+1}) - f(\thetab^*)
+%	
+	&= f(\thetab_{t} +  \gamma_t (\tilde \thetab_t  - \thetab_{t} )) - f(\thetab^*) \\
+%	
+	&= f(\thetab_{t} +  \gamma_t (\tilde \thetab_t  - \thetab_{t} )) - f(\thetab_t) + f(\thetab_t) - f(\thetab^*) \\
+%	
+	&\leq  (\nabla f(\thetab_t))^\top (\gamma_t (\tilde \thetab_t  - \thetab_{t} )) + \frac{\beta}{2} \norm{\gamma_t (\tilde \thetab_t  - \thetab_{t} )}^2 + f(\thetab_t) - f(\thetab^*)  \tag{$\beta$-smoothness, see \eqref{def_beta_smoothness} with $\thetab \leftarrow \thetab_t$ and $\thetab' \leftarrow \thetab_{t} +  \gamma_t (\tilde \thetab_t  - \thetab_{t} )$}\\
+%	
+	&\leq  (\nabla f(\thetab_t))^\top (\gamma_t (\thetab^*  - \thetab_{t} )) + \frac{\beta}{2} \norm{\gamma_t ( \tilde \thetab_t - \thetab_{t} )}^2 + f(\thetab_t) - f(\thetab^*)  \tag{Choice of $\tilde \thetab_t$, see \eqref{eq:linear_optim_frank_wolfe_equiv}} \\
+%	
+	&\leq \gamma_t (f(\thetab^*)  - f( \thetab_{t}) ) + \frac{\beta}{2} \norm{\gamma_t ( \tilde \thetab_t - \thetab_{t} )}^2 + f(\thetab_t) - f(\thetab^*)  \tag{First-order condition of convexity, see Theorem \ref{theorem_convex_equiv}} \\
+%	
+	&\leq (1- \gamma_t) ( f( \thetab_{t}) - f(\thetab^*) ) + \frac{\gamma_t^2 B^2\beta}{2}. \tag{$\diam(\Theta) \leq B$}
+%	
+\end{align*}
+%
+Let us abbreviate $h_t = f(\thetab_t) - f(\thetab^*)$ for all iterations $t,$ then we just have shown the recursive formula
+%
+$$	h_{t+1} \leq (1-\gamma_t)h_t + 	\frac{\gamma_t^2 B^2\beta}{2}.	$$
+%
+By induction, it follows that
+%
+\begin{align*}
+%	
+	f(\thetab_{t+1}) - f(\thetab^*) = h_{t+1}
+%	
+		&\leq (1-\gamma_t)h_t + 	\frac{\gamma_t^2 B^2\beta}{2} \\
+%		
+		&\leq (1-\gamma_t) \frac{2\beta H B^2}{t} + \frac{\gamma_t^2 B^2\beta}{2} \tag{Induction} \\
+%		
+		&\leq (1- \frac{2H}{t}) \frac{2\beta H B^2}{t} + \frac{4H^2}{t^2}\frac{  B^2\beta}{2} \tag{Choice of $\gamma_t$ in \eqref{def_optimal_step_size_franke_wolfe}} \\
+%		
+		&= \frac{2\beta H B^2}{t} - \frac{2\beta H^2 B^2}{t^2} \\
+%		\\
+		&\leq \frac{2\beta H B^2}{t} \left(1 - \frac{1}{t}\right) \tag{Since $H\geq 1$} \\
+%		
+		&\leq \frac{2\beta H B^2}{t+1}. 
+%	
+\end{align*}
+%
+We can bound the average error by
+%
+\begin{align} \label{ineq_franke_wolfe_bound}
+	%	
+	\frac{\sum_{t=0}^{T-1} f(\thetab_{t+1})  - f(\thetab^*) }{T} 
+%	
+	&\leq \frac{2\beta H B^2}{T} \sum_{t=0}^{T-1} \frac{1}{t+1} 
+%	
+%	\leq \frac{2 \beta B^2 H \log(T)}{T}  
+	= O\left(\frac{\log(T)}{T}\right),
+	%	
+\end{align}
+%
+since the growth rate of the harmonic series $\sum_{t=1}^T 1/t$ is $O(\log(T)).$
+%
+Comparing it to the bound we obtain for (projected) gradient descent in this case (see Table in Section \ref{subsec:smoother_funtions_gd}), we see that the average error bound of the conditional gradient descent method is worse due to the $\log(T)$ term in the enumerator. 
+%
+However, since we do not have to compute a costly projection this is a reasonable price to pay.
+
+Compared to the optimal choice of the step size of gradient descent, the optimal choice of the step size of the conditional gradient descent method in \eqref{def_optimal_step_size_franke_wolfe} does not depend on the (unknown) smoothness parameter $\beta$ of the objective function $f.$
+%
+Instead, we need in principle a good guess on how far away the objective function evaluated at the first iteration is from the optimal value. 
+%
+Needless to say, that this is also a quantity which is not known.
+%
+
+
+
+\subsection{Affine Invariance}
+
+The error bound of the conditional gradient descent method in \eqref{ineq_franke_wolfe_bound} tells us that two problem-specific things are quite important: The degree of smoothness $\beta$ and the diameter $B$ of the search space.
+%
+Consider the following two objective problems:
+%
+\begin{enumerate}
+	%
+	\item $f_1(\thetab) = \thetab[1]^2 + \thetab[2]^2$	with $\Theta_1 = \{ \thetab=(\thetab[1],\thetab[2])^\top \in [-1,1] \times[-1,1]    \}.$
+	%	
+	\item $f_2(\thetab) = \thetab[1]^2 + (10 \cdot \thetab[2] )^2$	with $\Theta_2 = \{ \thetab=(\thetab[1],\thetab[2])^\top \in [-1,1] \times[-1/10,1/10]    \}.$
+	%	
+\end{enumerate} 
+%
+The objective function in the first problem is smooth with parameter $\beta=2,$ while the one in the second has the smoothness parameter $\beta=200.$
+%
+The diameter of the search space in the first problem is $\sqrt{8}$ and for the second it is $\sqrt{404/100}.$
+%
+Now,  \eqref{ineq_franke_wolfe_bound} says that the average error bound of the conditional gradient descent method is tighter for the first problem than for the second.
+%
+However, if apply the conditional gradient descent method on these two problems we will see that the average error will be essentially the same.
+
+The reason is that both problems are the same if we rescale the second component by means of an affine transformation and the conditional gradient descent algorithm is invariant under such affine transformations.
+%
+We call problems that are the same after applying a suitable affine transformation \emph{affinely equivalent.}
+%
+Formally, two optimization problems $(f_1,\Theta_1)$ and $(f_2,\Theta_2)$ are affinely equivalent if $f_2(\thetab) = f_1(A\thetab + \bvec)$ and $\Theta_2 = A^{-1}(\Theta_1 - \bvec) =  \{ A^{-1}(\thetab - \bvec) \, | \, \thetab \in \Theta_1  \}$ for some invertible matrix $A$ and some vector $\bvec.$
+%
+%In this case, $f_1(\thetab) = f_2()$
+%
+In the example above, we see that if we use
+%
+\begin{align*}
+%	
+	A = \left(\begin{array}{cc}		
+		1 & 0 \\
+		0 & 10 
+	\end{array}\right), \quad \bvec=	\left(\begin{array}{c}		
+	0 \\
+	0 
+\end{array}\right),
+%	
+\end{align*}
+%
+then both problems are affinely equivalent.
+
+%In order to see that the conditional gradient descent algorithm is invariant under such affine transformations, note that
+%%
+%$$	\nabla f_2(A^{-1}(\thetab-\bvec))	 = A^\top \nabla f_1(\thetab) ,	$$
+%%
+%so that
+%%
+%$$ (\nabla f_2(A^{-1}(\thetab-\bvec)))^\top \z	   $$
+
+

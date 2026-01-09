@@ -1,0 +1,562 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 3 --}
+
+\smallskip
+Discussion on Tuesday, 9th May 2023
+
+Topics: Gradient Descent
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+
+\begin{exercise} [\textbf{Gradient Descent Fail}]
+	%	
+	$\hphantom{BLA}$ \\
+	Consider the function $f(\theta) = \frac{\theta^2}{2}$ for $\theta \in \R.$ Show that if the stepsize in the gradient descent algorithm are badly chosen, then the gradient descent might: (a) diverge or (b) stagnate.
+	%
+\end{exercise}
+
+\begin{conf}
+%	
+	\textbf{Solution:}
+	
+	Obviously, the minimum of $f$ is 0 which is obtained only by $\theta^* = 0.$
+%	
+	The gradient of $f$ is $\nabla f(\theta) =\theta,$ so that the gradient descent algorithm does the following iteration update:
+%	
+	$$	\theta_{t+1} = \theta_t - \gamma_t \theta_t = (1-\gamma_t) \theta_t.	$$
+%	
+	Thus, if $\theta_0 \neq 0,$ then for $\gamma_t$ such that
+%	
+	\begin{itemize}
+%		
+		\item $1-\gamma_t > 1$ for all $t=1,2,\ldots$ then the gradient descent iterations are increasing if $\theta_0 >0$:
+%		
+		$$	 \theta_1 < \theta_2 <  \theta_3 <\ldots	$$
+%		
+		or, in other words, the gradient descent diverges.
+%		
+		Similarly, if $\theta_0 <0$ the gradient descent iterations are decreasing $	 \theta_1 > \theta_2 >  \theta_3 > \ldots	$
+%		
+		\item $1-\gamma_t = 1$ for all $t=1,2,\ldots$ (i.e., $\gamma_t=0$), then the gradient descent iterations are constant:
+		%		
+		$$	\theta_1 =\theta_2 = \theta_3 = \ldots	$$
+		%		
+		or, in other words, the gradient descent stagnates.
+%
+	\end{itemize}
+	\clearpage
+%	
+\end{conf}
+
+
+
+\begin{exercise} [\textbf{Gradient Descent for univariate functions}]
+	%		
+	$\hphantom{BLA}$ \\
+	Consider the function $f(\theta)=|\theta|^{3/2}$ for $\theta \in \R.$
+%	
+	\begin{itemize}
+%		
+		\item[(a)] Show that $f$ is convex and differentiable, with a unique global minimum $\theta^* =0.$
+		
+		\begin{conf}
+			%	
+			\textbf{Solution:}
+			
+%			\textbf{(a)} 
+			$f$ is differentiable: For $\theta>0$ we have $f(\theta)=\theta^{3/2},$ which is differentiable, while for $\theta<0$ we have $f(\theta)=(-\theta)^{3/2},$ which is differentiable as well.
+			%	
+			Thus, we need to show that $f$ is differentiable at $\theta=0.$ By the definition of the derivative we get
+			%	
+			\begin{minipage}{0.6\textwidth}
+				\begin{align*}
+					%		
+					\nabla f(0) &= \lim_{h \to 0} \frac{f(0+h) -f(0)}{h}	\\
+					%		
+					&= \lim_{h \to 0} \frac{|h|^{3/2}}{h}	\\
+					%		
+					&= \lim_{h \to 0} \underbrace{  \frac{|h| }{h}}_{=\sign(h)} |h|^{1/2} \\
+					%		
+					&= \lim_{h \to 0} \sign(h) \cdot |h|^{1/2} =0.
+					%		
+				\end{align*}
+			\end{minipage}
+			\begin{minipage}{0.3\textwidth}
+				%		\begin{figure}
+					\centering
+					\includegraphics[width=0.99\linewidth]{Rplot}
+					%			\caption{}
+					%			\label{fig:rplot}
+					%		\end{figure}
+				
+			\end{minipage}
+			
+			$f$ is convex:
+			%	
+			\begin{itemize}
+				%		
+				\item 	For $\theta>0$ we have $f(\theta)=\theta^{3/2},$ which is differentiable with gradient (first derivative) $\frac32 \theta^{1/2}$ and Hessian ``matrix'' (second derivative) $\frac34 \theta^{-1/2}.$
+				%	
+				The Hessian ``matrix'' is strictly positive for those $\theta>0.$ 
+				%	
+				\item For $\theta<0$ we have $f(\theta)=-(-\theta)^{3/2},$ which is differentiable with gradient (first derivative) $ \frac32 (- \theta )^{1/2}$ and Hessian ``matrix'' (second derivative) $\frac34 (- \theta)^{-1/2}.$
+				%	
+				Again the Hessian ``matrix'' is strictly positive for those $\theta<0.$ 
+				%	
+				%	
+				\item For $\theta=0$ we saw above that the gradient (first derivative) of $f$ is zero, so the Hessian ``matrix'' (second derivative) is zero as well and consequently non-negative.
+				%		
+			\end{itemize}
+			%	
+			In summary, the Hessian``matrix'' is always non-negative and by the second-order characterization of convexity we conclude that $f$ is convex.
+			
+			$f$ has a unique global minimum at $\theta^* =0:$
+			%	
+			From the above we see that 
+			%	
+			\begin{itemize}
+				%		
+				\item	$f$ is strictly decreasing on $(-\infty,0)$ as the gradient (first derivative) is strictly negative on $(-\infty,0).$
+				%		
+				\item	$f$ is strictly increasing on $(0,\infty)$ as the gradient (first derivative) is strictly positive on $(0,\infty).$
+				%		
+				\item $f$ has a critical point at $0,$ as the  gradient (first derivative) vanishes there.
+				%		
+			\end{itemize}
+			%
+			Thus, $f$ has a global minimum in $\theta^* =0.$
+			
+			\clearpage
+			%	
+		\end{conf}
+		
+		
+%		
+		\item[(b)] Show that for every fixed stepsize  in the gradient descent, i.e., $\gamma_t = \gamma$ for some $\gamma>0$ and all iterations $t=1,2,\ldots$ applied to $f$, there exists an initialization $\theta_0 $ such that $f(\theta_1) > f(\theta_0).$
+		
+		
+		\begin{conf}
+			%	
+			\textbf{Solution:}
+			
+			We need to find $\theta_0 $  such that for the first gradient descent step
+			%	
+			$$	\theta_{1} = \theta_0 - \gamma \nabla f(\theta_0)	$$
+%			
+			it holds that
+%			
+			$$	f(\theta_{1}) = |\theta_0 - \gamma \nabla f(\theta_0)|^{3/2} > |\theta_0|^{3/2} = f(\theta_0). $$
+			%	
+			Assume (w.l.o.g.) that $\theta_0 >0$ so that $ \nabla f(\theta_0) = \frac32 \theta_0^{1/2}$ and the latter display is equivalent to
+%			
+			$$	f(\theta_{1}) = \left|\theta_0 - \gamma \frac32 \theta_0^{1/2}\right|^{3/2}
+			= |\theta_0|^{3/2} \cdot \left| \frac32 \gamma \theta_0^{-1/2} -1 \right|
+			 > |\theta_0|^{3/2} = f(\theta_0). $$
+%		
+		Thus, any $\theta_0$ such that $\left| \frac32 \gamma \theta_0^{-1/2} -1 \right|> 1$ will make the latter inequality hold true. For instance, any $0 < \theta_0 < \frac{9}{16}\gamma^2.$
+%		
+		\end{conf}
+%		
+		\item[(c)] Is $f$ $\alpha$-strongly convex or $\beta$-smooth?
+		
+		\begin{conf}
+			%	
+			\textbf{Solution:}
+			
+			Let us consider the function
+%						
+			\begin{align*}
+				g(\theta,\theta';\rho) 
+%				
+				&= f(\theta)+ \nabla f(\theta)^\top (\theta'-\theta) + \frac{\rho}{2} (\theta - \theta')^2  \\
+%				
+				&= \begin{cases}
+					\theta^{3/2} + \frac32 \theta^{1/2} (\theta'-\theta) + \frac{\rho}{2} (\theta - \theta')^2, & \mbox{if $\theta>0$} \\
+					\frac{\rho}{2} (\theta')^2, & \mbox{if $\theta=0$} \\
+					-\theta^{3/2} - \frac32 (-\theta)^{1/2} (\theta'-\theta) + \frac{\rho}{2} (\theta - \theta')^2, & \mbox{if $\theta<0$} \\
+				\end{cases} \\
+%				  
+			\end{align*}
+			
+			%		
+			If $f$ were $\alpha$-strongly convex, then it should hold that 
+%			
+			\begin{align} \label{alpha_strong_convex}
+%				
+				 f(\theta') \geq g(\theta,\theta',\alpha),   \quad \forall \theta,\theta'\in \Theta, 
+%				
+			\end{align}
+%			
+			while if $f$ were $\beta$-smooth, then it should hold that
+%			
+			\begin{align} \label{beta_smooth}
+%				
+				f(\theta') \leq g(\theta,\theta',\beta),   \quad \forall \theta,\theta'\in \Theta. 
+%				
+			\end{align}
+%			
+			Let us consider $\theta = 0$ and $\theta'>0$ then $f(\theta')=  (\theta')^{3/2},$  and \eqref{alpha_strong_convex} is equivalent to
+%			
+			$$   (\theta')^{3/2} \geq \frac{\alpha}{2} (\theta')^{2} \quad \Leftrightarrow \quad \frac{4}{\alpha^2} \geq \theta' .$$
+%			
+			Thus, for any $\theta'>\frac{4}{\alpha^2}$ the condition in \eqref{alpha_strong_convex} is violated.
+%			
+
+			Similarly, if $0<\theta'<\frac{4}{\beta^2}$ then  the condition in \eqref{beta_smooth} is violated.
+%			
+			In summary, $f$ is neither $\alpha$-strongly convex nor $\beta$-smooth.
+			
+			
+		\end{conf}
+%		 
+	\end{itemize}
+% 
+\end{exercise}
+%
+
+
+
+
+\begin{exercise} [\textbf{Armijo Rule}]
+%
+$\hphantom{BLA}$\\
+%	
+	Another common way to choose the step size in gradient descent is by the Armijo rule (a.k.a.\ backtracking line search).
+%	
+	It is based on the Taylor approximation we used to motivate gradient descent, where we now use directly for the step $\v_t$ the choice $-\gamma_t \nabla f(\thetab_t)$:
+%	
+	 If $f$ is continuously differentiable, then by a first-order Taylor approximation, we obtain for $\norm{\v_t}$ close to zero that
+	 %
+	 \begin{align} \label{display:taylor_approx_motivation_gradient_descent}
+	 	%	
+	 	\begin{split}
+	 		%	
+	 		f(\thetab_{t+1} ) 
+	 		%
+	 		&=  f(\thetab_t - \gamma_t \nabla f(\thetab_t))
+	 		%	
+	 		= f(\thetab_t) - \gamma_t \norm{\nabla f(\thetab_{t})}^2 + o(\norm{\v_t}).
+	 		%	
+	 		%	
+	 	\end{split}
+	 	%
+	 \end{align}
+	%	
+	The Armijo rule attempts to pick a sufficiently small $\gamma_t$ such that the equation 
+	%
+	$	f(\thetab_{t+1} )  \leq f(\thetab_{t} ) 	$
+%	
+	holds. 
+%	
+	The	rule is summarized as follows:
+	
+	At iteration $t$ of the gradient descent algorithm:
+%	
+	\begin{enumerate}
+%		
+		\item Start with $\tilde \gamma = \tilde \gamma_0$ for some pre-selected $\tilde \gamma_0>0$ and let $ \sigma,\beta \in(0,1)$ be two user-defined parameters.
+%		
+		\item If $f(\thetab_t - \tilde \gamma \nabla f(\thetab_t)) \leq f(\thetab_t) - \sigma \tilde \gamma \norm{\nabla f(\thetab_{t})}^2,$ then stop and return $\tilde \gamma$ as the choice for the step size $\gamma_t.$ Else set $\tilde \gamma \leftarrow \beta \tilde \gamma$ and repeat step 2.
+%		
+	\end{enumerate}
+%
+	Note that it can be shown that if $f$ is continuous differentiable, then there always exist $\beta$ and $\sigma$ such that the Armijo rule terminates.
+
+	Consider now the function $f(\theta) = \theta^2 + 5 \sin(\theta).$ Compute the first four iterations of gradient descent with  $\theta_0 = 10$ and $\gamma_t$ chosen by the Armijo rule in each iteration with $\tilde \gamma_0 = \sigma = \beta=0.5.$
+%	
+	Compare your results with the gradient descent used with $\theta_0 = 10$ and $\gamma_t=0.25$ for each iteration $t=1,2,\ldots$ (see lecture slides/notes).
+%	
+\end{exercise}
+
+\begin{conf}
+	
+	\textbf{Solution:}
+	
+	The gradient of $f$ is $\nabla f(\theta) = 2 \theta + 5 \cdot \cos(\theta),$ so we get for the first five iterations of gradient descent with $\theta_0=10$ and $\gamma_t=0.25:$
+	%	
+	\begin{align*}
+		%	
+		\theta_1 &= \theta_0 - 0.25 \cdot ( 2 \theta_0 + 5 \cdot \cos(\theta_0) ) \\
+		&= 10 - 0.25 \cdot (20 -5 \cdot 0.8390715)		= 6.048839 \\
+		%	
+		\theta_2 &= \theta_1 - 0.25 \cdot ( 2 \theta_1 + 5 \cdot \cos(\theta_1) ) \\
+		&= 6.048839 - 0.25 \cdot ( 2 \cdot 6.048839 + 5 \cdot 0.9726663 ) = 1.808587 \\
+		%	
+		\theta_3 &= \theta_2 - 0.25 \cdot ( 2 \theta_2 + 5 \cdot \cos(\theta_2) )   \\
+		&= 1.198738 - 0.25 \cdot ( 2 \cdot 1.198738 - 5 \cdot 0.235556 ) = 1.198738  \\
+		%	
+		\theta_4 &= \theta_3 - 0.25 \cdot ( 2 \theta_3 + 5 \cdot \cos(\theta_3) )   \\
+		&= 1.198738  - 0.25 \cdot ( 2 \cdot 1.198738  + 5 \cdot 0.3635337 ) = 0.1449518  \\
+		%	
+		\theta_5 &= \theta_4 - 0.25 \cdot ( 2 \theta_4 + 5 \cdot \cos(\theta_4) )  \\
+		&=  0.1449518 - 0.25 \cdot ( 2  \cdot 0.1449518 + 5 \cdot 0.9895129 ) = -1.164415 
+		%	
+	\end{align*}
+	
+	\clearpage 
+	With the Armijo rule we get:
+	%	
+	\begin{itemize}
+%		
+		\item 	\textbf{First iteration:} $\theta_0=10$
+%		
+		\begin{itemize}
+			\item 		Armijo rule (1st iteration): $\tilde \gamma=0.5$
+%			
+			\begin{align*}
+				&f(\theta_0 - \tilde \gamma \nabla f(\theta_0)) = f(10 - 0.5 \cdot  ( 20 + 5 \cdot \cos(10)) ) = 8.722151  \\
+				%			
+				&f(\theta_0) - \sigma \tilde \gamma \norm{\nabla f(\theta_{0})}^2 = f(10) -  0.25 \cdot ( 20 + 5 \cdot \cos(10))^2 = 34.83321 
+			\end{align*}
+%			
+			Break with $\gamma_0 \leftarrow \tilde \gamma $
+%			
+		\end{itemize}
+		Thus, the first iteration is  
+		%		
+		\begin{align*}
+			%	
+			\theta_1 &= \theta_0 - \gamma_0 \cdot ( 2 \theta_0 + 5 \cdot \cos(\theta_0) ) 
+			= 10 - 0.5 \cdot (20 -5 \cdot 0.8390715)		= 2.097679 
+			%	
+		\end{align*}
+%		
+	\item 	\textbf{Second iteration:} $\theta_1=2.097679$
+	%		
+	\begin{itemize}
+		\item 		Armijo rule (1st iteration): $\tilde \gamma=0.5$
+%		
+		\begin{align*}
+					&f(\theta_1 - \tilde \gamma \nabla f(\theta_1)) = f(2.097679 - 0.5 \cdot  ( 2 \cdot 2.097679 + 5 \cdot \cos(2.097679)) ) = 6.336309   \\
+			%		
+			&f(\theta_1) - \sigma \tilde \gamma \norm{\nabla f(\theta_{1})}^2 = f(2.097679) -  0.25 \cdot ( 2\cdot2.097679 + 5 \cdot \cos(2.097679))^2 =  8.015583  
+		\end{align*}
+%		
+		Break with $\gamma_1 \leftarrow \tilde \gamma $
+	\end{itemize}
+%
+	Thus, the second iteration is  
+	%		
+	\begin{align*}
+		%	
+		\theta_2 &= \theta_1 - \gamma_1 \cdot ( 2 \theta_1 + 5 \cdot \cos(\theta_1) ) \\
+		&= 2.097679 - 0.5 \cdot (2 \cdot 2.097679 -5 \cdot 0.5028412)		= 1.257103
+		%	
+	\end{align*}
+
+	\item 	\textbf{Third iteration:} $\theta_2 = 1.257103$
+	%		
+	\begin{itemize}
+		\item 		Armijo rule (1st iteration): $\tilde \gamma=0.5$
+		\begin{align*}
+%			
+			&f(\theta_2 - \tilde \gamma \nabla f(\theta_2)) =-2.890712    \\
+			%		
+			&f(\theta_2) - \sigma \tilde \gamma \norm{\nabla f(\theta_{2})}^2 = 2.221342   
+		\end{align*}
+%		
+		Break with $\gamma_2 \leftarrow \tilde \gamma $
+	\end{itemize}
+	%
+	Thus, the third iteration is  
+	%		
+	\begin{align*}
+		%	
+		\theta_3 &= \theta_2 - \gamma_2 \cdot ( 2 \theta_2 + 5 \cdot \cos(\theta_2) ) \\
+		&= 1.257103 - 0.5 \cdot (2 \cdot 1.257103 + 5 \cdot 0.3085738)		= -0.7714353
+		%	
+	\end{align*}
+
+	\item 	\textbf{Fourth iteration:} $\theta_3 = -0.7714353$
+	%		
+	\begin{itemize}
+		\item 		Armijo rule (1st iteration): $\tilde \gamma=0.5$\\
+%		
+		\begin{align*}
+			&f(\theta_3 - \tilde \gamma \nabla f(\theta_3)) = -1.665609   \\
+			%		
+			&f(\theta_3) - \sigma \tilde \gamma \norm{\nabla f(\theta_{3})}^2 = -3.93283  
+		\end{align*}
+%		
+		Condition is not fulfilled, so we make the update $\tilde \gamma \leftarrow \beta \tilde \gamma =0.25$
+		
+		\item 		Armijo rule (2nd iteration): $\tilde \gamma=0.25$
+%		
+		\begin{align*}
+			&f(\theta_3 - \tilde \gamma \nabla f(\theta_3)) = -3.149577    \\
+			%		
+			&f(\theta_3) - \sigma \tilde \gamma \norm{\nabla f(\theta_{3})}^2 = -3.411771  
+		\end{align*} 
+		Condition is not fulfilled, so we make the update $\tilde \gamma \leftarrow \beta \tilde \gamma =0.125$
+%		
+	\item 		Armijo rule (3rd iteration): $\tilde \gamma=0.125$
+		%		
+		\begin{align*}
+			&f(\theta_3 - \tilde \gamma \nabla f(\theta_3)) = -3.223835     \\
+			%		
+			&f(\theta_3) - \sigma \tilde \gamma \norm{\nabla f(\theta_{3})}^2 = -3.151242
+		\end{align*} 
+%
+		Break with $\gamma_3 \leftarrow \tilde \gamma $
+	\end{itemize}
+	%
+	Thus, the fourth iteration is  
+	%		
+	\begin{align*}
+		%	
+		\theta_4 &= \theta_3 - \gamma_3 \cdot ( 2 \theta_3 + 5 \cdot \cos(\theta_3) ) \\
+		&= -0.7714353 - 0.125 \cdot (- 2 \cdot 0.7714353 + 5 \cdot 0.7169108)		= -1.026646 
+		%	
+	\end{align*}
+%
+	\item 	\textbf{Fifth iteration:} $\theta_4 = -1.026646 $
+	%		
+	\begin{itemize}
+		\item 		Armijo rule (1st iteration): $\tilde \gamma=0.5$\\
+		%		
+		\begin{align*}
+		&f(\theta_4 - \tilde \gamma \nabla f(\theta_4)) = -3.134963   \\
+		%		
+		&f(\theta_4) - \sigma \tilde \gamma \norm{\nabla f(\theta_{3})}^2 = -3.295436  
+	\end{align*}
+	%		
+	Condition is not fulfilled, so we make the update $\tilde \gamma \leftarrow \beta \tilde \gamma =0.25$
+	
+	\item 		Armijo rule (2nd iteration): $\tilde \gamma=0.25$
+	%		
+	\begin{align*}
+		&f(\theta_4 - \tilde \gamma \nabla f(\theta_4)) = -3.238274    \\
+		%		
+		&f(\theta_4) - \sigma \tilde \gamma \norm{\nabla f(\theta_{3})}^2 = -3.259636    
+	\end{align*} 
+		Condition is not fulfilled, so we make the update $\tilde \gamma \leftarrow \beta \tilde \gamma =0.125$
+	%		
+	\item 		Armijo rule (3rd iteration): $\tilde \gamma=0.125$
+	%		
+	\begin{align*}
+		&f(\theta_4 - \tilde \gamma \nabla f(\theta_4)) = -3.245463      \\
+		%		
+		&f(\theta_4) - \sigma \tilde \gamma \norm{\nabla f(\theta_{3})}^2 = -3.241735 
+	\end{align*} 
+		%
+		Break with $\gamma_4 \leftarrow \tilde \gamma $
+	\end{itemize}
+	%
+	Thus, the fifth iteration is  
+	%		
+	\begin{align*}
+		%	
+		\theta_5 &= \theta_4 - \gamma_4 \cdot ( 2 \theta_4 + 5 \cdot \cos(\theta_4) ) \\
+		&= -1.026646 - 0.125 \cdot (- 2 \cdot 1.026646 + 5 \cdot0.5176913)		= -1.093542 
+		%	
+	\end{align*}
+		
+	\end{itemize}
+	\clearpage
+\end{conf}
+
+\bigskip
+
+
+\begin{exercise} [\textbf{Least Squares Estimation}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+Least squares estimation is one of the fundamental machine learning problems. Given an $ N \times d $ matrix 
+%
+$$\Xmat = \left( \begin{array}
+	{c} \x_1^\top \\ \vdots \\ \x_N^\top
+\end{array} \right), \qquad \mbox{where } \x_1,\ldots,\x_N \in \R^d, $$ 
+%
+and a vector $\y \in \R^N$, the goal is to find a vector $\thetab \in \mathbb{R}^d$ which minimizes the objective function 
+%
+$$ f(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2. $$
+
+In this exercise, we will try to find $\thetab$ by using the gradient descent algorithm.
+%
+One can show that the function $f$ is
+%
+\begin{itemize}
+%	
+	\item well conditioned with the $\beta$ parameter being $\beta = \frac1N\|\Xmat\|^2_{2,\mathrm{mat}},$ where  $\|A \|_{2,\mathrm{mat}} = \sqrt{\lambda_{\mathrm{max}} (A^\top A) }$ is the spectral norm of a matrix $A$ and $\lambda_{\mathrm{max}}(B)$ denotes the largest eigenvalue of a symmetric matrix $B$.
+%	
+	\item Lipschitz continuous over $\Theta = \{  \thetab \in \R^d \, | \, \norm{\thetab}\leq B \} $ with a Lipschitz constant $L \leq \frac{1}{N} (B\|\Xmat^\top \Xmat\|_{2,\mathrm{mat}} + \|\Xmat^\top \y\|_{2}).$
+%	
+\end{itemize}
+
+%
+In \href{https://moodle.lmu.de/mod/folder/view.php?id=1519817}{Moodle} you find a dataset which contains weight, height and gender of 10000 persons. We will use $\x_i=(1,\mbox{height of person $i$})^\top$ and $\y[i] = \mbox{weight of person $i$}.$
+%
+In \href{https://moodle.lmu.de/mod/folder/view.php?id=1519817}{Moodle} you can find a Python notebook which guides you through the exercise.
+%
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

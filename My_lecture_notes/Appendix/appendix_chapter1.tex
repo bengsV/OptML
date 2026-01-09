@@ -1,0 +1,47 @@
+
+
+Some useful inequalities, which will be needed throughout the lecture notes are:
+
+\begin{itemize}
+%	
+	\item  For any $x\in \R$ it holds that $1+x \leq \exp(x).$
+%	
+	\item For any $x\leq 0$ it holds that $\exp(x)\leq 1+ x +x^2/2.$
+%	
+%	
+%%
+%	\item For any monotonically increasing function $f$ it holds that
+%%	
+%	$$	\int_{0}^{t} f(x) \, dx \leq \sum_{i=1}^t f(i) \leq \int_{1}^{t+1} f(x)   \, dx,	$$
+%%	
+%	while for monotonically decreasing functions $g$
+%%	
+%	$$	\int_{1}^{t+1} g(x) \, dx \leq \sum_{i=1}^t g(i) \leq \int_{0}^{t} g(x)   \, dx,	$$
+	
+	
+	\item For any $\alpha\geq 0$ and $t\in \N$,
+%	
+	$$	\int_{1}^{t+1} \frac{1}{x^\alpha} \, dx \leq \sum_{i=1}^t \frac{1}{i^\alpha} \leq 	1+ \int_{1}^{t} \frac{1}{x^\alpha}  \, dx.	$$
+%	
+	In particular, for $\alpha = 1$ this yields 
+%	
+	$$ \log(t+1)  \leq \sum_{i=1}^t \frac{1}{i} \leq 1+ \log(t).$$
+%	
+	\item For any constant $\tilde c>0$ and $k\in \N$ it is true that
+	%	
+	$$	\sum_{s=k+1}^\infty \exp(-\tilde c s) \leq \frac{1}{\tilde c} \exp(-\tilde c k).$$
+	%	
+	\item For any two random variables $X,Y$ and any $c\in \R$ it holds that
+	%	
+	$$	\P(X+Y \geq c) \leq \P(X \geq c/2) + \P(Y\geq c/2).	$$
+	%
+	\item Pinsker's inequality --- It holds for any $p,q\in[0,1]$ that $\kl(p,q) \geq 2(p-q)^2.$
+%	
+\end{itemize}
+
+
+
+
+
+
+

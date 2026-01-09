@@ -1,0 +1,152 @@
+
+
+From the second part of the fundamental theorem of calculus\footnote{The second part of the fundamental theorem of calculus implies that $f(b) -f(a) = \int_{a}^b f'(x) \, \mathrm{d} x$ for any continuously differentiable real-valued function $f$ and any $a<b$ in the domain of $f.$}, we know that for any differentiable function $f:\R \to \R$ it holds that
+%
+\begin{align*}
+%	
+	f(\tilde x+h) = f(\tilde x) + \int_0^h \nabla f(\tilde x+a) \, \mathrm{d}a 
+%	
+\end{align*}
+%
+for any $\tilde x \in \R$ and $h>0.$
+%
+If the function is $n$-times differentiable we can repeatedly use this equality and obtain
+%
+\begin{align*}
+%	
+	f(\tilde x+h) 
+%	
+	&= f(\tilde x) + \int_0^h \nabla f(\tilde x+a_1) \, \mathrm{d}a_1  \\
+%	
+	&= f(\tilde x) + \int_0^h \left( \nabla f(\tilde x) +  \int_0^{a_1} \nabla^2 f(\tilde x+a_2) \, \mathrm{d}a_2 \right) \, \mathrm{d}a_1 \\
+%	
+	&= f(\tilde x) + \nabla f(\tilde x) \, h + \int_0^h  \int_0^{a_1} \nabla^2 f(\tilde x+a_2) \, \mathrm{d}a_2 \, \mathrm{d}a_1 \\
+%	
+	&= f(\tilde x) + \nabla f(\tilde x) \, h + \int_0^h  \int_0^{a_1}\left( \nabla^2 f(\tilde x) +  \int_0^{a_2} \nabla^3 f(\tilde x+a_3) \, \mathrm{d}a_3 \right)  \, \mathrm{d}a_2 \, \mathrm{d}a_1 \\
+%	
+	&= f(\tilde x) + \nabla f(\tilde x) \, h +  \nabla^2 f(\tilde x) \frac{h^2}{2!}  + \int_0^h\int_0^{a_1}\left(    \int_0^{a_2} \nabla^3 f(\tilde x+a_3) \, \mathrm{d}a_3 \right)  \, \mathrm{d}a_2 \, \mathrm{d}a_1 \\
+%		
+	&= \ldots \\
+%	
+	&= \sum_{i=0}^{n-1} \nabla^{i} f(\tilde x) \frac{h^i}{i!} + \int_0^h\int_0^{a_1} \int_0^{a_2} \ldots \int_0^{a_{n-2}} \nabla^n f(\tilde x+a_{n-1}) \, \mathrm{d}a_{n-1} \ldots   \, \mathrm{d}a_2 \, \mathrm{d}a_1
+%	
+\end{align*} 
+%
+Similarly, 
+%
+\begin{align*}
+	%	
+	f(\tilde x-h) 
+	%	
+	&= f(\tilde x) + \int_0^h \nabla f(\tilde x - a_1) \, \mathrm{d}a_1  \\
+	%	
+	%		
+	&= \ldots \\
+	%	
+	&= \sum_{i=0}^{n-1} \nabla^{i} f(\tilde x) \frac{h^i}{i!} + \int_0^h\int_0^{a_1} \int_0^{a_2} \ldots \int_0^{a_{n-1}} \nabla^n f(\tilde x-a_{n-1}) \, \mathrm{d}a_{n-1} \ldots   \, \mathrm{d}a_2 \, \mathrm{d}a_1
+	%	
+\end{align*} 
+%
+In light of this, if the $n$-th derivative is continuous the mean value theorem allows us to find a function $\phi:\R \to \R$ such that
+%
+%
+$$	f(x) = 	\sum_{i=0}^{n} \nabla^{i} f(a) \frac{(x-a)^i}{i!} +  \phi(x) (x-a)^n,	$$
+%
+and $ \lim_{x\to a}\phi(x) =0.$
+
+%%
+%Let us fix some $a$ and make the substitution $ x \leftarrow \tilde x +h,$ and set 
+%%
+%$$ h=   \begin{cases}
+%	\tilde x -a, & a<\tilde x \\
+%%	
+%	a - \tilde x, & \mbox{else,}
+%\end{cases} $$ 
+%%
+%then, 
+Thus, 
+%
+$$	f(x) = 	\sum_{i=0}^{n} \nabla^{i} f(a) \frac{(x-a)^i}{i!} + o(|x-a|^n), \quad \mbox{(for $x \to a$)}	$$
+%
+which means that we can approximate a function $f$ that is $n$-times continuously differentiable with an error of order $o(|x-a|^n)$ by means of the \emph{$n$-th-order Taylor approximation of $f$ around $a$}:
+%
+%If we consider the Taylor series only up to some specific order term, say $n,$ we obtain the $n$-th-order Taylor approximation of $f$ around $a$:
+%
+\begin{align*}
+%	
+	T_0(x\,|\,a) &= f(a), \tag{zeroth-order Taylor approximation} \\
+%	
+	T_1(x\,|\,a) &= f(a) + \nabla f(a) (x-a), \tag{first-order Taylor approximation} \\
+%	
+	T_2(x\,|\,a) &= f(a) + \nabla f(a) (x-a) + \nabla^2 f(a) \frac{(x-a)^2}{2}, \tag{second-order Taylor approximation}\\
+%	
+	&\vdots \\
+%	
+	T_n(x\,|\,a) &= f(a) + \nabla f(a) (x-a) + \nabla^2 f(a) \frac{(x-a)^2}{2} + \ldots + \nabla^{n} f(a) \frac{(x-a)^n}{n!}. \tag{$n$th-order Taylor approximation} \\
+%	
+\end{align*}
+
+% TODO: \usepackage{graphicx} required
+\begin{figure}[ht!]
+	\centering
+	\includegraphics[width=0.95\linewidth]{Pictures/taylor_approx} 
+\end{figure}
+
+
+
+%
+\noindent For an infinitely often differentiable function $f$  we obtain in this way the \emph{Taylor series of $f$ around $a$}:
+%
+$$	T(x\,|\,a) = 	\sum_{i=0}^\infty \nabla^{i} f(a) \frac{(x-a)^i}{i!}, 	$$
+%
+which is a power series with coefficients $f(a),\nabla  f(a),\nabla^{2} f(a),\ldots,$ i.e., the derivatives of $f$ at $a.$
+%
+It holds that this power series
+%
+\begin{itemize}
+%	
+	\item may not converge for all $a;$
+%	
+	\item even if it converges, does not necessarily converges against $f(x);$
+%	
+	\item converges only against $f(x)$ for those $x,$ where the remainder integral(s) in the expansions above converges to 0. 
+%
+\end{itemize}
+% 
+\noindent However, if the function is analytic, i.e., it is locally given by a convergent power series, then $f$ is locally represented by its the Taylor series.\\
+
+
+
+
+
+\noindent \textbf{Multivariate case.} All these considerations can be leveraged to the multivariate case, i.e., when $f:\R^d \to \R.$
+%
+As we will only need the second-order Taylor approximation, we shall only state the first two:
+%
+\begin{align*}
+	%	
+	T_1(\x\,|\,\avec) &= f(\avec) + (\nabla f(\avec))^\top (\x-\avec), \tag{first-order Taylor approximation} \\
+	%	
+	T_2(\x\,|\,\avec) &= f(\avec) + (\nabla f(\avec))^\top (\x-\avec) +  \frac{ (\x-\avec)^\top \nabla \nabla^\top f(\avec)(\x-\avec)}{2}. \tag{second-order Taylor approximation}
+	%	
+	%	
+\end{align*}
+%
+Moreover, when $g:\R^d \to \R^k,$ we get 
+%
+\begin{align*}
+	%	
+	T_1(\x\,|\,\avec) &= g(\avec) + \mathbf{J}\big( g(\x) \big)  (\x-\avec), \tag{first-order Taylor approximation} \\
+	%	
+	%	
+\end{align*}
+%
+
+
+For more details, see Section 5.8 in Deisenroth et al. (2020).
+
+
+
+%
+%For more details, see Section 5.8 in Deisenroth et al. (2020).
+

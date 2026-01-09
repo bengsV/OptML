@@ -1,0 +1,530 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 9 --}
+
+\smallskip
+Discussion on Tuesday, 27th June 2023
+
+Topics: Greedy Coordinate Descent and Proximal Gradient Descent
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+
+
+\begin{exercise} [\textbf{Don't be too greedy}]
+	$\hphantom{BLA}$ \\
+	%	
+	Consider the function 
+%	
+	\begin{align*}
+%		
+			f: \quad  &\R^2 \quad ~ \to \R \\
+				&\left(\substack{ \thetab[1] \\ \thetab[2] }\right) \mapsto \norm{\thetab}^2 + |\thetab[1] - \thetab[2]|,
+%		
+	\end{align*}
+%	
+	
+	\begin{itemize}
+%		
+		\item[(a)] What is the minimizer of $f$?
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			The minimizer is $\thetab^* = (0,0)^\top,$ since $f$ is non-negative and both terms are minimal (i.e., zero) if we plug-in $\thetab^*.$
+			
+%		\clearpage
+		\end{conf}
+%		
+		\item[(b)] Show that if we start the greedy coordinate descent with $\thetab_0 = (\theta,\theta)^\top$ with $|\theta| \leq 1/2,$ then we do not do any progress anymore.
+%		
+
+		
+			\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Recall the greedy coordinate descent:
+%			
+			\begin{align*}
+%				 \label{def_greedy_coordinate_gradient_descent}
+				%	
+				\begin{split}
+					%		
+					&i \leftarrow (t \mod d) + 1 \\
+					%	
+					&\thetab_{t+1} = \thetab_{t} + \e_i \cdot \arg\min_{\lambda \in \R} f(\thetab_{t} + \lambda \e_i),
+					%		
+				\end{split}
+				%	
+			\end{align*}
+			
+			Without loss of generality consider the case $i=1$ ($i=2$ is similar due to symmetry of $f.$)
+%			
+			Then, 
+%			
+			\begin{align*}
+%				 \label{help}
+					f(\thetab_0 + \lambda \e_1 ) = \norm{\left(\substack{\theta +\lambda \\ \theta}\right)}^2 + |\theta + \lambda - \theta| = (\theta+\lambda)^2 + \theta^2 + |\lambda| &= 2\theta^2 + 2\lambda\theta  + \lambda^2 + |\lambda| \\
+%					
+					&=: g(\lambda)
+			\end{align*}
+%			
+			What is the minimizer $\lambda$ of $g$?
+%			
+
+			\emph{Case 1:} $\lambda<0.$
+%			
+		
+%			In this case $\lambda\leq0,$ so that  $ 2\lambda\theta\leq0.$
+%				
+			Thus,  $g(\lambda)$ is
+%			
+			$$	g(\lambda) = 2\theta^2 + 2\lambda\theta  + \lambda^2 - \lambda.	$$
+%			
+			Its gradient is
+%			 its gradient, setting it to zero and solving with respect to $\lambda$ leads to
+%			
+			$$ \nabla g(\lambda) = 2\theta + 2 \lambda -1,$$
+%			
+			which is always negative, since $-\frac12 \leq \theta \leq \frac12.$
+%			
+			
+			$\Rightarrow$ $g$ is monotonically decreasing on $(-\infty,0).$
+			
+			
+			\emph{Case 2:} $\lambda>0.$
+			%			
+			
+			%			In this case $\lambda\leq0,$ so that  $ 2\lambda\theta\leq0.$
+			%				
+			Thus,  $g(\lambda)$ is
+			%			
+			$$	g(\lambda) = 2\theta^2 + 2\lambda\theta  + \lambda^2 + \lambda.	$$
+			%			
+			Its gradient is
+			%			 its gradient, setting it to zero and solving with respect to $\lambda$ leads to
+			%			
+			$$ \nabla g(\lambda) = 2\theta + 2 \lambda +1,$$
+			%			
+			which is always positive, since $-\frac12 \leq \theta \leq \frac12.$
+			%			
+			
+			$\Rightarrow$ $g$ is monotonically increasing on $(0,\infty).$
+			
+			
+			$\Rightarrow$  From cases 1 and 2 we infer that $g$ is minimized by $\lambda = 0.$
+			
+			
+			$\Rightarrow$  Greedy coordinate descent will not change $\thetab_{t+1}.$
+			
+%			\begin{align*}
+%%				
+%				&0  \stackrel{!}{=}\nabla g(\lambda) = 2\theta + 2 \lambda -1 \\
+%%				
+%			\Leftrightarrow \qquad &\lambda = \frac12 - \theta.
+%%				
+%			\end{align*}
+%%		
+%			The ``Hessian matrix'' is $\nabla \nabla^\top g(\lambda) =2.$
+%%			
+%			However, by assumption $\frac12 \leq \theta \leq \frac12,$ so that $\lambda = \frac12 - \theta>0$
+			\clearpage
+			%
+		\end{conf}
+%		
+	\end{itemize}
+	
+	%
+	
+
+	
+\end{exercise}
+
+%\bigskip
+% 
+%\begin{exercise}  
+%	[\textbf{Steepest Coordinate Descent}]
+%	$\hphantom{BLA}$ \\
+%	Let the function $f$ be coordinate $\betab$-smooth and $\alpha$-strongly convex.
+%%	
+%	Suppose we choose for the coordinate-wise step size $\gamma_{i,t} = \frac{1}{\betab[i]}$
+%%	
+%	Show that for the steepest coordinate descent we obtain the following error bound after $T$ many iterations:
+%	%
+%	\begin{align*} 
+%		%	\label{error_steppest_coordinate_descent}
+%		%	
+%		f(\thetab_{T}) - f(\thetab^*)  \leq \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right)^T  \left(f(\thetab_0) -f(\thetab^*)\right).
+%		%	
+%	\end{align*}
+%	% 	
+%	
+%		\begin{conf}
+%		%		
+%		
+%		\textbf{Solution:}
+%		
+%		
+%	\end{conf}
+%	
+%\end{exercise}
+
+
+\bigskip
+\begin{exercise}[\textbf{Composite Objective Functions}]
+	$\hphantom{BLA}$ \\
+	Prove the following statements or give a counterexample:
+%	
+	\begin{itemize}
+%		
+		\item[(a)] If $g$ is $\alpha$-strongly convex and $h$ is convex, then $g + h$ is $\alpha$-strongly convex.
+		
+			\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Since $g$ is  $\alpha$-strongly convex it holds for any $\z_g \in \subg(g(\thetab)))$ that
+%			
+			\begin{align*}
+%							
+				g(\thetab') \geq g(\thetab) + \z_g^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab-\thetab'}^2, \quad \forall \thetab,\thetab'\in \Theta.
+%				
+			\end{align*}
+%		
+			Since $h$ is convex it holds for any $\z_h \in \subg(h(\thetab)))$ that
+%			
+			\begin{align*}
+				%				
+				h(\thetab') \geq h(\thetab) + \z_h^\top (\thetab' - \thetab), \quad \forall \thetab,\thetab'\in \Theta.
+				%				
+			\end{align*}
+%		
+			With this,
+%			
+			\begin{align*}
+%				
+				g(\thetab') + h(\thetab')
+%				
+				&\geq g(\thetab) + \z_g^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab-\thetab'}^2 \\
+%				
+				&\quad + h(\thetab) + \z_h^\top (\thetab' - \thetab) \\
+%				
+				&= \left( g(\thetab) + h(\thetab)   \right) + \left( \z_g + \z_h  \right)^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab-\thetab'}^2.
+%				
+			\end{align*}
+%			
+			Since $\z_g + \z_h  \in \subg\big(g(\thetab)+h(\thetab)\big),$ we see that the latter corresponds to $\alpha$-strongly convexity of $g+h.$
+			%
+		\end{conf}
+%		
+		\item [(b)] If $g$ is $\beta$-smooth and $h$ is convex, then $g + h$ is $\beta$-smooth.
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Since $\beta$-smoothness implies that a function is differentiable, we can consider 
+%			
+			\begin{align*}
+%				
+				g(\thetab) &= \norm{\thetab}^2 \\
+%				
+				h(\thetab) &= \| \thetab \|_1.
+%				
+			\end{align*}
+%		
+			Here, $g$ is differentiable and $\beta$-smooth, but $h$ is non-differentiable, though convex.
+%			
+			As a consequence, $g+h$ is non-differentiable and therefore not $\beta$-smooth.
+			
+			\clearpage
+			%
+		\end{conf}
+%		
+	\end{itemize}
+\end{exercise}
+
+
+\bigskip
+\begin{exercise} [\textbf{Proximal Mapping}]
+	$\hphantom{BLA}$ \\
+	%	 
+	In the following let us consider the proximal mapping for a function $h$ always for $\lambda=\gamma=1,$ i.e.,
+%	
+	$$			\prox_{h}(\z) = \arg\min_{\thetab \in \Theta} \left(\frac{1}{2} \norm{\thetab -  \z }^2   +  h(\thetab)\right).	$$
+%
+	Show the following properties of the proximal mapping:
+%	
+	\begin{itemize}
+%		
+		\item [(a)] If $h(\thetab) = h\left( \left( \substack{\thetab_1 \\ \thetab_2} \right) \right) = h_1(\thetab_1) + h_2(\thetab_2),$ then $ \prox_h(\z) = \prox_{h}\left(\left(\substack{\z_1\\ \z_2}\right) \right)= \left( \substack{\prox_{h_1}(\z_1) \\ \prox_{h_2}(\z_2)}\right).$
+		
+			\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			We write $\Theta = \Theta_1 \times \Theta_2,$ so that any $\thetab \in \Theta$ can be written as $\thetab = \left( \substack{\thetab_1 \\ \thetab_2} \right)$ with $\thetab_i \in \Theta_i$ for $i=1,2.$
+%			
+			Similarly, for $\z$ we write $\z=\left( \substack{\z_1 \\ \z_2} \right).$
+%			
+			With this,
+%			
+			\begin{align*}
+%				
+			\prox_{h}(\z) 
+%			
+			&= \arg\min_{\thetab \in \Theta} \left(\frac{1}{2} \norm{\thetab -  \z }^2   +  h(\thetab)\right)	\\
+%			
+			&= \arg\min_{\left( \substack{\thetab_1 \\ \thetab_2} \right) \in \Theta_1 \times \Theta_1} \left(\frac{1}{2} \norm{\thetab_1 -  \z_1 }^2  + \norm{\thetab_2 -  \z_2 }^2   +  h_1(\thetab_1) + h_2(\thetab_2)\right) \\
+%			
+			&= \left( \arg\min_{ \thetab_1 \in \Theta_1 } \left(\frac{1}{2} \norm{\thetab_1 -  \z_1 }^2  +  h_1(\thetab_1) \right), \arg\min_{\thetab_2 \in \Theta_2} \left(\frac{1}{2}  \norm{\thetab_2 -  \z_2 }^2  + h_2(\thetab_2)\right) \right)^\top  \\
+%			
+			&= \left(  \prox_{h_1}(\z_1) , \prox_{h_2}(\z_2) \right)^\top.
+%				
+			\end{align*}
+			
+%			\clearpage
+			%
+		\end{conf}
+%		
+		\item [(b)] If $h(\thetab) = \tilde h(a \thetab + \bvec)$ for $a\neq 0$ and $\bvec \in \R^d,$ then $\prox_{h}(\z)=\frac1a \left(	\prox_{a^2 \tilde h}(a\z + \bvec) - \bvec	\right).$
+		
+			\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Consider the substitution
+%			
+			$$	\tilde \thetab = a \thetab + \bvec  \quad \Leftrightarrow \quad \thetab = \frac{\tilde \thetab - \bvec}{a}		$$ 
+%			
+			in the minimization problem of the proximal mapping:
+%			
+			\begin{align*}
+%				
+				\prox_{h}(\z)
+%				
+				&= \arg\min_{\thetab \in \Theta} \left(\frac{1}{2} \norm{\thetab -  \z }^2   +  h(\thetab)\right)	\\
+%				
+				&= \arg\min_{\thetab \in \Theta} \left(\frac{1}{2} \norm{\thetab -  \z }^2   +  \tilde h(a \thetab + \bvec) \right)	\\
+%				
+				&= \frac{\left(  \arg\min_{\tilde \thetab \in \Theta} \left(\frac{1}{2} \norm{\frac{\tilde \thetab - \bvec}{a} -  \z }^2   +  \tilde h(\tilde \thetab) \right)   - \bvec \right)}{a} \\
+%				
+				&= \frac{\left(  \arg\min_{\tilde \thetab \in \Theta} \left(\frac{1}{2} \norm{\frac{ 1}{a} (\tilde \thetab -  a\z - \bvec) }^2   +  \tilde h(\tilde \thetab) \right)   - \bvec \right)}{a} \\
+%				
+				&= \frac{\left(  \arg\min_{\tilde \thetab \in \Theta} \left(\frac{1}{2 a^2} \norm{ \tilde \thetab -  a\z - \bvec }^2   +  \tilde h(\tilde \thetab) \right)   - \bvec \right)}{a} \\
+%				
+				&= \frac{\left(  \arg\min_{\tilde \thetab \in \Theta} \frac{1}{2 a^2}  \left(\frac{1}{2} \norm{ \tilde \thetab -  a\z - \bvec }^2   +  a^2 \tilde h(\tilde \thetab) \right)   - \bvec \right)}{a} \\
+%				
+				&= \frac{\left( 	\prox_{a^2 \tilde h}(a\z + \bvec)   - \bvec \right)}{a}.
+%				
+			\end{align*}
+			
+			\clearpage
+			%
+		\end{conf}
+%		
+		\item [(c)] If $h(\thetab) = \lambda \tilde h(\thetab/\lambda)$ for $\lambda > 0,$ then $\prox_{h}(\z) = \lambda 	\prox_{\lambda^{-1} \tilde h}(\z/\lambda).$
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+				Consider the substitution
+			%			
+			$$	\tilde \thetab = \frac{\thetab}{\lambda } \quad \Leftrightarrow \quad \thetab =\lambda \tilde \thetab 	$$ 
+			%			
+			in the minimization problem of the proximal mapping:
+			%			
+			\begin{align*}
+				%				
+				\prox_{h}(\z)
+				%				
+				&= \arg\min_{\thetab \in \Theta} \left(\frac{1}{2} \norm{\thetab -  \z }^2   +  h(\thetab)\right)	\\
+				%				
+				&= \arg\min_{\thetab \in \Theta} \left(\frac{1}{2} \norm{\thetab -  \z }^2   +  \lambda \tilde h(\thetab/\lambda) \right)	\\
+				%				
+				&=  \lambda \cdot  \arg\min_{\tilde \thetab \in \Theta}  \left(\frac{1}{2} \norm{\lambda \tilde \thetab  -  \z }^2   +  \lambda \tilde h(\tilde \thetab) \right)	\\
+%				
+				&=  \lambda \cdot  \arg\min_{\tilde \thetab \in \Theta}  \left(\frac{\lambda^2}{2} \norm{\tilde \thetab  -  \frac{\z}{\lambda} }^2   +  \lambda \tilde h(\tilde \thetab) \right)	\\
+%				
+				&=  \lambda \cdot  \arg\min_{\tilde \thetab \in \Theta}  \left(\frac{\lambda^2}{2} \norm{\tilde \thetab  -  \frac{\z}{\lambda} }^2   +  \frac{\lambda^2}{\lambda} \tilde h(\tilde \thetab) \right)	\\
+%				
+				&=  \lambda \cdot  \arg\min_{\tilde \thetab \in \Theta} \lambda^2 \left(\frac{1}{2} \norm{\tilde \thetab  -  \frac{\z}{\lambda} }^2   +  \frac{1}{\lambda} \tilde h(\tilde \thetab) \right)	\\
+%				
+				&= \lambda \cdot \prox_{\lambda^{-1} \tilde h}(\z/\lambda).
+				%				
+			\end{align*}
+			
+%			\clearpage
+			%
+		\end{conf}
+%		
+		\item [(d)] If $h(\thetab) = \tilde h(\thetab) + \avec^\top \thetab$ for $\avec \in \R^d,$ then $\prox_{h}(\z) = 	\prox_{\tilde h}(\z - \avec).$
+		
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Since
+%			
+			\begin{align*}
+%				
+				\frac12\norm{\thetab -  \z }^2  + \avec^\top \thetab 
+%				
+				&= 	\frac{\thetab^\top \thetab - 2 \z^\top\thetab + \z^\top \z}{2}	+ \avec^\top \thetab  \\
+%				
+				&= \frac{\thetab^\top \thetab - 2 (\z - \avec )^\top\thetab + \z^\top \z}{2} \\
+%				
+				&= \frac{\thetab^\top \thetab - 2 (\z - \avec )^\top\thetab + \z^\top \z}{2} 
+				&&+  \frac{-2\z^\top \avec + \avec^\top \avec  + 2\z^\top \avec - \avec^\top \avec }{2}\\
+%				
+				&= \frac12\norm{\thetab -  (\z - \avec) }^2	&&+  \frac{2\z^\top \avec - \avec^\top \avec }{2}
+%				
+			\end{align*}
+%			
+			we obtain
+%			
+			\begin{align*}
+				%				
+				\prox_{h}(\z)
+				%				
+				&= \arg\min_{\thetab \in \Theta} \left(\frac{1}{2} \norm{\thetab -  \z }^2   +  h(\thetab)\right)	\\
+				%				
+				&= \arg\min_{\thetab \in \Theta} \left(\frac{1}{2} \norm{\thetab -  \z }^2   +  \tilde h(\thetab) +  \avec^\top \thetab  \right)	\\
+				%				
+				&= \arg\min_{\thetab \in \Theta} \left(  \frac12\norm{\thetab -  (\z - \avec) }^2 + \tilde h(\thetab) + \frac{2\z^\top \avec - \avec^\top \avec }{2}  \right)	\\
+%				
+				&= \arg\min_{\thetab \in \Theta} \left(  \frac12\norm{\thetab -  (\z - \avec) }^2 + \tilde h(\thetab) \right)	\\
+				%				
+				&= \prox_{\tilde h}(\z - \avec).
+				%				
+			\end{align*}
+			
+			
+			\clearpage
+			%
+		\end{conf}
+%		
+	\end{itemize}
+%
+\end{exercise}
+
+
+\bigskip
+
+
+
+
+\begin{exercise} [\textbf{LASSO with Proximal Coordinate Descent}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+On the previous exercise sheets we considered \emph{least squares estimation:}  Given an $ N \times d $ matrix 
+%
+$$\Xmat = \left( \begin{array}
+	{c} \x_1^\top \\ \vdots \\ \x_N^\top
+\end{array} \right), \qquad \mbox{where } \x_1,\ldots,\x_N \in \R^d, $$ 
+%
+and a vector $\y \in \R^N$, the goal is to find a vector $\thetab \in \mathbb{R}^d$ which minimizes the objective function 
+%
+$$ f(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2. $$
+%
+We also considered related problems which introduce a regularization on the solution of the problem such as \emph{Tikhonov regularization} (a.k.a.\ $L_2$-regularization or ridge regression) and in particular 
+%%
+%$$ f_2(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\,\norm{\thetab}^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2 + \lambda\,\norm{\thetab}^2 $$
+%%
+LASSO (a.k.a.\ $L_1$-regularization):
+%
+$$ f_1(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\, \sum_{j=1}^d \thetab[j] = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2  + \lambda\, \|\thetab\|_1,$$
+%
+where $\lambda>0$ is some regularization parameter.
+
+
+%
+In this exercise, we will try to minimize $f_1$ by using the proximal gradient descent and compare with subgradient descent, which we considered on Exercise Sheet 04.
+%
+Use the data sets as well as Python notebook from Exercise Sheet 04.
+%
+
+\emph{Hint:} In the lecture notes, we show that the iterations of proximal gradient descent have a closed form expression for LASSO.
+
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

@@ -1,0 +1,393 @@
+
+In many optimization problems in machine learning the objective function $f$ has the following sum structure form:
+%
+\begin{align} \label{def:ml_objective_functions}
+	%	
+	f(\thetab) = \frac1N \sum_{i=1}^N f_i(\thetab)
+	%	
+\end{align}
+%
+where $f_i:\Theta \to \R$  are functions, which can in turn also have a composite structure as in \eqref{def:regularized_objective_functions}, i.e., $f_i(\thetab) = g_i(\thetab) + \lambda \cdot h(\thetab).$
+%
+In the context of machine learning, $f_i$ is typically the cost function of the $i$-th datapoint, taken from a training set consisting of $N$ elements in total.
+
+
+\emph{\textbf{Example:}} Recall the linear regression example from Section \ref{sec:prox-gradient-descent}:
+%
+\begin{align*} \tag{\ref{def:linear_regression_problem}}
+	%	
+	\min_{\thetab \in \R^d} \  \frac{1}{N} \sum_{i=1}^N L(\thetab^\top \vec{x}_i,y_i) = \min_{\thetab \in \R^d} \  \frac{1}{2N} \sum_{i=1}^N | \thetab^\top \vec{x}_i - y_i|^2.
+	%	
+\end{align*}
+%
+Here, $f_i(\thetab) = \frac{1}{2} | \thetab^\top \vec{x}_i - y_i|^2$
+%
+Similarly, for the regularized variant (the LASSO problem):
+%
+\begin{align*} \tag{\ref{def:LASSO_problem}}
+	%	
+	\min_{\thetab \in \R^{d} }\frac{1}{2N} \norm{\Xmat \thetab - \y}^2 + \lambda\cdot\sum_{i=1}^d |\thetab[i]|
+	%	
+\end{align*}
+%
+we have  $f_i(\thetab) = \frac{1}{2}  | \thetab^\top \vec{x}_i - y_i|^2 + \| \thetab \|_1.$ \\
+
+
+Typically, $N$ is very large and so computing the gradient of $f$ would require to compute the gradients of $f_1,\ldots,f_N,$ a costly undertaking.
+%
+One simple idea similar to the one underlying the coordinate descent scheme is not to use all the gradients of  $f_1,\ldots,f_N,$ but only one (or perhaps a couple of them) as a kind of representative for the gradient of $f.$
+%
+Again one could think of different strategies to choose one of these gradients.
+%
+However, we will consider the simplest (and prevalent) approach of choosing it uniformly at random. 
+%
+For illustration purposes, we will consider again the plain gradient descent in \eqref{def_gradient_descent}.
+
+Thus, choosing in each iteration the component of $f,$ for which we compute the gradient, uniformly at random and using this as the gradient in \eqref{def_gradient_descent} leads to:
+%
+\begin{align} \label{def_stochastic_gradient_descent}
+	%	
+	\begin{split}
+		%		
+		&i_t \sim \mathrm{Unif}(1,2,\ldots,N)\\
+		%	
+		&\thetab_{t+1} = \thetab_{t} - \gamma_{t} \nabla f_{i_t}(\thetab_{t}),
+		%		
+	\end{split}
+	%	
+\end{align}
+%
+which is known as the \emph{stochastic gradient descent} (SGD).
+%
+The name stems from the fact that $\g_t = \nabla f_{i_t}(\thetab_{t})$ is stochastic and also called the \emph{stochastic gradient of $f$ at $\thetab_t$} (or simply the stochastic gradient).
+%
+The name is (from a statistical point of view) justified as $\g_t$ is an unbiased estimate of $\nabla f(\thetab_t):$ 
+%
+\begin{align*}
+%	
+	\E[ \g_t  \, | \, \thetab_t ] 
+%	
+	&= \E_{i_t \sim \mathrm{Unif}(1,2,\ldots,N)}[ \nabla f_{i_t}(\thetab_{t})  \, | \, \thetab_t ] 
+%	
+	= \sum_{j=1}^N \frac{1}{N}  \nabla f_j(\thetab_{t}) =  \nabla f(\thetab_{t}). 
+%	 
+%	
+\end{align*}
+%
+Thus, although the stochastic gradient $\g_t$ may be far from the true gradient, and of high variance, the above tells us that in expectation it coincides with the
+full gradient of $f$ at the current iteration $\thetab_t.$
+
+%One key advantage of SGD (Stochastic Gradient Descent) over classical gradient descent is its efficiency per iteration. Unlike computing the full gradient for a problem with a sum structure, which necessitates calculating individual gradients of all fi functions, SGD only requires a single gradient computation per iteration. Consequently, SGD is significantly more cost-effective, making it the preferred method for training machine learning models.
+The key benefit of stochastic gradient descent compared to the plain gradient descent is its per-iteration efficiency. 
+%
+For stochastic gradient descent we only need to compute a single gradient per iteration for a problem with a sum structure from as in \eqref{def:ml_objective_functions} instead of computing the complete gradient, which involves calculating all individual gradients for all the $f_i$ functions. 
+%
+Consequently, SGD is significantly more cost-effective, which has led to its widespread usage as the primary method for training machine learning models.
+%
+
+
+\subsection{Vanilla analysis of SGD} \label{subsec:sgd_vanilla_analysis}
+% 
+
+In this section, we analyze the stochastic gradient descent algorithm for the class of objective function whose gradients are not too big over the search space similar to the vanilla analysis for the plain gradient descent in Section \ref{subsec:gd_vanilla_analysis}.
+%
+One key ingredient for doing the latter analysis was  \eqref{first_order_characterization}, which is a straightforward implication of the   first-order characterization of convexity in Theorem \ref{theorem_convex_equiv}.
+%
+However, if we want to follow the same vanilla analysis for the stochastic gradient descent we would need \eqref{first_order_characterization} with the stochastic gradient instead.
+%
+In expectation, this is also possible:
+%
+\begin{align} \label{stochastic_first_order_characterization}
+	%	
+	\E[ f(\thetab_t)  - f(\thetab^*)] \leq \E[\g_t^\top (\thetab_t - \thetab^*)] \quad \forall t=1,2,\ldots	
+	%	
+\end{align}
+%
+With this, we can follow the vanilla analysis in Section \ref{subsec:gd_vanilla_analysis} with an expected value around each of the terms and obtain finally:
+%
+\begin{align*}
+	%	
+	\E [\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) ]
+	%	
+	%	
+	&\leq   \frac{\gamma_t }{2}\, \E [\norm{ \g_t}^2]  +\sum_{t=1}^T \E[\norm{\thetab_t - \thetab^*}^2 ]  \left(  \frac{1 }{2\gamma_{t}} - \frac{1 }{2\gamma_{t-1} }\right)  .
+	%	
+\end{align*}
+%
+Similarly to \eqref{def:not_too_large_gradients} we assume that the squared norms of the stochastic gradients are not too large in expectation:
+%
+\begin{align} \label{def:not_too_large_stoch_deviations}
+%\label{def:not_too_large_gradients}
+%	
+\E [\norm{ \g_t}^2] \leq V_{SGD}^2
+%	
+\end{align}
+% 
+and the deviations of the iteration sequence are bounded as in \eqref{def:not_too_large_deviations}, we  obtain for the choice $\gamma_t = \frac{B}{ V_{SGD} \sqrt{t}}$ 
+%
+\begin{align*}
+	%	
+	\frac{\sum_{t=1}^T \E [f(\thetab_t)  - f(\thetab^*)] }{T} \leq \frac{3B V_{SGD}}{2\sqrt{T}}  = O\left(\frac{1}{\sqrt{T}}\right).
+	%	
+\end{align*}
+% 
+
+This is the almost the same result (as well as almost the same proof) as for plain gradient descent in \eqref{ineq_convergence_rate_GD}, except that it now holds in expectation and the bound on the squared gradient norm might be different.
+%
+Indeed, with Jensen's inequality (see Lemma \ref{lemma:Jensen}) for $\x \mapsto \norm{\x}^2$ we obtain 
+%
+\begin{align} 
+%	\label{def:not_too_large_deviations}
+%\label{def:not_too_large_gradients}
+%	
+\norm{ \nabla f(\thetab)}^2  
+%
+= \norm{ \frac1N \sum_{i=1}^N \nabla f_i(\thetab)}^2 
+%
+\leq \frac1N \sum_{i=1}^N  \norm{ \nabla f_i(\thetab)}^2
+%	
+\end{align}
+%
+so that the constant $V$ in \eqref{def:not_too_large_deviations} might be smaller than the constant $V_{SGD}$ in \eqref{def:not_too_large_stoch_deviations}.
+
+
+Moreover, if we also take $\alpha$-strongly convexity and/or $\beta$-smoothness of $f$ into account the picture regarding the convergence is different compared to the full gradient descent as the following table shows:
+
+
+
+\begin{table}[ht!]
+	\centering
+	\resizebox{0.97\textwidth}{!}{
+		\begin{tabular}{c|c|c|c|c}
+			properties of $f$ & Lipschitz \& convex  & $\alpha$-strong convex  & $\beta$-smooth  & $\gamma$-well conditioned  \\
+			\hline
+%			$\gamma_t$ & $\cong \frac{1}{\sqrt{t}}$ & $\cong \frac{1}{\alpha \, t}$ & $\cong \frac{\beta}{t}$ & $ = \frac{1}{\beta}$ \\
+			\hline
+			average error bound GD & $O\left(\frac{1}{\sqrt{T}}\right)$  & $O\left(\frac{1}{ \alpha T}\right)$  & $O\left(\frac{\beta}{ T}\right)$ & $O\left( \exp(-\gamma\,T)  \right)$ \\
+			\hline
+			expected average error bound SGD & $O\left(\frac{1}{\sqrt{T}}\right)$  & $O\left(\frac{\log(T)}{ \alpha T}\right)$  & $O\left(\frac{\beta}{ \sqrt{T}}\right)$ & $O\left( \frac{\gamma}{T}  \right)$ \\
+			\hline
+	\end{tabular}}
+\end{table}
+ 
+ 
+\noindent There are cases, where the convergence rate is the same as for the full gradient descent, i.e., Lipschitz \& convex or $\alpha$-strong convex, but for  $\gamma$-well conditioned objective functions for instance we do not get the exponential rate.
+%
+Obviously, this is the price to pay for the low iteration cost.
+
+
+\subsection{Practical Aspects for Step Size choices}
+
+Although the theory on the stochastic gradient descent  has an answer to the question of step size choice, but these only apply when structural properties of the objective function are known. 
+%
+Needless to say, that this is in many ML applications not the case and even worse, the structural properties may not hold at all.
+%
+In general, however, it can be stated that the step size should become smaller and two strategies have proven successful in practice.
+%
+Both are based on the concept of epochs: An epoch consists of a set number of iterations, followed by a decision on whether to adjust the step size. 
+
+\textbf{Geometric decrease.} The first very popular strategy is to use a constant step size for a fixed number of iterations, say $T$, and subsequently decrease it by a constant factor, say $\rho \in(0,1).$
+%
+Thus, if the initial step size is $\gamma$, the step size in the $k$-th epoch is $\gamma \rho^{k-1}.$ 
+%
+This approach often exhibits better practical robustness compared to a diminishing step size rule. 
+%
+A good heuristic choice for $\gamma$ is between 0.8 and 0.9.
+
+\textbf{Doubling.} Another popular strategy is known as \emph{epoch doubling}: First, start with $T$ iterations using a step size of $\gamma$, followed by $2T$ iterations using a step size of $\gamma/2$, and so on. 
+% 
+ 
+
+%
+%\begin{align} \label{def:not_too_large_deviations}
+%\label{def:not_too_large_gradients}
+%%	
+%\norm{ \nabla f(\thetab)} \leq V
+%%	
+%\end{align}
+%
+%and the deviations of the iteration sequence are bounded: for each $t$ it holds that 
+%%
+%\begin{align} \label{def:not_too_large_deviations}
+%	%	
+%	\norm{\thetab_t - \thetab^*} \leq B,
+%	%	
+%\end{align}
+%%
+
+
+
+\subsection{Variance Reduction via Mini-batches} \label{subsec:sgd_mini_batches}
+
+Typically, it is observed that the use of a stochastic gradient $\g_t$ as in \eqref{def_stochastic_gradient_descent} results in a zig-zag behavior of the stochastic gradient descent procedure. 
+%
+On average, the iterations move in the "right" direction, but potentially with a high variance. 
+%
+Accordingly, the question arises of how to reduce this variance.
+
+An obvious answer is by using more sum components of $f$ for its approximation guided by the general principle that taking an average of many independent random variables (usually) reduces the variance. 
+%
+More specifically, instead of choosing just one component, one chooses now uniformly at random a set of indices $i_1,\ldots,i_m \in \{1,\ldots,N\}$ and uses
+%		
+\begin{align} \label{def:mini_batch_gradient}
+%	
+		\g_t^{(m)} := \frac{1}{m} \sum\nolimits_{j=1}^m \nabla f_{i_j}(\thetab_t)	
+%	
+\end{align}	
+%
+as the surrogate for $\nabla f(\thetab_t) \frac{1}{N} \sum\nolimits_{i=1}^N \nabla f_{i}(\thetab_t).$
+%
+Here, the set $\{i_1,\ldots,i_m\}$ is called a \emph{mini-batch} and $m$ the \emph{mini-batch size}.
+%		
+Obviously, if we use $m=1,$ we recover the stochastic gradient descent as before, while $m=N$ leads to the gradient descent.
+%
+In practice, however, a mini-batch size between these two extremes is usually used, possibly taking into account whether the computation can be parallelized.
+
+
+From a theoretical perspective, we indeed can see that using $\g_t^{(m)}$ can reduce the variance:
+%		
+%		
+\begin{align*}
+	%			
+	\E \Big[  \norm{ \g_t^{(m)} - \nabla f(\thetab_t) }^2  \Big]
+	%			
+	&= \E \Big[  \norm{ \frac{1}{m} \sum\nolimits_{j=1}^m \nabla f_{i_j}(\thetab_t) - \nabla f(\thetab_t) }^2  \Big]  \\
+	%			
+	&= \frac{1}{m} \E_{i_t \sim \mathrm{Unif}(1,2,\ldots,N)} \Big[  \norm{   \nabla f_{i_t}(\thetab_t) - \nabla f(\thetab_t) }^2  \Big]   \\
+	%			
+	&= \frac{1}{m} \left( \E_{i_t \sim \mathrm{Unif}(1,2,\ldots,N)} \Big[  \norm{   \nabla f_{i_t}(\thetab_t)}^2\Big]  - \norm{\nabla f(\thetab_t) }^2 \right)  \\
+	%			
+	&\leq \frac{V_{SGD}^2}{m},
+	%			
+\end{align*}
+%
+where we assumed \eqref{def:not_too_large_stoch_deviations} for the last line.
+%	
+Thus, the larger the size of the mini-batch $m$, the closer $\g_t^{(m)}$ to the full gradient $\nabla f(\thetab_t)$ in expectation. 
+%
+As $\g_t^{(m)}$ is an unbiased estimate of $\nabla f(\thetab_t),$ which can be seen analogously as for $\g_t$ before, the term $\E \Big[  \norm{ \g_t^{(m)} - \nabla f(\thetab_t) }^2  \Big]$ is in fact the variance of  $\g_t^{(m)}$.
+%
+%Biggest gains obtained for increasing batch size, but computational effort increases!
+
+Note that we have implicitly considered a mini-batch that is sampled from $\{1,2,\ldots,N\}$ with replacement.
+%	
+%	
+Instead we could also sample the mini-batch without replacement and we will get 
+%
+$$ 	\E \Big[  \norm{ \g_t^{(m)} - \nabla f(\thetab_t) }^2  \Big] \leq \frac{V_{SGD}^2}{m} \frac{N-m}{N}.$$
+%		
+Here, the extra term $\frac{N-m}{N}$ is called the finite sample correction, which is less than 1 so the variance of $\g_t^{(m)}$ is even smaller for sampling without replacement.
+%		
+
+%
+It should be explicitly noted again that the use of a stochastic gradient based on mini-batches is not limited to the plain gradient descent method. 
+%
+All methods we have learned so far can (and will in the ML use cases) be combined with it. 
+
+
+\subsection{Variance Reduction via Gradient Aggregation}
+
+An alternative approach to reduce the variance is to reuse and modify previously computed information about the gradient of $f.$
+%
+This idea is based on the notion that the stochastic gradient information from previous iterations may still be valuable if the current approximation is not significantly different from previous approximations. 
+%
+In addition, by storing indexed gradient estimates, specific estimates can be updated as new information becomes available.
+%
+All these considerations are at the heart of \emph{gradient aggregation} methods. 
+
+
+\paragraph{Stochastic Average Gradient and SAGA.}
+%
+Stochastic average gradient (SAG)  computes a stochastic vector $\g_t$ as the average of stochastic gradients evaluated at previous iterates by storing $\nabla f_i(\thetab_{[i]}),$ where  $\thetab_{[i]}$ is the last iterate at which $\nabla f_i$ was evaluated.
+%
+For a mini-batch size $m=1$ SAG does the following steps:
+	%	
+	\begin{itemize}
+		% 			
+		\item Maintain table or $d \times N$ matrix, containing in each column   $i=1,\ldots,N$ the latest gradient estimate $\nabla f_{i}(\thetab_{[i]})$ of $ f_i$. 	
+		% 			
+		\item Initialize $\thetab_0$ and $\nabla f_{i}(\thetab_{[i]}),$  $i=1,\ldots,N.$ 
+		% 			
+		\item In iteration step $t=N+1,N+2,\ldots$ choose $i_t \in \{1,2,\ldots,N\}$ uniformly at random and 
+		%			
+		\begin{itemize}
+			%				
+			\item set $\nabla f_{i_t}(\thetab_{[i_t]}) \leftarrow \nabla f_{i_t}(\thetab_t),$ i.e., update $\nabla f_{i_t}(\thetab_{[i_t]})$ (all others stay the same)
+			%				
+			%				
+			\item do iteration update: $\thetab_{t+1} = \thetab_t - \frac{\gamma_t}{N}  \sum_{i=1}^N \nabla f_{i}(\thetab_{[i]}) .$
+			%				
+		\end{itemize}
+		% 			
+	\end{itemize}	
+	% 	
+Note that the update is actually cheap, as we can keep track of the overall estimate $ \tilde g_t := \frac1N \sum_{i=1}^N \nabla f_{i}(\thetab_{[i]})$ and once we evaluate $f_{i_t}(\thetab_t)$ do the following update:
+
+$$ \tilde g_t \leftarrow   \frac1N f_{i_t}(\thetab_t) -  \frac1N  \nabla f_{i_t}(\thetab_{[i_t]})  + \tilde g_t. $$ 
+
+\hspace{10pt}
+
+\noindent The stochastic average gradient accelerated (SAGA) method is quite similar to SAG but replaces its third step by:
+%			
+\begin{itemize}
+	\item[]
+	\begin{itemize}
+		%				
+		\item compute $\nabla f_{i_t}(\thetab_t)$ 
+		%				
+		%				
+		\item do iteration update: $\thetab_{t+1} = \thetab_t - \gamma_t(  f_{i_t}(\thetab_t) - \nabla f_{i_t}(\thetab_{[i_t]})  + \frac1N \sum_{i=1}^N \nabla f_{i}(\thetab_{[i]}))$
+		%	
+		\item set $\nabla f_{i_t}(\thetab_{[i_t]}) \leftarrow \nabla f_{i_t}(\thetab_t),$ i.e., update $\nabla f_{i_t}(\thetab_{[i_t]})$ (all others stay the same)
+		%				
+	\end{itemize}
+\end{itemize}
+%
+
+\paragraph{Stochastic Variance Reduce Gradient.}
+%
+The stochastic variance reduced gradient (SVRG) method is at its core similar to the previous two, but introduces an additional outer loop that stores a control variate $\mathbf{w}_k$ which is updated after completing each outer iteration and used as the starting point for the inner iterations.
+%
+More specifically, for a mini-batch size $m=1$ SVRG does the following steps:
+%	
+\begin{itemize}
+	% 			
+%	\item Maintain table or $d \times N$ matrix, containing in each column   $i=1,\ldots,N$ the latest gradient estimate $\nabla f_{i}(\thetab_{[i]})$ of $ f_i$. 	
+	% 			
+	\item Initialize $\mathbf{w}_0$ 
+	% 			
+	\item (Outer Cycle) For $k=0,1,2,\ldots,$ 
+	%			
+	\begin{itemize}
+		%			
+		\item Initialize $\thetab_1 \leftarrow \mathbf{w}_k$
+%		
+		\item Compute $ \frac{1}{N}  \sum_{i=1}^N \nabla f_{i}( \mathbf{w}_k) $
+%		
+		\item (Inner Cycle) For $t=1,2,\ldots,M:$  
+		
+		\begin{itemize}
+%			
+			\item Choose $i_t \in \{1,2,\ldots,N\}$ uniformly at random 
+			%	
+			\item Do iteration update: $\thetab_{t+1} = \thetab_t  - \gamma_t \left(  f_{i_t}(\thetab_t)  -  f_{i_t}( \mathbf{w}_k) -    \frac{1}{N}  +  \sum_{i=1}^N \nabla f_{i}( \mathbf{w}_k) \right) .$
+%				 
+%			
+		\end{itemize}
+		%				
+	\end{itemize}
+	\item Update the control variate by one of the following options:
+	\begin{itemize}
+%			
+		\item [(a)] Set $ \mathbf{w}_{k+1} = \thetab_{t+1};$
+		\item [(b)] Set $ \mathbf{w}_{k+1} = \frac{1}{M} \sum_{t=1}^M \thetab_{t+1};$
+		\item [(c)] Choose $j$ uniformly at random from $\{1,2,\ldots,M\}$ and set $ \mathbf{w}_{k+1} = \thetab_{j+1};$
+%		
+	\end{itemize}
+	% 			
+\end{itemize}	
+%
+%
+Note that in each inner iteration two gradients are computed and at the beginning at each outer iteration even the full gradient at the control variate is computed.
+%
+Therefore, one iteration of SVRG is much more expensive than one of SGD, and even comes close to an iteration of the plain (full) gradient descent.

@@ -1,0 +1,531 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 8 --}
+
+\smallskip
+Discussion on Tuesday, 20th June 2023
+
+Topics: Coordinate Smoothness and Coordinate Descent 
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+
+
+\begin{exercise} [\textbf{Coordinate Smoothness vs.\ Smoothness}]
+	$\hphantom{BLA}$ \\
+	%	
+	Consider the function 
+%	
+	\begin{align*}
+%		
+			f: \quad  &\R^2 \to \R \\
+				&(\thetab[1],\thetab[2])^\top \mapsto (\thetab[1])^2 + (\thetab[2])^2 + c \cdot \thetab[1] \cdot \thetab[2],
+%		
+	\end{align*}
+%	
+	where $c>0$ is some constant.
+	
+	\begin{itemize}
+%		
+		\item[(a)] How large does $\beta >0$ needs to be such that $f$ is $\beta$-smooth?
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Recall the (alternative) definition of $\beta$-smoothness:
+%			
+			\begin{align*} 
+				%			\label{reframed_beta_smoothness}
+				%	
+				f(\thetab') \leq  f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) +  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2 , \quad \forall \thetab,\thetab'\in \Theta.
+				%	
+			\end{align*}
+%		
+			Choose $\thetab' = (\theta,\theta)^\top$ for some $\theta \neq 0$ and $\thetab=\mathbf{0}$ and obtain 
+%			
+			\begin{align*} 
+				%			\label{reframed_beta_smoothness}
+				%	
+				f(\thetab') &= (\thetab'[1])^2 + (\thetab'[2])^2 + c \cdot \thetab'[1] \cdot \thetab'[2] = \theta^2 + \theta^2 + c \cdot \theta^2  = (c+2)\theta^2 \\
+%				
+				f(\thetab) &= 0 \\
+%				
+				\nabla f(\thetab) &= \mathbf{0} \\
+%				
+			\norm{\thetab- \thetab'}^2 &= 2\theta^2.
+				%	
+			\end{align*}
+%			
+			So that for this choice
+%			
+			\begin{align*} 
+				%			\label{reframed_beta_smoothness}
+				%	
+				&f(\thetab') \leq  f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) +  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2  \\ 
+				&\Leftrightarrow (c+2)\theta^2 \leq \beta \theta^2 \\
+%				
+				&\Leftrightarrow c+2 \leq \beta.
+				%	
+			\end{align*}
+			%
+		Thus, $\beta$ has to be at least $c+2.$
+		\clearpage
+		\end{conf}
+%		
+		\item[(b)] Argue that $f$ is coordinate-wise smooth for some parameter $\betab=(\betab[1],\betab[2])^\top \in \R_+^2$ and specify $\betab.$
+%		
+
+		
+			\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			Recall the definition of coordinate-wise smoothnes: For all $i=1,\ldots,d$ it holds that
+			%	
+			\begin{align*}
+				%		 \label{def_beta_coordinate_smoothness}
+				%	
+				f(\thetab + \lambda \e_i) \leq f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \lambda^2 , \quad \forall \thetab \in \Theta, \lambda \in \R.
+				%	
+			\end{align*}
+			%
+			\textbf{Case 1:} $i=1.$ 
+			%	
+			Consider the left-hand side:
+			%	
+			\begin{align*}
+				%		
+				f(\thetab + \lambda \e_i) 
+				%		
+				&= (\thetab[1] + \lambda)^2 + (\thetab[2])^2 + c \cdot (\thetab[1] + \lambda) \cdot \thetab[2] \\
+				%		
+				&= (\thetab[1])^2 + 2\lambda \thetab[1] + \lambda^2 + (\thetab[2])^2 +  c \cdot \thetab[1]\cdot \thetab[2] +  c \cdot \lambda \cdot \thetab[2].
+				%		
+			\end{align*}
+			%	
+			But this is exactly the right-hand side with $\betab[1]=2:$
+			%	
+			\begin{align*}
+				%		
+				f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \lambda^2
+				%		
+				&= (\thetab[1])^2 + (\thetab[2])^2 + c \cdot \thetab[1] \cdot \thetab[2]
+				+ \lambda (2 \thetab[1] + c\thetab[2]) + \lambda^2 \\
+				%		
+				&= (\thetab[1])^2 + 2\lambda \thetab[1] + \lambda^2 + (\thetab[2])^2 +  c \cdot \thetab[1]\cdot \thetab[2] +  c \cdot \lambda \cdot \thetab[2].
+				%		
+			\end{align*}
+			
+			\textbf{Case 2:} $i=2.$ The arguments are similar as before, since $f$ is indifferent in relabeling the components of $\thetab.$ Thus, $\betab[2]=2.$
+			
+			\clearpage
+			%
+		\end{conf}
+%		
+	\end{itemize}
+	
+	%
+	
+
+	
+\end{exercise}
+
+\bigskip
+ 
+\begin{exercise}  
+	[\textbf{Coordinate-wise smoothness implies Smoothness}]
+	$\hphantom{BLA}$ \\
+	In the lecture we have introduced coordinate-wise smoothness by 
+%	
+	\begin{align} \label{def_beta_coordinate_smoothness}
+		%	
+		f(\thetab + \lambda \e_i) \leq f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \lambda^2 , \quad \forall \thetab \in \Theta, \lambda \in \R.
+		%	
+	\end{align}
+%
+	However, this is in fact also an implication of what is usually known as coordinate-wise smoothness, namely that the $i$-th partial derivatives of the function $f$ is $\betab[i]$-Lipschitz: For each $i=1,\ldots,d$ it holds that
+%	
+	\begin{align} \label{def_beta_coordinate_smoothness_true}
+%		
+		| \nabla f(\thetab + \lambda \e_i)[i] - \nabla f(\thetab)[i]    | \leq \betab[i] \cdot |\lambda|,  \quad \forall \thetab \in \Theta, \lambda \in \R.
+%		
+	\end{align}
+%	
+	Use \eqref{def_beta_coordinate_smoothness_true} to show that $f$ is $\beta$-smooth with $\beta=\norm{\betab}.$
+	
+	\emph{Hint:} Use the Lipschitz definition of $\beta$-smoothness and the Cauchy-Schwarz inequality.
+	% 	
+	
+		\begin{conf}
+		%		
+		
+		\textbf{Solution:}
+		
+		The Lipschitz definition of $\beta$-smoothness is: $f$ is $\beta$-smooth if $\nabla f$ is $\beta$-Lipschitz continuous:
+		%		
+		$$	\norm{  \nabla f(\thetab) - \nabla f(\thetab') } \leq \beta \norm{\thetab - \thetab'}, \quad \forall \thetab,\thetab'\in \Theta.		$$
+%		
+		We can show that $\beta= \norm{\betab}$ is sufficient in this case as follows:
+%		
+		\begin{align*}
+%			
+			\norm{  \nabla f(\thetab) - \nabla f(\thetab') }
+%			
+			&= \sqrt{\sum_{i=1}^d (\nabla f(\thetab)[i] - \nabla f(\thetab')[i])^2 }\\
+%			
+			&\leq \sqrt{\sum_{i=1}^d (\betab[i] \cdot |  \thetab[i] - \thetab'[i] |)^2} \tag{Using \eqref{def_beta_coordinate_smoothness_true}} \\
+%			
+			&\leq \sum_{i=1}^d \betab[i] \cdot |  \thetab[i] - \thetab'[i] | \\
+%			
+			&\leq \norm{\betab} \norm{ \thetab - \thetab'  }. \tag{Cauchy-Schwarz inequality:  $|\x^\top\y| \leq \norm{\x}\norm{\y}$} 
+%			
+		\end{align*}
+		%
+		\clearpage
+	\end{conf}
+	
+\end{exercise}
+
+
+\bigskip
+\begin{exercise} [\textbf{Coordinate Descent}]
+	$\hphantom{BLA}$ \\
+	%	 
+	Consider the function $f(\thetab) = \frac12 \thetab^\top A \thetab,$ where 
+	%	
+	\begin{align*}
+		%		
+		A = \left(		\begin{array} {cccc}
+			1 & 1 & \ldots & 1 \\
+			1 & 1 & \ldots & 1 \\
+			\vdots & \vdots & \vdots & \vdots \\
+			1 & 1 & \ldots & 1 
+		\end{array}	\right).
+		%		
+	\end{align*}
+	%	
+ 	\begin{itemize}
+% 		
+ 		\item [(a)] Show that $f$ is $\beta$-smooth with $\beta=d.$
+ 		
+ 		\emph{Hint:} Every symmetric and diagonally dominant matrix with positive diagonal entries is positive definite.
+ 		
+ 		
+		\begin{conf}
+ 			%		
+ 			
+ 			\textbf{Solution:}
+ 			
+ 			Note that $f$ is convex, as it is a quadratic function. Recall from Exercise Sheet 06 that in this case it is equivalent to show that $h(\thetab) = \beta/2 \norm{\thetab} -f(\thetab)$ is convex for showing that $f$ is $\beta$-smooth.
+% 			
+ 			
+ 			For this purpose, let us compute the Hessian matrix of $h:$
+% 			
+			\begin{align*}
+%				
+				\nabla h(\thetab) &= \beta \thetab - A \thetab \\
+%				
+				\nabla \nabla^\top h(\thetab) &= \beta I_{d\times d} - A = \left(		\begin{array} {cccc}
+					\beta - 1 & - 1 & \ldots & -1 \\
+					-1 & \beta- 1 & \ldots & -1 \\
+					\vdots & \vdots & \vdots & \vdots \\
+					-1 & -1 & \ldots & \beta- 1 
+				\end{array}	\right).
+%				
+			\end{align*}
+% 		
+		Thus, for $\beta=d$ the Hessian matrix is  diagonally dominant and therefore positive definite.
+ 			
+ 			%
+ 		\end{conf}
+% 		
+ 		\item [(b)] Show that $f$ is coordinate-wise $\betab$-smooth with $\betab=(1,\ldots,1)^\top.$
+ 		
+ 		
+ 			\begin{conf}
+ 			%		
+ 			
+ 			\textbf{Solution:}
+ 			
+ 			The gradient of $f$ is 
+ 			% 		
+ 			% 			
+ 			\begin{align*}
+ 				%				
+ 				\nabla f(\thetab) &= A \thetab = \left(		\begin{array} {cccc}
+ 					1 & 1 & \ldots & 1 \\
+ 					1 & 1 & \ldots & 1 \\
+ 					\vdots & \vdots & \vdots & \vdots \\
+ 					1 & 1 & \ldots & 1 
+ 				\end{array}	\right) \left(		\begin{array} {c}
+ 				\thetab[1] \\
+ 				\vdots \\
+ 				\thetab[d] 
+ 			\end{array}	\right) =  \left(		\begin{array} {c}
+ 			\sum_{i=1}^d \thetab[i] \\
+ 			\vdots \\
+ 			\sum_{i=1}^d \thetab[i]
+ 		\end{array}	\right)
+ 				%				
+ 		\end{align*}
+ 			% 		
+ 		We can show coordinate-wise $\betab$-smoothness by means of
+ 		\\
+ 		%	
+ 		\begin{align*}
+% 			 \label{def_beta_coordinate_smoothness_true}
+ 			%		
+ 			| \nabla f(\thetab + \lambda \e_i)[i] - \nabla f(\thetab)[i]    | 
+% 			
+			&=	| \lambda  |
+% 			
+ 			= 1 \cdot |\lambda|,  \quad \forall \thetab \in \Theta, \lambda \in \R,
+ 			%		
+ 		\end{align*}
+% 	
+ 		which implies	 \eqref{def_beta_coordinate_smoothness_true}.
+% 	
+		\clearpage
+ 		\end{conf}
+ 		
+% 		
+ 		\item [(c)] What is a minimizer of $f?$ 
+ 		
+ 		\begin{conf}
+ 			
+ 		\textbf{Solution:}
+ 		
+ 		From the gradient of $f$ we see that 
+ 		% 		
+ 		% 			
+ 		\begin{align*}
+ 			%				
+ 			&\mathbf{0} = \nabla f(\thetab)  =  \left(		\begin{array} {c}
+ 				\sum_{i=1}^d \thetab[i] \\
+ 				\vdots \\
+ 				\sum_{i=1}^d \thetab[i]
+ 			\end{array}	\right) \\
+% 		
+		\Leftrightarrow &\quad  \sum_{i=1}^d \thetab[i] = 0.
+ 			%				
+ 		\end{align*}
+ 		% 		
+ 		In words, any $\thetab \in \R^d$ such that $\sum_{i=1}^d \thetab[i] = 0$ holds is a minimizer of $f,$ since $f$ is convex.
+ 	\end{conf}
+ 		
+% 		
+ 		\item [(d)] Show that for every strategy for choosing the active coordinate in coordinate descent reaches a minimum after exactly one iteration regardless of the starting point $\thetab_0$, if the coordinate-wise step size is chosen appropriately.
+ 		
+ 		
+	 \begin{conf}
+ 			
+ 			\textbf{Solution:}
+ 			
+ 			The general scheme of coordinate descent is:
+ 			%
+ 			\begin{align*}
+% 				 \label{def_coordinate_gradient_descent}
+ 				%	
+ 				\begin{split}
+ 					%		
+ 					&i \leftarrow \texttt{ActiveCoordinateChoice}(t;1,2,\ldots,d)\\
+ 					%	
+ 					&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i,
+ 					%		
+ 				\end{split}
+ 				%	
+ 			\end{align*}
+% 			
+ 			Pick an arbitrary $\thetab_0 \in \R^d$ and assume that in the first iteration the active coordinate is $j \in \{1,\ldots,d\}.$
+% 			
+			If we use for the coordinate-wise step sizes $\gamma_{i,t} = 1/\betab[i] = 1$ for each coordinate $i,$ we obtain
+ 			% 		
+ 			% 			
+ 			\begin{align*}
+ 				%				
+ 				\thetab_{1} 
+% 				
+ 				&= \thetab_{0} - \gamma_{j,t} (\nabla f(\thetab_{0}) [j]) \e_j 
+% 				
+				= \left(		\begin{array} {c}
+					\thetab_0[1] \\
+					\vdots \\
+					\thetab_0[j-1] \\
+					\thetab_0[j] \\
+					\thetab_0[j+1] \\
+					\vdots \\
+					\thetab_0[d] 
+				\end{array}	\right)  - \left(		\begin{array} {c}
+				0 \\
+				\vdots \\
+				0 \\
+				\sum_{i=1}^d \thetab_0[i] \\
+				0 \\
+				\vdots \\
+				0
+			\end{array}	\right) 
+		 = \left(		\begin{array} {c}
+			\thetab_0[1] \\
+			\vdots \\
+			\thetab_0[j-1] \\
+			\sum_{i\neq j} \thetab_0[i]  \\
+			\thetab_0[j+1] \\
+			\vdots \\
+			\thetab_0[d] 
+			\end{array}	\right).
+ 				%				
+ 			\end{align*}
+ 			% 		
+	 	Thus, the sum of the components of $\thetab_1$ is zero, so that $\thetab_1$ is a minimizer of $f$ with regard to (c).
+ 		\end{conf}
+% 		
+ 		\item [(e)] Show that the plain gradient descent reaches a minimum after exactly one iteration regardless of the starting point $\thetab_0$, if the step size is chosen appropriately.
+% 		
+		
+					\begin{conf}
+			%			
+			\textbf{Solution:}
+			
+			Pick an arbitrary $\thetab_0 \in \R^d$ and use for the step size $\gamma_{t} = 1/\betab = 1/d.$ We obtain for the first iteration:
+			% 		
+			% 			
+			\begin{align*}
+				%				
+				\thetab_{1} 
+				% 				
+				&= \thetab_{0} - \gamma_{t} \nabla f(\thetab_{0})
+				% 				
+				= \left(		\begin{array} {c}
+					\thetab_0[1] \\
+					\vdots \\
+					\thetab_0[d] 
+				\end{array}	\right)  - \frac{1}{d}\left(		\begin{array} {c}
+					\sum_{i=1}^d \thetab_0[i] \\
+					\vdots \\
+					\sum_{i=1}^d \thetab_0[i] \\
+				\end{array}	\right) 
+				= \left(		\begin{array} {c}
+					\thetab_0[1]  - \frac1d \sum_{i=1}^d \thetab_0[i] \\
+					\vdots \\
+					\thetab_0[d] - \frac1d \sum_{i=1}^d \thetab_0[i] 
+				\end{array}	\right).
+				%				
+			\end{align*}
+			%	
+			Thus, the sum of the components of $\thetab_1$ is zero, so that $\thetab_1$ is a minimizer of $f$ with regard to (c).
+		\end{conf}
+	
+ 	\end{itemize}
+
+
+
+\end{exercise}
+
+
+\bigskip
+
+
+
+
+\begin{exercise} [\textbf{Least Squares Estimation with Random Coordinate Descent}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+On the previous exercise sheets we considered \emph{least squares estimation:}  Given an $ N \times d $ matrix 
+%
+$$\Xmat = \left( \begin{array}
+	{c} \x_1^\top \\ \vdots \\ \x_N^\top
+\end{array} \right), \qquad \mbox{where } \x_1,\ldots,\x_N \in \R^d, $$ 
+%
+and a vector $\y \in \R^N$, the goal is to find a vector $\thetab \in \mathbb{R}^d$ which minimizes the objective function 
+%
+$$ f(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2. $$
+%
+%We also considered related problems which introduce a regularization on the solution of the problem such as \emph{Tikhonov regularization} (a.k.a.\ $L_2$-regularization or ridge regression):
+%%
+%$$ f_2(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\,\norm{\thetab}^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2 + \lambda\,\norm{\thetab}^2 $$
+%%
+%and LASSO (a.k.a.\ $L_1$-regularization):
+%%
+%$$ f_1(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\, \sum_{j=1}^d \thetab[j] = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2  + \lambda\, \|\thetab\|_1,$$
+%%
+%where in both cases $\lambda>0$ is some regularization parameter.
+%
+
+%
+In this exercise, we will try to minimize $f$ by using the randomized coordinate descent.
+%
+Use the data sets as well as Python notebooks from the previous exercise sheets.
+%
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

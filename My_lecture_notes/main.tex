@@ -1,0 +1,538 @@
+
+\documentclass[a4paper,10pt,headsepline,parskip=half,oneside]{book}
+\usepackage[inner=40mm,outer=35mm,top=40mm,bottom=50mm]{geometry}
+\raggedbottom 
+\usepackage{epsfig,amsmath,amssymb,url}
+%\usepackage[latin1]{inputenc} 
+%\usepackage{ngerman}
+
+\usepackage{algorithm}
+\usepackage{algorithmic}
+%\usepackage{algpseudocode}
+\usepackage{stmaryrd}
+\usepackage{enumitem}
+
+\usepackage{amssymb} %maths
+\usepackage{amsmath} %maths
+\usepackage{amsthm}
+\usepackage{bm}
+
+\usepackage{color}
+\usepackage{xcolor}
+
+\usepackage{subfigure}
+\usepackage{hyperref}
+%
+
+%\usepackage[ngerman]{babel}
+\usepackage[ansinew]{inputenc}
+\usepackage[T1]{fontenc}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{defn}{Definition}
+\newtheorem{ex}{Example}
+\newtheorem{remark}{Remark}
+\usepackage{float}
+\usepackage{bbm}
+\usepackage{cleveref}
+
+
+% Für eigene, zusätzliche Kommentare. Aktivierung der zweiten Version 
+% blendet die Kommentare aus. 
+%\newcommand{\mycomment}[1]{\item[{\bf ADD}] #1}
+\newcommand{\mycomment}[1]{}
+
+\newcommand{\topic}[1]{{\bf #1}\nopagebreak\\}
+\newcounter{xxx}[section]
+\newcommand{\xitem}{%
+\refstepcounter{xxx} 
+\item[(\arabic{section}.\arabic{xxx})]
+}
+\newcommand{\fromto}{\longrightarrow}
+
+\newcommand{\acomment}[1]{\hfill $\rhd$ {\footnotesize #1}}
+
+\newcommand{\mem}[1]{\textbf{#1}}
+\newcommand{\kref}[1]{(\ref{#1})}
+\newcommand{\xref}[1]{(\arabic{section}.\ref{#1})}
+\newcommand{\with}{\, | \,}
+\newcommand{\given}{\, | \,}
+\newcommand{\sothat}{\, : \,}
+\newcommand{\defi}{\stackrel{\on{df}}{=}}
+\newcommand{\set}[1]{\mathcal{#1}}
+\newcommand{\on}{\operatorname}
+\newcommand{\Prob}{\mathbf{P}}
+\renewcommand{\vec}[1]{\boldsymbol{#1}}
+\newcommand{\argmin}{\operatorname*{\arg\,\min}}
+\newcommand{\argmax}{\operatorname*{\arg\,\max}}
+
+\renewcommand{\baselinestretch}{1.2}
+%\renewcommand{\familydefault}{cmss}
+
+\newcommand{\bIs}{\vspace*{-7mm}\begin{list}{$-$}%
+{\leftmargin0.8cm \labelsep0.2cm \itemsep0cm \parsep0.2cm}\setlength{\rightskip}{0pt plus 1fil}}
+\newcommand{\eIs}{\end{list}}
+
+\input{notation}
+
+
+\begin{document}
+
+
+
+\vspace*{3cm} \thispagestyle{empty}
+\begin{center}
+%\large \bf{Lecture notes for the course}\\[0.3cm]
+\Large Lecture notes for the course\\ [0.3cm]
+\LARGE Optimization for Machine Learning  \\[0.4cm]
+%\large  
+\Large held in the summer semester 2023
+
+\vspace{1cm}
+
+by \\ \vspace{1cm}
+
+Dr.~Viktor Bengs\\
+
+\Large Artificial Intelligence and Machine Learning Group\\
+Institute of Informatics\\
+LMU Munich
+
+\vspace{2cm}
+
+\vfill
+
+\normalsize (Status: \today)
+
+\vspace{1cm}
+
+
+\end{center}
+
+\newpage
+
+\vspace*{3cm} \thispagestyle{empty}
+%\begin{center}
+	%\large \bf{Lecture notes for the course}\\[0.3cm]
+%	{\large \noindent \emph{Acknowledgments.} These notes were improved thanks to the careful reading and comments of Timo Kaufmann and Björn Haddenhorst. All remaining errors are solely \textbf{my} fault.} \bigskip
+	
+	{\large \noindent These lecture notes will be continuously updated and extended during the semester.  In case you find any typos or suchlike, please do not hesitate to drop me a mail: \href{mailto:viktor.bengs@lmu.de}{viktor.bengs@lmu.de}}
+
+	\vfill
+
+%\end{center}
+
+
+\vspace*{2cm}
+
+%{\Large\bf Outline of the lecture}
+\tableofcontents
+
+ 
+ 
+ 
+\newpage
+\thispagestyle{empty}
+%{
+\noindent \Large \textbf{Recommended Literature:}
+\normalsize
+\medskip
+
+\noindent
+
+
+\paragraph{Convex Optimization}
+
+\begin{itemize}
+%	
+	\item Yurii Nesterov. Introductory lectures on convex optimization: A basic course. Vol. 87. Springer Science \& Business Media, 2003.
+%	
+	\item Stephen Boyd and Lieven Vandenberghe. Convex Optimization. Cambridge University Press. 2004.
+%	
+	\item[] \href{https://web.stanford.edu/~boyd/cvxbook/}{Website.}
+%	
+	\item Dimitri Bertsekas. Convex Optimization Algorithms. Athena Scientific, 2015.
+	\item[] \href{http://www.athenasc.com/convexalg.html}{Website.}
+%	
+%	\item Yurii Nesterov and Arkadii Nemirovskii. Interior-Point Polynomial Algorithms in Convex Programming. SIAM. 1994.
+%	
+	\item Sebastien Bubeck. Convex Optimization: Algorithms and Complexity. Foundations and Trends in Machine Learning, 8(3-4), 231-357. 2015.
+%	
+\end{itemize}
+
+\paragraph{Optimization Methods + Implementation}
+
+\begin{itemize}
+%	
+	\item Mykel J.\ Kochenderfer and Tim A. Wheeler. Algorithms for Optimization. MIT Press, 2019.
+	\item[] \href{https://algorithmsbook.com/optimization/}{Website.}
+%	
+\end{itemize}
+
+\paragraph{Optimization for Machine Learning}
+
+\begin{itemize}
+%	
+	\item Suvrit Sra, Sebastian Nowozin, Stephen Wright (eds). Optimization for Machine Learning. MIT Press. 2011
+	
+	\item Guanghui Lan. Lectures on Optimization Methods for Machine Learning. 2019.
+	
+	\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+	
+	\item Elad Hazan. Lectures Notes: Optimization for Machine Learning. arXiv preprint arXiv:1909.03550, 2019.
+	
+	\item Shiliang Sun, Zehui  Cao,  Han Zhu, and Jing Zhao. A Survey of Optimization Methods from a Machine Learning Perspective. IEEE transactions on cybernetics 50.8 (2019): 3668-3681. 2019.
+%	
+	\item  Benyamin Ghojogh, Ali Ghodsi, Fakhri Karray and Mark Crowley. KKT Conditions, First-Order and Second-Order Optimization, and Distributed Optimization: Tutorial and Survey. arXiv preprint arXiv:2110.01858, 2021.
+\end{itemize}
+
+%\paragraph{Nonlinear programming}
+%
+%\begin{itemize}
+%%	
+%	\item Dimitri Bertsekas. Nonlinear programming. Athena Scientific. 3rd Edition. 2016
+%	
+%	\item Boris Polyak. Introduction to Optimization. Optimization Software. 1987
+%	
+%	\item Jorge Nocedal, Stephen J. Wright. Numerical optimization.
+%%	
+%\end{itemize}
+
+\paragraph{Convex Analysis}
+
+\begin{itemize}
+%	
+	\item Jean-Baptiste Hiriart-Urruty, Claude Lemar\'echal. Fundamentals of Convex Analysis. Springer. 2004.
+	
+	\item R. Tyrrell Rockafellar. Convex Analysis. Princeton University Press. 1970.
+	
+	\item Jonathan Borwein and Adrian Lewis. Convex Analysis and Nonlinear Optimization. Canadian Mathematical Society. 2006.
+%	
+\end{itemize}
+
+\paragraph{Mathematical Basics}
+
+\begin{itemize}
+%	
+	\item Marc Peter Deisenroth, A. Aldo Faisal, and Cheng Soon Ong. Mathematics for Machine Learning. Cambridge University Press, 2020.
+%
+	\item Jean Gallier and Jocelyn Quaintance. Algebra, Topology, Differential Calculus, and Optimization Theory For Computer Science and Machine Learning. 2019.
+%	
+	\item Roger Horn and Charles Johnson. Topics in matrix analysis. Cambridge University Press. 2011.
+%	
+%	
+\end{itemize}
+
+
+\paragraph{Statistics and Machine Learning in Python}
+
+\begin{itemize}
+%	
+	\item Edouard Duchesnay,  Tommy Lofstedt, and Feki Younes. Statistics and Machine Learning in Python. 2020.
+%	
+	\item [] \href{https://duchesnay.github.io/pystatsml/}{Website.}
+%
+\end{itemize}
+
+\paragraph{Coordinate Descent}
+
+\begin{itemize}
+	%	
+	\item Stephen J.\ Wright. Coordinate descent algorithms. Mathematical Programming. 151 (1): 3--34. 2015.
+	%
+\end{itemize}
+
+
+\newpage
+\thispagestyle{empty}
+
+\chapter{Introduction}
+ 
+\setcounter{page}{1}
+
+
+
+\input{Part_intro/introduction}
+
+\chapter{Theory of Convex Functions}  \label{chap:theory-convex}
+
+
+\input{Part_convex/convex_basics}
+
+\chapter{First-order Methods} \label{chap:first-order-methods}
+
+
+\input{Part_first_order_methods/intro}
+
+\section{(Sub-)Gradient Descent}
+
+
+\input{Part_first_order_methods/gradient_descent}
+
+%
+%Later on, we will see that gradient descent can be shown to converge to locally (and, on occasion, globally!) minimal points as well.
+
+
+\section{Projected Gradient Descent} \label{sec:projected_proximal_gradient_descent}
+
+\input{Part_first_order_methods/projected_gradient_descent}
+
+\section{Conditional Gradient Method (Frank-Wolfe algorithm)}
+
+\input{Part_first_order_methods/franke_wolfe}
+
+\section{Gradient Descent with Momentum}
+
+\input{Part_first_order_methods/momentum}
+
+\section{Adaptive Learning Rate Methods} \label{sec:adaptive_step_sizes}
+
+\input{Part_first_order_methods/adaptive}
+
+
+
+% Structural things
+\section{Coordinate Descent}
+
+\input{Part_first_order_methods/coordinate_descent}
+
+
+\section{Proximal Gradient Descent} \label{sec:prox-gradient-descent}
+
+\input{Part_first_order_methods/proximal_gradient_descent}
+%
+
+
+%
+\section{Stochastic Gradients}
+
+\input{Part_first_order_methods/stochastic_variants}
+% 
+% Stochastic Franke-Wolfe does not work
+
+%
+
+
+%
+%\section{Summary}
+%
+%In this chapter, we considered the commonly used class of optimization algorithms called \emph{first-order methods} that are to a large extent based on the idea of gradient descent and all have in common that they need to compute in one way or the other the gradient of the objective function at some specific point.
+%%
+%These include:
+%%
+%\begin{itemize}
+%%	
+%	\item Subgradient descent: In some cases the objective function might not be differentiable (e.g., if the absolute value is involved), so the gradient is not well-defined. However, we introduced a relaxed notion of a gradient, namely the sub-gradient, that can be used as a substitute for the gradient.
+%%
+%	\item Projected gradient descent: As it might happen that we leave the search space $\Theta$ with the gradient descent update, we introduced the natural fix of projecting (using Euclidean projection) the current iteration onto $\Theta,$ which corresponds to the projected gradient descent. 
+%%	
+
+%%	
+%	\item Momentum optimization: A variation of gradient descent that uses a moving average of the gradients to determine the direction of the update. 
+%%	This can help the optimization process converge more quickly and smoothly.
+%%	
+%	\item Adagrad: A method that adapts the learning rate to the unknown parameters, allowing for a more efficient optimization process.
+%%	
+%%	
+%	\item Adam (Adaptive Moment Estimation): A method that combines elements of Momentum optimization and Adagrad to provide both the benefits of faster convergence and the ability to handle sparse gradients.
+%%
+%	\item Hypergradient desent which applies gradient descent to optimizing the step size choice of an underlying gradient descent-based method.
+%%
+%	\item Coordinate descent:
+%%
+%	\item Proximal gradient descent: In the case where the objective function is additivily decomposable into a number of functions (we considered only the case of two functions), we provided a variant of gradient descent that tries to stay close to the gradient descent update for the functions that are ``nice'', while simultaneously trying to minimize the not so ``nice'' functions directly.
+%%
+%%
+%	\item Stochastic gradient descent (SGD): This is an optimization method that updates the parameters after evaluating each training example, making it more computationally efficient than batch gradient descent, which updates the parameters after evaluating the entire dataset.
+%%	
+%\end{itemize}
+%%
+%For the case that we might leave the search space $\Theta,$ we introduced the natural fix of projecting (using Euclidean projection) the current iteration onto $\Theta.$ 
+%%
+%We discussed this in detail only for the gradient descent, but this projection step can be applied for any of the variants above.
+%%
+%However, as the projection might be computationally costly, we considered as an alternative the conditional gradient method that does not follow the idea of gradient descent, but rather uses a first-order Taylor approximation\footnote{Of course, the gradient is present in the first-order Taylor approximation but still the approach differs from the very idea of going into the gradient direction.} at the current iteration to find a potentially good direction without computing a projection.
+%%
+
+\chapter{Second-order Methods} \label{chap:higher-order-methods}
+
+
+\input{Part_second_order_methods/intro}
+
+
+\section{Newton-Raphson Method}
+
+
+\input{Part_second_order_methods/newton_raphson}
+
+ \section{Newton's Method for Optimization}
+ 
+ 
+ \input{Part_second_order_methods/newton_optim}
+
+
+\section{Quasi-Newton Methods}
+
+\input{Part_second_order_methods/quasi_newton}
+
+%
+%Higher-order methods have several advantages over first-order methods. For example, they can converge faster and to a better solution, especially for optimization problems with a strongly convex objective function. Furthermore, higher-order methods can be more robust in the presence of noise and are better suited for optimization problems with a large number of parameters.
+%
+%Some common higher-order methods for optimization include Newton's method, BFGS, and L-BFGS. These methods have been applied to a wide range of optimization problems, including non-linear least squares, logistic regression, and neural network training.
+%
+%In practice, higher-order methods are often used in combination with first-order methods, such as gradient descent, to create hybrid optimization algorithms that combine the advantages of both methods. For example, the conjugate gradient method is a hybrid optimization algorithm that combines the advantages of gradient descent and Newton's method.
+%
+%Overall, higher-order methods for optimization are a valuable tool for solving complex optimization problems, and their use has contributed to many advances in machine learning, data science, and engineering.
+%
+%\section{Newton's Method}
+%
+%\section{Conjugate Gradient Method}
+%
+%
+%\section{Stochastic Quasi-Newton Method}
+%
+%\section{Higher-order Methods for Optimization of Neural Networks}
+
+
+%\chapter{Expectation-Maximization and Alternating Minimization Algorithm} \label{chap:EM-AM}
+%
+%The Expectation-Maximization (EM) algorithm is a popular method for finding maximum likelihood estimates in probabilistic models with latent variables. Latent variables are variables that are not directly observed but are inferred based on the observed data.
+%
+%The EM algorithm consists of two steps: the expectation step and the maximization step. In the expectation step, the algorithm computes the expected value of the complete data likelihood given the observed data and the current parameter estimates. In the maximization step, the algorithm updates the parameter estimates by maximizing the expected complete data likelihood. These two steps are repeated until convergence, resulting in a maximum likelihood estimate of the parameters.
+%
+%The EM algorithm is particularly useful when the complete data likelihood is difficult to compute or is intractable, as it allows the estimation of parameters by maximizing a lower bound on the likelihood. This makes the EM algorithm a powerful tool for solving complex optimization problems that arise in many applications, such as image processing, natural language processing, and bioinformatics.
+%
+%In practice, the EM algorithm is often used in combination with other methods, such as gradient-based optimization and Bayesian inference, to create more robust and efficient algorithms for finding maximum likelihood estimates. Additionally, the EM algorithm is flexible and can be applied to a wide range of probabilistic models, including Gaussian mixture models, hidden Markov models, and latent Dirichlet allocation.
+%
+%Overall, the EM algorithm is a valuable tool for machine learning and data analysis, and its use has contributed to many advances in these fields.
+%
+%
+%See Moritz Chapter 19
+%
+
+%
+%\chapter{Optimization for Neural Networks} \label{chap:neural-nets}
+%
+%Neural networks are highly complex and non-linear models that have shown impressive results in practical applications of machine learning.
+%%
+%However, finding the optimal set of parameters of a neural is a challenging task due to their high complexity.
+%
+%A variety of optimization algorithms can be used to solve the optimization problem for neural networks, including the methods considered in \cref{chap:first-order-methods} such as gradient descent, stochastic gradient descent, and Adam. 
+%%
+%In addition, there are optimization algorithms that are specifically designed for neural networks, such as RProp and Adadelta. 
+%%
+%These algorithms can be faster and more effective than traditional optimization algorithms, particularly for large and complex neural networks.
+%
+%It is important to choose the right optimization algorithm for a given neural network, as this can have a significant impact on the performance and efficiency of the model. The choice of optimization algorithm will depend on the specific problem, the characteristics of the data, and the architecture of the neural network.
+%
+%In addition to the choice of optimization algorithm, it is also important to consider other aspects of the optimization process, such as the initialization of the parameters, the use of regularization, and the choice of learning rate. These factors can all impact the performance of the optimization process and the resulting model.
+%
+%TODO: Include "Automatic Differentiation"
+%
+
+%\chapter{Optimization in Reinforcement Learning} \label{chap:neural-nets}
+
+%
+%\chapter{Evolutionary Algorithms} \label{chap:evolutionary-algos}
+%
+%
+%Evolutionary algorithms are a class of optimization methods that are inspired by the process of natural evolution. They are commonly used in machine learning to find the optimal set of parameters for a model.
+%
+%In an evolutionary algorithm, a population of candidate solutions is randomly generated, and the solutions are then modified and recombined over several generations to produce new and improved solutions. The fitness of each solution is evaluated using a fitness function, and the best solutions are selected for the next generation. This process is repeated until a satisfactory solution is found or a stopping criterion is met.
+%
+%Evolutionary algorithms can be applied to a wide range of optimization problems, including those in machine learning. They are particularly well-suited for problems where the objective function is complex, non-linear, or non-differentiable, and where the search space is large. However, evolutionary algorithms can be computationally expensive and may require many generations to converge, making them less efficient than other optimization methods such as gradient descent in some cases.
+%
+%Overall, evolutionary algorithms are a useful optimization method for machine learning, and they can provide good results for certain types of problems. However, their use may be limited by their computational cost and the difficulty in choosing an appropriate fitness function.
+%
+%\chapter{Bayesian Optimization} \label{chap:Bayes-optim}
+%
+%Bayesian Optimization is a probabilistic model-based optimization technique that is commonly used in machine learning. It aims to find the global optimum of an unknown and possibly noisy function in a computationally efficient manner.
+%
+%In Bayesian Optimization, a probabilistic model is used to model the objective function, and the model is updated after each function evaluation. The model is then used to guide the search for the optimum by selecting the next set of points to evaluate. The process continues until a satisfactory solution is found or a stopping criterion is met.
+%
+%One of the key advantages of Bayesian Optimization is its ability to balance exploration and exploitation. It explores the search space by evaluating points that are uncertain in the model and exploits the information in the model to focus on areas of high potential. This results in a more efficient optimization process than a simple grid search or random search.
+%
+%Bayesian Optimization is commonly used in machine learning for hyperparameter tuning, where the objective function is the performance of a model on a validation set, and the parameters being optimized are the hyperparameters of the model. It is also used for optimizing other types of functions, such as the acquisition function in Bayesian optimization for reinforcement learning.
+%
+%Overall, Bayesian Optimization is a powerful and effective optimization method for machine learning, particularly when dealing with complex and high-dimensional optimization problems. Its ability to balance exploration and exploitation, combined with its ability to model the objective function, makes it a valuable tool for many types of optimization problems.
+%
+%%\chapter{Constrained Optimization} \label{chap:constrained-optim}
+%%
+%%Constrained optimization is a type of optimization problem where there are constraints on the feasible solutions. These constraints can take many forms, including bounds on the variables, non-linear equalities or inequalities, and limits on the resources used by the solution.
+%%
+%%The goal of constrained optimization is to find the best solution that satisfies the constraints while optimizing the objective function. This is a challenging problem, as the constraints can limit the space of feasible solutions and make it difficult to find the optimal solution.
+%%
+%%Many optimization algorithms can be used to solve constrained optimization problems, including gradient-based methods, evolutionary algorithms, and interior-point methods. In gradient-based methods, the gradient of the objective function is used to guide the search for the optimal solution, while taking into account the constraints. In evolutionary algorithms, the optimization is performed by evolving a population of solutions, with the best solutions being selected to produce offspring. In interior-point methods, the optimization problem is reformulated as a sequence of sub-problems, which are solved using a combination of linear algebra and numerical optimization techniques.
+%%
+%%Constrained optimization is an important area of optimization, as many real-world optimization problems are subject to constraints. For example, in finance, there may be constraints on the investments that can be made, such as limits on the amount of risk that can be taken. In engineering design, there may be constraints on the materials that can be used, or on the size and weight of the design.
+%%
+%%In practice, constrained optimization is used in a wide range of applications, including portfolio optimization, engineering design, and resource allocation. The ability to handle constraints makes constrained optimization a powerful tool for addressing real-world optimization problems, where there is often a need to balance conflicting objectives and constraints.
+%
+%\chapter{Multi-Objective Optimization} \label{chap:multi-objective-optim}
+%
+%Multi-objective optimization is a type of optimization problem where there are multiple conflicting objectives to be optimized simultaneously. Unlike traditional optimization problems, where there is a single objective to be minimized or maximized, multi-objective optimization problems have multiple conflicting objectives that cannot be optimized simultaneously.
+%
+%For example, in a multi-objective optimization problem for a self-driving car, the objectives might include minimizing the driving time, maximizing fuel efficiency, and ensuring passenger comfort. These objectives may be conflicting, as minimizing the driving time may require the car to drive faster, which in turn may increase fuel consumption and reduce passenger comfort.
+%
+%The goal of multi-objective optimization is to find a set of solutions, known as the Pareto front, which represent a trade-off between the conflicting objectives. The solutions on the Pareto front are those that are not dominated by any other solutions, meaning that there is no solution that is better in all objectives.
+%
+%Multi-objective optimization is a challenging problem, as it requires balancing multiple conflicting objectives and finding a set of solutions that represent the trade-off between the objectives. Many optimization algorithms can be used to solve multi-objective optimization problems, including evolutionary algorithms, gradient-based methods, and Bayesian optimization.
+%
+%In practice, multi-objective optimization is used in a wide range of applications, including engineering design, portfolio optimization, and resource allocation. The ability to handle multiple conflicting objectives makes multi-objective optimization a powerful tool for addressing real-world optimization problems, where there is often a need to balance multiple objectives.
+
+\appendix
+
+%\chapter{Notation}
+%
+%\input{Appendix/notation_statement}
+
+%\chapter{Exercises}
+
+%\input{Appendix/appendix_questions}
+
+%\chapter{List of Keywords}
+%
+%\input{Appendix/appendix_keywords}
+%
+\chapter{Mathematical Foundations}
+%
+
+\section{Asymptotic Notation}
+\input{Appendix/appendix_landau_symbols}
+
+
+%
+\section{Linear Algebra and Geometry}\label{app_sec_lin_alg_geom}
+\input{Appendix/appendix_chapter2}
+%
+
+%
+%\section{Bayesian Modeling} \label{app_sec_bayes_modeling}
+%\input{Appendix/appendix_chapter_bayes_modeling}
+%
+\section{Multivariate Differentiation}
+\input{Appendix/appendix_chapter4}
+
+\section{Taylor Expansion} \label{appendix:taylor}
+\input{Appendix/appendix_taylor_expansion}
+%
+\section{Lagrange Multiplier}
+\input{Appendix/appendix_chapter5}
+
+ \section{Probability Theory} \label{sec_prob_theory}
+\input{Appendix/appendix_chapter3}
+
+%
+%
+%\section{Auxiliary Inequalities} \label{app_sec_aux_ineq}
+%\input{Appendix/appendix_chapter1}
+%
+%\section{Advanced Probability Theory}
+%\input{Appendix/appendix_chapter_martingales}
+
+\end{document}
+
+

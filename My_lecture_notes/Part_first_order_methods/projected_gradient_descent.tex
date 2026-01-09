@@ -1,0 +1,196 @@
+
+As already mentioned after the vanilla analysis of the gradient descent for convex functions (see Section \ref{subsec:gd_vanilla_analysis}), it might happen that the gradient update in \eqref{def_gradient_descent} can take us outside the search space $\Theta.$
+%
+Therefore, the question naturally arises as to how we can ensure that the update remains within $\Theta?$
+%
+The arguably most natural approach is to ``project''  each iterate back onto the domain $\Theta$. 
+%
+As it turns out, our vanilla analysis in Section \ref{subsec:gd_vanilla_analysis} stays almost the same thanks to the Pythagorean theorem.
+
+
+\subsection{Projections}
+%
+We recall the (Euclidean) projection operation onto a  set, which is defined as the closest point (in terms of the Euclidean distance) inside the set to a given point.
+%
+\begin{defn}[Projection]
+	%	
+	The (Euclidean) \emph{projection} of a point $\thetab$ onto a set $\Theta$ is defined as 
+	%	
+	$$	\Pi_\Theta(\thetab) = \argmin_{\thetab' \in \Theta} \norm{ \thetab - \thetab'}.	$$
+	%	
+\end{defn}
+%
+Note that this projection is also called the linear projection, as the optimization problem is equivalent to find a projection matrix\footnote{A matrix is called a projection matrix if it satisfies $P^2 =P.$} $P \in \R^{d \times d}$ such that $\Pi_\Theta(\thetab) = P \thetab.$
+%
+It is left as an exercise to verify that the projection of a given point over a compact convex set always exists and is unique\footnote{The squared distance function $g(\thetab) = \norm{ \thetab - \thetab'}^2$ is strongly convex, and hence, a unique minimum over the nonempty closed and convex set $\Theta$ exists.}.
+
+\emph{\textbf{Example:}} Let $\Theta = \{ \thetab \in \R^d \, | \, \norm{\thetab} \leq B  \}$ be the Euclidean ball with radius $B>0.$ Then,
+%
+$$  \Pi_\Theta(\thetab) = \begin{cases}
+	% 	
+	\thetab, & \norm{\thetab}\leq B, \\
+	% 	
+	\frac{B \thetab}{\norm{\thetab}}, & \mbox{else.}
+	%	
+\end{cases}  $$
+%
+
+The search space is not always a ``nice'' subset in the sense that the projection can be given in a closed form, as in the previous example.
+%
+In such cases, the projection might has to be calculated or approximated, which can be a computationally expensive undertaking depending on the characterization of $\Theta$.
+%
+As a matter of fact, computing the projection may be computationally even the hardest part of the problem in the worst case.
+%
+However, in some specific cases, projections can be computed very efficiently in near-linear time. 
+%
+Moreover, projections can be computed in polynomial time if for the search space $\Theta$ a so-called membership oracle can be defined, i.e., a procedure that can efficiently decide whether a given $\thetab$ belongs to $\Theta$ or not. 
+%
+For the time being, we postpone further discussion of the computational cost of projections and optimization algorithms that avoid them altogether until the next section. 
+
+
+\subsection{The Algorithm}
+
+The projected gradient descent algorithm is simply introducing a projection step into the (plain) gradient descent algorithm:
+%
+\begin{align} \label{def_projected_gradient_descent}
+	%	
+	\begin{split}
+		%		
+		\tilde{\thetab}_{t+1} &= \thetab_{t} - \gamma_t \nabla f(\thetab_{t}), \\
+		%		
+		\thetab_{t+1} &= \Pi_\Theta(\tilde{\thetab}_{t+1}).
+		%		
+	\end{split}
+	%	
+\end{align}
+%
+Thus, the only difference to the iteration in \eqref{def_gradient_descent} is that after each iteration, we perhaps project the obtained iterate $\tilde{\thetab}_{t+1}$ back to $\Theta.$
+%
+Of course, in the unconstrained case, i.e., $\Theta = \R^d,$ the projected gradient descent algorithm coincides with the gradient descent algorithm we have seen before.
+%
+
+% TODO: EXAMPLE
+%\textbf{\emph{Example:}} Consider the univariate function $f(\thetab) = \thetab^2 + 5 \cdot \sin(\thetab),$ which we want to minimize (see Figure \ref{fig:gradient-descent}). 
+%%
+%Let us choose as the starting point $\thetab_0 = 10$ and for the step size a constant step size of $\gamma_t = 0.25.$
+%%
+%The gradient of $f$ is $\nabla f(\thetab) = 2 \thetab + 5 \cdot \cos(\thetab),$ so we get for the first five iterations:
+%%
+%\begin{align*}
+%	%	
+%	\thetab_1 &= \thetab_0 - 0.25 \cdot ( 2 \thetab_0 + 5 \cdot \cos(\thetab_0) ) = 6.048839 \\
+%	%	
+%	\thetab_2 &= \thetab_1 - 0.25 \cdot ( 2 \thetab_1 + 5 \cdot \cos(\thetab_1) ) = 1.808587 \\
+%	%	
+%	\thetab_3 &= \thetab_2 - 0.25 \cdot ( 2 \thetab_2 + 5 \cdot \cos(\thetab_2) ) = 1.198738  \\
+%	%	
+%	\thetab_4 &= \thetab_3 - 0.25 \cdot ( 2 \thetab_3 + 5 \cdot \cos(\thetab_3) ) = 0.1449518  \\
+%	%	
+%	\thetab_5 &= \thetab_4 - 0.25 \cdot ( 2 \thetab_4 + 5 \cdot \cos(\thetab_4) ) = -1.164415 
+%	%	
+%\end{align*}
+%%
+%This is already pretty close to the minimum of $f$ which is approximately at $-1.110511$. \\ 
+
+
+The theoretical analysis of the projected gradient descent algorithm's average error works pretty much the same as for the plain variant, if we take the following into account:
+
+\begin{minipage}{0.5\textwidth}
+%
+\begin{theorem} [Pythagorean theorem]
+	%	
+	Let $\Theta \subset \R^d$ be closed and convex, then for any $\thetab \in \Theta$ and any $\thetab' \in \R^d$ it holds that
+	%	
+	\begin{align*}
+		%		
+		\norm{\Pi_\Theta(\thetab')  - \thetab} \leq \norm{\thetab' - \thetab}.
+		%		
+	\end{align*}
+	%	
+\end{theorem}
+%
+\noindent That is, the projection of $\thetab'$ onto a convex set containing $\thetab$ is closer to $\thetab$ than $\thetab'$ itself. 
+ 
+\end{minipage}
+\begin{minipage}{0.4\textwidth}
+%				
+%\begin{figure} [ht]
+	\centering
+	\includegraphics[width=2.0\linewidth]{Pictures/pythagorean_theorem} 
+%\end{figure}
+%				
+\end{minipage}
+
+
+%
+With this, 
+%
+\begin{align} \label{ineq_pythagoras}
+	%	
+	\norm{\thetab_{t+1}  - \thetab^*} =	\norm{\Pi_\Theta(\tilde\thetab_{t+1})  - \thetab^*} \leq \norm{\tilde \thetab_{t+1} - \thetab^*}.
+	%	
+\end{align}
+%
+Thus, we can adapt the first step of the analysis as follows:
+
+First, note that \eqref{def_projected_gradient_descent} implies that
+% With this observe:
+%
+\begin{align} \label{gradient_in_PGD}
+	%	
+	\nabla f(\thetab_{t}) = \frac{\tilde \thetab_{t+1} - \thetab_{t}}{\gamma_t } ,
+	%	
+\end{align}
+%
+so that 
+%
+\begin{align*}
+	%	
+	f(\thetab_t)  - f(\thetab^*) 
+	%	
+	&\leq (\nabla f(\thetab_t))^\top (\thetab_t - \thetab^*) \\
+	%	
+	&=   \frac{(\tilde\thetab_{t+1} - \thetab_{t})^\top}{\gamma_t } (\thetab_t - \thetab^*) \tag{Using  \eqref{gradient_in_GD}} \\
+	%	
+	&=   \frac{    \norm{\tilde \thetab_{t+1} - \thetab_{t}}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\tilde\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }   \tag{Theorem \ref{theorem_fundamental_theorem_of_optim} with $\x \leftarrow \thetab_{t+1} - \thetab_{t}$ and $\y \leftarrow \thetab_t - \thetab^*$} \\
+	%	
+	&=  \frac{    \norm{ \gamma_t \, \nabla f(\thetab_{t})}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\tilde\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  \tag{Using \eqref{gradient_in_GD}}\\
+	%	
+	&\leq  \frac{    \norm{ \gamma_t \, \nabla f(\thetab_{t})}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  \tag{Using \eqref{ineq_pythagoras}}\\
+	%	
+	&=     \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \frac{\norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t } .
+	%	
+\end{align*}
+%
+In order to obtain a bound on the average error of the projected gradient descent algorithm we proceed similarly as before.
+%
+In particular, all average error bounds we saw in the table in Section \ref{subsec:smoother_funtions_gd} for the different properties of $f$ are still valid.
+%The rest stays the same.
+
+\begin{remark}
+	%	
+	It is worth noting that a more general version of the Pythagorean theorem exists. The theorem presented above and the definitions of projections are applicable not only to Euclidean norms but also to projections based on other distance measures that even do not have to be norms. 
+	%	
+\end{remark}
+%
+\begin{remark}
+	%	
+	Moreover, we can easily combine the projected gradient descent algorithm with the subgradient descent algorithm:
+	%	
+	\begin{align} \label{def_projected_subgradient_descent}
+		%	
+		\begin{split}
+			%		
+			\z_t &\in \subg(f(\thetab_t)), \\
+			%		 
+			\tilde{\thetab}_{t+1} &= \thetab_{t} - \gamma_t \z_t, \\
+			%		
+			\thetab_{t+1} &= \Pi_\Theta(\tilde{\thetab}_{t+1}).
+			%		
+		\end{split}
+		%	
+	\end{align}
+	%	
+	The analysis for this projected subgradient descent algorithm is again quite similar to the ones we had before.
+	%	
+\end{remark}

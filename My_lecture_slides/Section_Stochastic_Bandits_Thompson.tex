@@ -1,0 +1,811 @@
+
+
+%\addtocounter{framenumber}{+76}
+
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ Revision: Bayesian Modeling }}}
+\end{frame}
+
+\begin{frame}
+	
+	\frametitle{Revision: Bayesian Modeling}
+	%
+	\footnotesize
+	%	
+	%
+	\begin{itemize}
+		%	
+		\item  The \emph{Bayesian modeling approach} includes the following main components:
+		%		
+		\begin{itemize}
+			%				
+			\pause \item \emph{Data.} There is a set $\D$ of available data, for which one would like to make some statements about a model giving rise to these observations.
+			%				
+			\pause \item \emph{Likelihood (model).} For the available data there is a family of possible models in form of parametric probability distributions $(P_\theta)_{\theta \in \Theta},$ where $\Theta$ is the admissible parameter space.
+			%				
+			\pause \item [$\Rightarrow$] This serves to describe the possible mechanism giving rise to the data $\D$ by assigning a particular value ($P_\theta(\D)$) to the parameter of interest $\theta$.
+			%				
+			\pause \item \emph{Prior distribution.} A distribution $\pi$ on $\Theta,$ which is representing the prior beliefs about the parameters $\theta.$ 
+			%				
+			\pause \item [$\Rightarrow$] If $\pi(\tilde \theta)$ takes a high value, we have a strong (a priori) belief that $\tilde \theta$ or rather $P_{\tilde \theta}$ is a reasonable model for the data $\D.$
+			%				
+			\pause \item \emph{Posterior distribution.} After observing the data  $\D,$  one updates the belief about a parameter $\theta  \in \Theta$ by means of Bayes' rule:\\
+			%				
+			\begin{center}
+				{\footnotesize$		P(\theta|\D) = \frac{P_\theta(\D)  \pi(\theta)}{  \int_{\theta' \in \Theta} P_{\theta'}(\D)  \pi(\theta') \, d\theta'  }.	$}
+			\end{center}
+			%		
+			\item[]
+			\item[]
+			\item[]		
+			
+		\end{itemize}
+	\end{itemize}
+	%
+	%
+\end{frame}
+
+\begin{frame}
+	
+	\frametitle{Revision: Bayesian Modeling}
+	%
+	\footnotesize
+	%	
+	%
+	\begin{itemize}
+		%	
+		%
+		\small
+		%
+		  \item The posterior distribution $		P(\theta|\D) = \frac{P_\theta(\D)  \pi(\theta)}{  \int_{\theta' \in \Theta} P_{\theta'}(\D)  \pi(\theta') \, d\theta'  }	$ has in particular the form:\\
+		%			
+		\begin{center}
+			{\footnotesize $		\mbox{posterior belief for } \theta = \frac{	\mbox{likelihood of the data under } \theta  \, \cdot 	\, \mbox{prior belief for }\theta }{  \mbox{normalizing constant} 	}$ }
+		\end{center}
+		%
+		  \pause \item Unfortunately, the normalizing constant in the posterior distribution is in general not tractable for arbitrary combinations of priors and likelihoods. 
+		%			
+		  \pause \item However, its complexity can be steered by the choice of suitable prior distributions $\pi$ for the underlying likelihood (model).
+		%			
+		  \pause \item Favorably are so-called \emph{conjugate distributions}, where the prior and the posterior distribution are in the same class of parametric distributions.
+		%			
+		  \pause \item [$\leadsto$] In such cases the prior is called a \emph{conjugate prior.}
+		%			
+		  \pause \item [$\leadsto$] If a conjugate prior is used one can derive a closed analytical form for the posterior distribution which simplifies the update to a large extent.
+		%
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	
+	\frametitle{Revision: Bayesian Modeling}
+	%
+	\footnotesize
+	%	
+	%
+	%\begin{itemize}
+	%	
+	%			 
+	\footnotesize
+	%			
+	%			
+	\begin{itemize}
+		  \pause \item Example: Coin flipping.
+		\begin{itemize}
+			%				
+			  \pause \item 			Suppose the data is $\D=\{x\}$ with $x\in\{0,1\}$ which is encoding the outcome of a biased coin flip (heads is $x=1$ and tails is $x=0$), where the bias is such that an \emph{unknown} probability $\theta^* \in [0,1]$ is given to heads.
+			%				
+			  \pause \item A reasonable model for this scenario is the family of Bernoulli distributions: $P_\theta = \Ber(\theta)$ with parameter space $\Theta=[0,1].$  
+			  \pause Thus, the likelihood of the data $\D$ is \\
+			%				
+			\begin{center}
+				$	P_\theta(\D) = \theta^x (1-\theta)^{1-x}.		$
+			\end{center}
+			%				
+			  \pause \item  With the likelihood decided, one has now to choose a suitable prior distribution $\pi$ for the parameter space $\Theta.$
+			%				
+			  \pause A convenient prior if the likelihood arises from a Bernoulli distribution is the \emph{beta distribution} with parameters $\alpha,\beta>0:$ \\
+			%				
+			%				\begin{center}
+			$$	\Beta(\theta;\alpha,\beta) =  \frac{\theta^{\alpha-1}  (1-\theta)^{\beta-1}}{B(\alpha,\beta)} \ind_{ \theta \in [0,1] },		$$
+			%				\end{center}
+			%				
+			where $B(\alpha,\beta)  = \int_{0}^1 \theta^{\alpha-1} (1-\theta)^{\beta-1} \, d\theta$ is the \emph{beta function.}
+			%				
+		\end{itemize}
+	\end{itemize}
+	%
+	%
+\end{frame}
+
+
+
+\begin{frame}
+
+\frametitle{Revision: Bayesian Modeling}
+%
+\scriptsize
+
+\begin{center}
+	\fbox{  
+		
+		\begin{minipage}{0.9\textwidth}
+			%				\begin{center}
+			\textbf{Reminder}: $ 	\Beta(\theta;\alpha,\beta) =  \frac{\theta^{\alpha-1}  (1-\theta)^{\beta-1}}{B(\alpha,\beta)} \ind_{ \theta \in [0,1] }, \quad	B(\alpha,\beta)  = \int_{0}^1 \theta^{\alpha-1} (1-\theta)^{\beta-1} \, d\theta	$ \\
+			\hphantom{\textbf{Reminder}: }	$P_\theta(\D) = \theta^x (1-\theta)^{1-x}$
+			%				\end{center}
+	\end{minipage}}
+\end{center}
+\footnotesize
+\begin{itemize}
+%			
+%			\small
+			
+			  \pause \item Thus, we use the ($\alpha,\beta$)-Beta distribution for the prior distribution $\pi$ and now compute the posterior distribution:
+%			
+			\begin{center}
+				$	P(\theta|\D) = 	\frac{ P_\theta(\D)  \pi(\theta)}{  \int_{\theta' \in \Theta} P_{\theta'}(\D)  \pi(\theta') \, d\theta'  }.	$
+			\end{center}
+%
+			 \pause We compute the normalizing constant (using $\theta$ instead of $\theta'$ for sake of convenience): 
+%			
+			\begin{align*}
+%			
+				 \int_{\theta \in \Theta} P_{\theta}(\D)  \pi(\theta) \, d\theta    \pause =  \int_{\theta \in \Theta} \frac{\theta^{\alpha+x-1}  (1-\theta)^{\beta-x}}{B(\alpha,\beta)} \, d\theta  \pause = \frac{B(\alpha+x,\beta+1-x)}{B(\alpha,\beta)}.
+%			
+			\end{align*}
+%			
+  			\pause The enumerator is $P_\theta(\D)  \pi(\theta) =  \frac{\theta^{\alpha+x-1}  (1-\theta)^{\beta-x}}{B(\alpha,\beta)},$ \pause so that the posterior is 
+%			
+		 	\begin{align*}
+		 		 P(\theta|\D)    = \frac{ P_\theta(\D)  \pi(\theta)}{  \int_{\theta \in \Theta} P_{\theta}(\D)  \pi(\theta) \, d\theta  }  \pause  = \frac{\theta^{\alpha+x-1}  (1-\theta)^{\beta+1-x-1}}{B(\alpha+x,\beta+1-x)}. 
+		 	\end{align*}
+%
+			  \pause \item [$\Rightarrow$] The posterior distribution is again a beta distribution with parameters $(\alpha+x,\beta+1-x).$
+%	
+				\item[]
+				\item[]
+				\item[]
+\end{itemize}
+		%
+	%
+\end{frame}
+
+
+
+\begin{frame}
+
+\frametitle{Revision: Bayesian Modeling}
+%
+\footnotesize
+%	
+% 
+%			
+%\begin{itemize}
+%			
+			\begin{minipage}{.5\textwidth}
+%				
+%
+			\begin{itemize}
+				  \item [$\square$] Why is the beta distribution a reasonable choice here?
+				%			
+				  \pause \item [$\square$]  If a random variable $X$ is beta distributed with parameters $(\alpha,\beta),$ then 
+				\begin{center}
+					$\E(X) = \frac{\alpha}{\alpha+\beta}.$
+				\end{center}
+				%			
+				  \pause \item [$\square$]  If the coin is flipped many times, say $N$ times, and $S$ is the number of times ''heads'' was observed, while $F=N-S$ is the number of times ''tails'' was observed, \pause then successively updating the posterior distribution after each coin flip leads to a posterior distribution after the $N$ flips, which is beta distributed with parameters $(\alpha+S,\beta+F).$
+				%			
+				
+			\end{itemize}
+%		
+			\end{minipage}
+%			
+			\begin{minipage}{.4\textwidth}
+%				
+				\begin{figure}
+					\centering
+					\includegraphics[width=0.99\linewidth]{Pictures/bayes_modeling_example}
+				\end{figure}
+%				
+			\end{minipage}
+		\begin{itemize}
+			  \pause \item [$\Rightarrow$]  This posterior distribution has an expected value of $\frac{\alpha+S}{\alpha+S + \beta + F} = \frac{\alpha+ S}{\alpha+ \beta + N} \approx \frac{S}{N}$ provided that $\alpha$ and $\beta$ are chosen suitably.
+			%				
+		\end{itemize}
+%
+\end{frame}
+
+\begin{frame} [plain]
+	\centering{ \huge\textbf{Back to \\ \textcolor{hniblue}{\nameref{sec_mab} \\ Part III: Stochastic Bandit Problems}}}
+\end{frame}
+
+\begin{frame}
+ 
+\frametitle{Bayesian Modeling for Stochastic Bandits}
+%
+\small
+%	
+%
+\begin{itemize}
+%	
+  \item \textbf{Question:} How can the Bayesian modeling approach be used in the stochastic bandit problem?
+%
+%
+  \pause \item Recall that in the stochastic bandit setting, for each $j=1,\ldots,n$ it holds that $\l(a_j,z_1), \l(a_j,z_2),  \ldots ,\l(a_j,z_T) $ is iid according to an {\color{red} unknown}  probability distribution $\Pstar_{j}$ for any (unobserved) environmental data sequence $z_1,\ldots,z_T.$
+%
+  \pause \item The Bayesian modeling approach assumes that  $\l(a_j,z_1), \l(a_j,z_2),  \ldots ,\l(a_j,z_T) $ is iid according to a {\color{blue} known parametric}  probability distribution $P_{\thetastar[j]}$ with an  {\color{red} unknown} parameter vector $\thetastar=(\thetastar[1], \ldots, \thetastar[n])^\top \in \Theta,$ where $\Theta \subset \R^n$ is the admissible parameter space.
+%
+%In other words, the underlying problem is an instance of a $(n,\D)$ Bandit class, where 
+%
+  \pause \item  We define the expected value function of the probability distribution $P_{\theta}$ for $\theta \in \Theta:$
+% 
+\begin{center}
+%	
+	$\mu(\theta) := (\E_{P_{\theta[1]}} ,\E_{P_{\theta[2]}}, \ldots, \E_{P_{\theta[n]}})^\top. $
+%
+\end{center}
+%
+  \pause \item [$\Rightarrow$] The expected loss of an action $a_j$ is $\mu_j = \mu(\thetastar) [j]$ and an optimal action has again the smallest expected loss $\mustar=\min_{1\leq i \leq n}\mu_i.$
+%
+%  \pause \item Note that  expected value can be 
+% $P_{\theta[j]}$ is assumed to be known, the expected loss can be computed by 
+%
+\item[]
+\item[]
+\item[]
+\end{itemize}
+%
+%
+\end{frame}
+
+
+
+\begin{frame}
+
+\frametitle{Bayesian Modeling for Stochastic Bandits}
+%
+\footnotesize
+%	
+%
+%
+\begin{itemize}
+%	
+	  \item Note that the available data at time $t$ in the stochastic bandit setting is $\D_t= (I_s,\l(a_{I_s},z_s))_{s=1,\ldots,{t-1}}$ and additionally  the probability distributions of the actions are mutually independent.  
+%	and since in the Bayesian modeling approach the goal is learn as quickly as possible what 
+%
+	  \pause \item The parameter $\thetastar$ is not known, but in the Bayesian modeling approach we are keeping a belief for each possible parameter $\theta$ in the admissible parameter space $\Theta$ in form of a probability distribution (that is the posterior distribution).
+%	
+	  \pause \item Thus, given this belief in form of the posterior distribution $P(\theta|\D_t)$ one could simply choose the action which is minimizing the expected loss with respect to the posterior distribution:  
+%	
+	\pause	$$	I_t^{(\text{na\"ive})} =	\argmin{1\leq i \leq n}  \int_{\theta \in \Theta} \mu(\theta)[i] \, P(\theta|\D_t) \, d\theta.	$$
+%
+%	
+	  \pause \item The term $\int_{\theta \in \Theta} \mu(\theta)[i] \, P(\theta|\D_t) \, d\theta$ is the Bayesian counterpart of $	\hat \mu_{i,t}.$
+%	
+	  \pause \item [$\leadsto$]  The choice 	$I_t^{(\text{na\"ive})}$ focuses entirely on exploitation and triggers no exploration!
+%	 
+	  \pause \item \textbf{Simple solution:} We could use the above choice in a similar way as in \epsgreedy!
+%	
+	  \pause \item \textbf{Question:} Can we take greater advantage of the Bayesian approach?
+%
+\item[]
+\item[]
+\item[]
+\end{itemize}
+%
+%
+\end{frame}
+
+
+
+
+\begin{frame}
+	 
+	\frametitle{Thompson Sampling}
+	%
+	\small
+	%	
+	%
+	\begin{itemize}
+	%	
+		  \item  The Thompson Sampling ($\TS$) algorithm is based on the \emph{probability matching heuristic,} which states that an agent should choose an action according to its probability of being optimal given the available data.
+%		
+		  \pause \item Formally, this means that an action $a_j$ is chosen by $\TS$ in time step $t$ with probability 
+%		
+		\begin{align*}
+%			
+				p_t^{\TS}[j] 
+%				
+				&=   \P\left(	\mu(\theta)[j] = \min_{1\leq i \leq n} 	\mu(\theta)[i]	\, | \, \D_t	\right) \\
+%				
+				  &=    \int_{\theta \in \Theta}  \ind_{ \{	\mu(\theta)[j] = \min_{1\leq i \leq n} 	\mu(\theta)[i]\} }	\, \P(\theta|\D_t) \, d\theta.	
+%			
+		\end{align*}
+%		
+	  \pause \emph{Interpretation:} The probability is high if action $a_j$ is having the smallest expected loss ($\mu(\theta)[j]$) for many $\theta \in \Theta,$ for which the belief is high (that is $\P(\theta|\D_t)$) to be suitable candidates for $\thetastar.$
+	%		
+%	
+	  \pause \item [$\Rightarrow$] The exploration in Thompson Sampling is due to the randomized choice.
+%	
+
+\item[]
+\item[]
+\item[]
+
+
+\end{itemize}
+%
+%
+\end{frame}
+
+
+
+
+\begin{frame}
+
+\frametitle{Thompson Sampling}
+%
+\footnotesize
+%	
+%
+\begin{itemize}
+%	
+	 \item The integral in the probability $p_t^{\TS}[j],$ that is,
+%	
+	$$   \int_{\theta \in \Theta}  \ind_{ \{	\mu(\theta)[j] = \min_{1\leq i \leq n} 	\mu(\theta)[i]\} }	\, \P(\theta|\D_t) \, d\theta$$
+%	
+	is usually not computed, but its functionality is rather simulated by drawing in time step $t$ a random observation $\hat \theta_t=(\hat \theta_t[1],\ldots,\hat \theta_t[n])^\top$ according to the posterior distribution $P(\theta| \D_t)$ and then choosing the action having the lowest expected value function.
+%	
+	  \pause \item Thus, the pseudo-code for Thompson Sampling ($\TS$) is:
+%	
+%			
+\begin{center}
+	\fbox{
+		\parbox{4.5in}{
+			\begin{algorithmic}
+				\tiny
+				%				
+				\STATE {$\TS$}
+				%		
+				\STATE {\textbf{Input} prior distribution $\pi$, likelihood $P_\theta,$ admissible parameter space $\Theta$ }	
+				%	
+				
+				\FOR{time steps $t = 1 \dots, n$}
+				
+				
+				\STATE {  Take action $a_t \in \A,$  obtain  $\l(a_{t},z_t)$, extend $\D_t$ by $(t,\l(a_t,z_t))$ and update the posterior $P(\theta|D_t)$}
+				%				
+				%				\STATE {Set  } 
+				
+				\ENDFOR				
+				%
+				\FOR{time steps $t = n+1 \dots, T$}
+				%		
+				\STATE Sample $\hat \theta=(\hat \theta[1],\ldots,\hat \theta[n])^\top \sim P(\theta| \D_t).$
+				
+				\STATE Set $I_t = \argmin{i}  \mu(\hat \theta)[i] $  and choose $a_{I_t}$
+				
+				
+				\STATE Obtain $\l(a_{I_t},z_t),$ extend $\D_t$ by $(I_t,\l(a_{I_t},z_t))$ and update the posterior $P(\theta|\D_t)$
+				
+				
+				\ENDFOR
+			\end{algorithmic}
+	}}
+\end{center}
+%	
+\end{itemize}
+%
+%
+\end{frame}
+
+
+
+
+\begin{frame}
+
+\frametitle{Thompson Sampling: Pros and Cons}
+%
+\small
+%	
+%
+\begin{itemize}
+%
+	  \item One of the advantages of a Bayesian strategy such as Thompson sampling (even in a frequentist
+	setting, where the parameters are fixed but unknown) is the convenience of generalizing it to a variety of settings, where the emerging distributions depend on some parameter $\theta.$
+%	
+	  \pause \item Another appealing property of Bayesian strategies in partial information settings such as the stochastic bandit problem is that they are performing in general very well in practical applications.
+%	
+	  \pause \item However, there are scenarios, in which Thompson sampling might perform bad, especially if there is a specific problem structure  available. \\
+		Reason: It is generally not considered what value the information gained by choosing an action has.
+%	
+%	This is in particular important for settings, where 
+%	
+\end{itemize}
+%
+%
+\end{frame}
+
+
+
+
+\begin{frame}
+
+\frametitle{Thompson Sampling: Pros and Cons}
+%
+\small
+%	
+%
+\begin{itemize}
+%
+	  \item Another disadvantage is the theoretical difficulty to analyze the algorithm with respect to the pseudo regret, as the pseudo regret does not have an expectation with respect to the prior.
+%	
+	  \pause \item This fact has lead to analyze rather the Bayesian regret for $\TS,$ which is defined as
+%	
+	$$	BR_T(\pi) = \int_{\theta \in \Theta} \,   \left(   \E\Big(\sum\nolimits_{t=1}^T \l(a_{I_t},z_t)\Big) - 	T \min_{i}\mu(\theta)[i]			\right)   \, d\pi(\theta).	$$
+%	
+	  Note that the term within the integral is just the pseudo regret as before, if $\theta$ would be the true parameter in the problem.
+%
+	  \pause \item However, there are also upper bound results for the pseudo regret on specific Bandit classes such as the Bernoulli Bandits or the Gaussian Bandits (distributions $P_\theta$ are Gaussian distributions).
+%	
+%	An example is the following: Let $\thetastar \in \{e_1,\ldots,e_n\}$ be one of the canonical base vectors and let $\l(a_i,z)= \thetastar[i]  - 0.0001 \sum_{}$ suppose a 2 f0; 1gd and the reward is is a   ?? 0:0001kak1. The optimal
+%	strategy would be to do binary search to nd  in O(log d) time, but Thompson sampling
+%	would just choose one a at a time, which would take O(d) time. More expensive
+%	methods such as Gittins index performs the actual dynamic programming and have
+%	better guarantees but are computationally more expensive.
+%
+%	  \pause \item 
+%
+	\end{itemize}
+	%
+	%
+\end{frame}
+
+
+\begin{frame}
+	 
+	\frametitle{Thompson Sampling for Bernoulli Bandits}
+	%
+	\footnotesize
+	%	
+	%
+	\begin{itemize}
+		%	
+		  \item The Bernoulli Bandits class is an important class of the stochastic bandit problem, in which the losses can only take the values zero and one.
+%		
+		Thus, in the Bayesian modeling one has that $ (\l(a_j,z_t) )_{t=1,\ldots,T}$ are iid with probability distribution $P_{\thetastar[j]} = \Ber(\thetastar[j]).$
+		%	
+		  \pause \item In this case, the expected value function is 
+%		
+		\begin{center}
+					$	\mu(\theta)	=  (\E_{P_{\theta[1]}} ,\E_{P_{\theta[2]}}, \ldots, \E_{P_{\theta[n]}})^\top = 	(\theta[1], \theta[2],\ldots,\theta[n])^\top. $
+		\end{center}
+%		
+		  \pause \item Using as the prior distribution a product of beta distributions (each with parameter $(\alpha,\beta)$):
+%		
+			$$	\pi(\theta;\alpha,\beta) = \prod\nolimits_{i=1}^n \Beta(\theta[i];\alpha,\beta),		$$
+%
+		the posterior distribution in time step $t$ will be a product of beta distributions as well.
+%
+		  \pause \item More specifically, let $S_t=(S_t[1],\ldots,S_t[n])^\top$ resp.\ $F_t=(F_t[1],\ldots,F_t[n])^\top$ be the number of observed losses resp.\ no losses at time $t$ for the available actions, \pause i.e.,
+	%		
+	\begin{center}
+		%			
+		$	S_t[i]  = \sum_{s=1}^{t-1}   \ind_{\{ \l(a_i,z_s)=1 \, , \,  I_s=i  \}}, \quad \quad  F_t[i]  = \sum_{s=1}^{t-1}   \ind_{\{ \l(a_i,z_s)=0 \, , \,  I_s=i  \}}, $
+		%		
+	\end{center}
+	%	
+	\pause then the posterior distribution is
+	%		
+	\begin{center}
+		%			
+		$	P(\theta| \D_t) = 	 \prod_{i=1}^n \Beta(\theta[i];\alpha +S_t[i], \beta + F_t[i] ).	$
+		%			
+	\end{center}
+		\item[]
+		\item[]
+		\item[]
+			\end{itemize}
+	%
+%
+\end{frame}
+
+
+\begin{frame}
+
+\frametitle{Thompson Sampling for Bernoulli Bandits: Pseudocode}
+%
+\footnotesize
+%	
+%
+\begin{itemize}
+%
+
+%	
+		  \pause \item The action rule of Thompson Sampling in this scenario is again to take an action with respect to its probability of being optimal:
+%		
+		\begin{center}
+			%			
+			$p_t^{\TS}[j] 
+			%				
+			= \P(	\mu(\theta)[j] = \min_{1\leq i \leq n} 	\mu(\theta)[i]	\, | \, \D_t	) 
+			%				
+			=   \int_{\theta \in \Theta}  \ind_{ \{	\mu(\theta)[j] = \min_{1\leq i \leq n} 	\mu(\theta)[i]\} }	\, \P(\theta|\D_t) \, d\theta.$	
+			%			
+		\end{center}
+%		
+		  \pause \item This probability is again mimicked by sampling a random parameter outcome $\hat \theta_t$ from the posterior and then take the action with the optimal expected mean value.
+		%	
+				\begin{center}
+			\fbox{
+				\parbox{4.5in}{
+					\begin{algorithmic}
+						\scriptsize
+						%				
+						\STATE {$\TS$ for Bernoulli Bandits}
+						%		
+						\STATE {\textbf{Input} parameters $\alpha,\beta,$ admissible parameter space $\Theta$ }	
+						%	
+						\STATE \textbf{Initialize} $S \leftarrow (0,\ldots,0)^\top$  $F \leftarrow (0,\ldots,0)^\top$
+						
+						\FOR{time steps $t = 1 \dots, n$}
+						
+						
+						\STATE   Take action $a_t \in \A,$  obtain  $\l(a_{t},z_t)$, set $S[t] = S[t] + \ind_{ \{\l(a_{t},z_t) =1 \}}$  and $F[t] = F[t] + \ind_{ \{\l(a_{t},z_t) = 0 \}}$ 
+						%				
+						%				\STATE {Set  } 
+						
+						\ENDFOR				
+						%
+						\FOR{time steps $t = n+1 \dots, T$}
+						%		
+						\STATE Sample $\hat \theta=(\hat \theta[1],\ldots,\hat \theta[n])^\top \sim  \prod_{i=1}^n \texttt{Beta}( \alpha + S[i], \beta + F[i] )$
+						
+						\STATE Set $I_t = \argmin{i}  \hat \theta[i] $  and choose $a_{I_t}$
+						
+						
+						\STATE Obtain $\l(a_{I_t},z_t),$ set $S[I_t] = S[I_t] + \ind_{ \{\l(a_{I_t},z_t) =1 \}}$  and $F[I_t] = F[I_t] + \ind_{ \{\l(a_{I_t},z_t) = 0 \}}$ 
+						
+						
+						\ENDFOR
+					\end{algorithmic}
+			}}
+		\end{center}
+%	
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+%	\framebreak
+%	\begin{itemize}
+%		
+%	  \pause \item  To summarize the Thompson Sampling for Bernoulli Bandits:
+		%			
+
+		%	
+%					\end{itemize}
+	%
+%
+\end{frame}
+
+
+\begin{frame}
+
+\frametitle{\large Thompson Sampling for Bernoulli Bandits: Pseudo Regret Bound}
+%
+\footnotesize
+%	
+%
+\begin{itemize}
+		%
+		  \pause \item  \textbf{Theorem.} For any problem instance of the Bernoulli Bandit problem class (characterized by the mean vector $\thetastar = (\thetastar[1],\ldots,\thetastar[n])^\top = (\mu_1,\ldots,\mu_n)^\top $)  there exists a constant $C>0$ such that by using $\TS$ for Bernoulli Bandits  one has for any $\varepsilon>0$
+%		\\
+			 $$ \tilde R_T^{\TS}  \leq  \frac{C \, n}{\varepsilon^2} +  (1+\varepsilon) \, \sum_{j: \Delta_j>0} \frac{\Delta_j \log(T)}{\kl(\mu_j,\mustar)}  .$$
+		%	
+		  \pause \item [$\Rightarrow$] Optimal dependency on the time horizon $T$ and also the hardness constant of the problem $\sum_{j: \Delta_j>0} \frac{\Delta_j}{\kl(\mu_j,\mustar)}$ up to a factor of $\varepsilon.$  
+%		%
+		  \pause \item One major component in the derivation of this result is to show (by means of Hoeffding's inequality) that: For any $\varepsilon>0$ it holds that
+%		
+		$$	\P( |\hat{\theta}_t[i] - \theta^*[i]|	> \varepsilon \, , \, S_t[i]+F_t[i]  = s ) \leq C_1 \exp(-C_2 \varepsilon^2 s) 	$$
+%
+		for some finite constants $C_1,C_2>0.$
+%
+	\end{itemize}
+	%
+	%probabi
+\end{frame}
+
+
+
+
+\begin{frame}
+	 
+	\frametitle{Thompson Sampling for Bounded Losses}
+	%
+	\footnotesize
+	%	
+	%
+	\begin{itemize}
+		%	
+		  \pause \item The conceptional idea of Thompson Sampling for Bernoulli Bandits can be used to deal with any bounded loss functions $\l(\cdot,\cdot) \in [A,B].$
+%		
+		  \pause \item First, note that we can assume without loss of generality that $A=0$ and $B=1,$ as we can just scale the observed losses simply by considering $\tilde \l(a,z)= (\l(a,z)-A)/(B-A).$
+%		
+		  \pause \item If we observe an outcome of a loss in time step $t,$ i.e., $\l(a_{I_t},z_t) \in [0,1]$ we simply perform a Bernoulli experiment with parameter set to the observed loss and use the outcome of the Bernoulli trial to update the posterior (beta) distribution in the Thompson Sampling for Bernoulli Bandits.
+%		
+		  \pause \item [$\leadsto$] We are generating a pseudo-loss of a Bernoulli Bandit.
+%		
+		  \pause \item \textbf{Why?}   Let $R_t$ denote the outcome of the Bernoulli trial. Then, we have 
+%		
+		\begin{align*}
+%			
+				\P(R_t = 1)   =  \pause \P\big(\Ber(\l(a_{I_t},z_t)) = 1\big)    = \pause \E_{P_{\thetastar[I_t]}}   =  \pause \mu_{I_t}.
+%		
+		\end{align*}
+%		
+%		
+		  \pause \item [$\Rightarrow$] The optimal action(s) in the pseudo Bernoulli Bandit problem is (are) also the best in the actual stochastic bandit problem. 
+		Since in the Bernoulli Bandit problem the expected losses (i.e.,  $\mu_1,\ldots,\mu_n$) correspond to the parameter of the Bernoulli distributions (i.e.,  $\thetastar[1],\ldots,\thetastar[n]$).
+		%	
+%
+%
+\item[]\item[]\item[]
+	\end{itemize}
+
+%
+%probabi
+\end{frame}
+
+
+
+
+\begin{frame}
+
+\frametitle{Thompson Sampling for Bounded Losses}
+%
+\small
+%	
+%
+	\begin{itemize}
+		%		
+		  \pause \item The Thompson Sampling for bounded losses is then:
+		%			
+		\begin{center}
+			\fbox{
+				\parbox{4.5in}{
+					\begin{algorithmic}
+						\footnotesize
+						%				
+						\STATE {$\TS$ for bounded losses}
+						%		
+						\STATE {\textbf{Input} parameters $\alpha,\beta,$ admissible parameter space $\Theta$ }	
+						%	
+						\STATE \textbf{Initialize} $S \leftarrow (0,\ldots,0)^\top$  $F \leftarrow (0,\ldots,0)^\top$
+						
+						\FOR{time steps $t = 1 \dots, n$}
+						
+						
+						\STATE Take action $a_t \in \A,$  obtain  $\l(a_{t},z_t)$
+						
+						{\color{red}
+						\STATE Sample $R \sim \Ber(\l(a_{t},z_t))$}
+						
+						\STATE Set $S[t] = S[t] + {\color{red} \ind_{ \{ R  =1 \}} }$  and $F[t] = F[t] + {\color{red} \ind_{ \{ R = 0 \}}}$ 
+						%				
+						%				\STATE {Set  } 
+						
+						\ENDFOR				
+						%
+						\FOR{time steps $t = n+1 \dots, T$}
+						%		
+						\STATE Sample $\hat \theta=(\hat \theta[1],\ldots,\hat \theta[n])^\top \sim  \prod_{i=1}^n \texttt{Beta}(\alpha + S[i], \beta + F[i] )$
+						
+						\STATE Set $I_t = \argmin{i}  \hat \theta[i] $  and choose $a_{I_t}$
+						
+						
+						\STATE Obtain $\l(a_{I_t},z_t),$  and {\color{red} sample $R \sim \Ber(\l(a_{I_t},z_t))$}
+						
+						\STATE Set  $S[I_t] = S[I_t] + {\color{red} \ind_{ \{ R  =1 \}} }$  and  $F[I_t] = F[I_t] +  {\color{red} \ind_{ \{ R = 0 \}}}$ 
+						%				
+						%				\STATE {Set  } 
+%						set $S[I_t] = S[I_t] + \ind_{ \{\l(a_{I_t},z_t) =1 \}}$  and $F[I_t] = F[I_t] + \ind_{ \{\l(a_{I_t},z_t) = 0 \}}$ 
+						
+						
+						\ENDFOR
+					\end{algorithmic}
+			}}
+		\end{center}
+		\item[]\item[]\item[]
+		%	
+		%
+		%		  \pause \item  \textbf{Theorem.} Using 
+		%	
+		%	 For bounded loss distributions (e.g. $\l(\cdot,\cdot)\in [0,1]$) the result is: $ \tilde R_T^{\TS}  = O\left( \big(
+		%		\sum_{j: \Delta_j>0} \frac{1}{\Delta_j^2} \big)^2 \log(T) \right).$
+		%		%
+	\end{itemize}
+	%
+	%probabi
+\end{frame}
+
+\begin{frame}
+ 
+\frametitle{{Stochastic Bandit Problems: Summary}}
+%
+\footnotesize
+
+\begin{itemize}
+	%
+	  \pause \item We considered the (classical) stochastic setting of the bandit problem in online learning, where the loss sequence for a fixed action corresponds to  iid random observations according to an unknown probability distribution with finite expected value.
+%	
+	  \pause \item Since worst-case bounds on the expected regret in this scenario are of the same order as in the nonstochastic variant of the bandit problem, although the stochastic variant is more restricted, an alternative measure of performance has been introduced, namely the pseudo regret.
+%	
+	  \pause \item For the pseudo regret it is possible to derive problem-dependent bounds, which are growing logarithmically with  the time horizon.
+%
+
+%	\end{itemize}
+	\item[]\item[]
+\end{itemize}
+	%
+%probabi
+\end{frame}
+
+\begin{frame}
+
+\frametitle{{Stochastic Bandit Problems: Summary}}
+%
+\footnotesize
+
+\begin{itemize}[leftmargin=2mm]
+	\pause \item After realizing that an efficient online learner in this stochastic bandit setting needs to learn the underlying expected losses of each action in a clever way by balancing the trade-off between exploration and exploitation, we investigated three prevalent algorithms:
+	 %	
+	 \begin{itemize}[leftmargin=2.5mm]
+	 	\item[]
+	 	%		
+	 	\pause \item The \epsgreedy\, algorithm having strictly separated phases of exploration and exploitation, for which an upper bound on the pseudo regret of order $O(\log(T))$ can be achieved by using an appropriate choice of its exploration probability parameter.
+	 	\item[]
+%
+		\pause \item The $\LCB$ algorithm, based on the optimism in the face of uncertainty principle, uses optimistic estimates of the expected loss arising from deriving confidence sets (or confidence intervals).
+%		
+		These optimistic estimates are consisting of an exploration and an exploitation component tackling the exploration-exploitation trade-off directly and leading to a pseudo regret of order $O(\log(T))$ as well.
+%		
+		\item[]
+		\pause \item The Thompson Sampling algorithm based on the probability matching heuristic and a Bayesian modeling approach chooses an action according to the belief (represented by the posterior distribution) of being optimal.
+%		\\
+		Using a suitable prior distribution the algorithm has a pseudo regret bound of order $O(\log(T))$ for a variety of stochastic bandit problems.
+%		
+	\end{itemize}
+	%	
+	\item[]\item[]
+	\item[]\item[]
+	%		
+\end{itemize}
+%
+\end{frame}
+
+
+\begin{frame}
+	
+	\frametitle{{Stochastic Bandit Problems: Summary}}
+	%
+%
+\footnotesize
+
+\begin{itemize}
+	%	\\
+	\pause \item Finally, we have seen that the asymptotic problem-dependent lower bound for the stochastic bandit problem is $\Omega(\log(T)),$ so that all the considered algorithms are optimal regarding their dependency on the time horizon in their pseudo regret upper bounds, but not all of them regarding the problem-dependent hardness constant.
+	%	
+	%		
+\end{itemize}
+%
+\end{frame}
+

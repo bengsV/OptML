@@ -1,0 +1,162 @@
+
+
+\normalsize
+\begin{itemize}
+	%    		
+	\item Let 
+%	
+	\begin{align*}
+		f:\R^d &\to \R \\
+		\x=(\x[1],\ldots,\x[d])^\top &\mapsto f(\x[1],\ldots,\x[d])
+	\end{align*}
+	%
+	be a differentiable function.
+%	
+	\item The differential (or derivative) of $f$ at some point $\x$ is the $d$-dimensional column vector 
+	\begin{align*}
+%		
+		\nabla f(\x) = \left(\begin{array}{c}
+		\frac{\partial f}{\partial \x[1]} \\ \vdots \\ \frac{\partial f}{\partial \x[d]} 
+		\end{array}\right),
+%		
+	\end{align*}
+%	
+	where the $i$th component $\frac{\partial f}{\partial \x[i]}$ is the partial derivative of $f$ in $\x.$
+%	
+	That is, the derivative of $f(\x)$ with respect to the $i$th variable.
+%	
+	 We call $	\nabla f(\x)$ the gradient of $f$ in $\x.$ 
+%
+	
+	\item The gradient $\nabla f(\x) $  describes the direction with the steepest increase of $f$ in the point $\x.$ Consequently, $-\nabla f(\x)$ is the direction with the steepest decrease in that point.
+
+%
+	\item \textbf{Examples.} Let $\avec=(\avec[1],\ldots,\avec[d])^\top \in \R^d,$  $\bvec=(\bvec[1],\ldots,\bvec[k])^\top \in \R^k,$  $A =(A[i,j])_{1\leq i \leq d, 1\leq j \leq k} \in \R^{d \times k}$  and $B=(B[i,j])_{1\leq i,j\leq d}\in \R^{d\times d}.$
+%	
+	\begin{itemize}
+%		
+		\item Let $f(\x)=\avec^\top \x.$ Then, $\nabla f(\x)=\avec.$
+%		
+		Indeed, note that $f(\x)=\avec^\top \x  = \sum_{i=1}^d \avec[i] \x[i]$ and consequently $\frac{\partial f}{\partial \x[i]} = \avec[i].$ 
+%		
+		\item Let  $f(\x)=b^\top A^\top \x.$ Then,  $\nabla f(\x)=A \bvec.$ Note that for $\avec := A \bvec \in \R^d$  we have that $\avec^T = \bvec^\top A^\top,$ so that we can conclude from the latter example.
+%		
+		\item Let  $f(\x)=\x^\top A \bvec.$ Then $\nabla f(\x)=A\bvec$ as well, since  $f(\x)=\x^\top A \bvec = (x^\top A \bvec)^\top =  \bvec^\top A^\top \x.$
+%		
+
+%		
+%		\item Similarly, one can show that if  $f(\x)=b^T A x,$ then $\nabla f(\x)=b^T A.$
+%		
+		
+%
+	
+		\item Let  $f(\x)=\x^\top B \x$ for some matrix $B=(B[i,j])_{1\leq i,j\leq d}\in \R^{d\times d}.$
+		%		
+		It holds that $\nabla f(\x)=(B^\top + B)\x.$
+%		
+		Indeed, note that $f(\x)= \sum_{i=1}^d \sum_{j=1}^d \x[i] B[i,j] \x[j]$ and consequently 
+		\begin{align*}
+%			
+			\frac{\partial f}{\partial \x[i]} &= 
+%			2\, B[i,i] \, \x[i] + \sum_{j\neq i}^d  B[i,j] \, \x[j] + \sum_{k\neq i}^d x(k) \, B[k,i]   =
+			 \sum_{j=1}^d  B[i,j] \, \x[j] + \sum_{k=1}^d \x[k] \, B[k,i] 
+%			 \\
+%			
+			 =   B_i \x + \x^\top B^{(i)}   = \big(   B_i +( B^{(i)})^\top  \big) \x, 
+%			
+		\end{align*}
+%		
+		 where $ B^{(i)}$ denotes the $i$th column of $B,$ while $B_i$ denotes its $i$th row.
+%		
+		Thus, 
+				\begin{align*}
+		%		
+		\nabla f(\x) = \left(\begin{array}{c}
+		\frac{\partial f}{\partial \x[1]} \\ \vdots \\ \frac{\partial f}{\partial \x[d]} 
+		\end{array}\right) 
+		%		
+		= \left(\begin{array}{c}
+		\big(  ( B^{(1)})^\top + B_1 \big) \x \\ \vdots \\   \big(  ( B^{(d)})^\top + B_d \big) \x
+		\end{array}\right)
+		%		
+		= \left( \underbrace{\left(\begin{array}{c}
+			(B^{(1)})^\top \\ \vdots \\  (B^{(d)})^\top 
+			\end{array}\right)}_{=B^\top} + \underbrace{\left(\begin{array}{c}
+			B_1 \\ \vdots \\  B_d
+			\end{array}\right)  }_{=B} \right) \x.
+		%		
+		\end{align*}
+%		
+	\end{itemize}
+%	    		
+	
+	\item Let 
+		%	
+		\begin{align*}
+		g:\R^d &\to \R^k \\
+		x=(\x[1],\ldots,\x[d])^\top &\mapsto g(\x)=(g_1(\x),\ldots,g_k(\x))^\top
+		\end{align*}
+		%
+		be a differentiable function, where $g_i(\x)$ is the projection onto the $i$th component of $g(\x).$
+		%	
+		\item The differential of $g$ at some point $\x$ is the $k \times d$-dimensional matrix 
+		\begin{align*}
+		%		
+		\mathbf{J}\big( g(\x) \big) 
+%		
+		= \left(\begin{array}{c}
+		(\nabla g_1(\x))^\top \\ \vdots \\ (\nabla g_k(\x))^\top
+		\end{array}\right)
+%		
+		= \left(\begin{array}{ccc}
+		 	\frac{\partial g_1}{\partial \x[1]} & \ldots & \frac{\partial g_1}{\partial \x[d]}\\ \vdots &  & \vdots \\ 	\frac{\partial g_k}{\partial \x[1]} & \ldots & \frac{\partial g_k}{\partial \x[d]}
+		\end{array}\right).
+		%		
+		\end{align*}
+		%	
+		We call $\mathbf{J}\big( g(\x) \big)$   the \emph{Jacobian matrix} of $g$ in $\x.$
+%
+	
+%
+	\item Let 
+%	
+			\begin{align*}
+			f:\R^d &\to \R \\
+			x=(\x[1],\ldots,\x[d])^\top &\mapsto f(\x[1],\ldots,\x[d])
+			\end{align*}
+			%
+			be a \textbf{two-times} differentiable function. Then, its differential of second order in $\x$ is 
+%			
+			\begin{align*}
+				%		
+				\nabla \nabla^\top f(\x)
+				%		
+				= \left(\begin{array}{ccc}
+				\frac{\partial^2 f}{\partial^2 \x[1]} & \ldots & \frac{\partial^2 f}{\partial \x[1] \partial \x[d]}\\ \vdots &  & \vdots \\ 	\frac{\partial^2 f}{\partial \x[d] \partial \x[1]} & \ldots & \frac{\partial^2 f}{\partial^2 \x[d]}
+				\end{array}\right).
+				%		
+			\end{align*}
+%			
+	\item We call $\nabla \nabla^\top f(\x)$ the \emph{Hessian matrix} of $f$ in $\x.$
+%	
+	Note that if $f$ is two-times continuous differentiable, then $\nabla \nabla^\top f(\x)$ is symmetric (Schwarz's theorem).
+		\item In particular, it holds that $\mathbf{J}\big(  \nabla f(\x) \big) = \nabla \nabla^\top f(\x).$
+%
+	
+%	
+
+%
+	\item \textbf{Examples.}
+%	
+	\begin{itemize}[leftmargin=2mm]
+%		 	
+		\item Let $f(\x)=\avec^\top \x$ for some $a=(\avec[1],\ldots,\avec[d])^\top \in \R^d.$ Then, $\nabla \nabla^\top f(\x) = \mathbf 0 \in \R^{d\times d}.$
+		%		 
+		%		
+		\item Let  $f(\x)=\x^\top B \x$ for some  matrix $B \in \R^{d \times d}.$ Then, $\nabla \nabla^\top f(\x) = B + B^\top.$
+%		
+	\end{itemize}
+
+%
+\end{itemize}
+ 

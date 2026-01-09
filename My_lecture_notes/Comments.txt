@@ -1,0 +1,20 @@
+
+- Functions cannot be simultaneously Lipschitz and strongly convex
+
+- Subgradient properties
+
+- Frank-Wolfe for Matrix completion
+
+- Frank-Wolfe does not work for non-smooth objective functions example
+
+- FW with away steps
+
+- mentioning "heavy-ball method" in gradient descent with momentum chapter
+
+- useful properties for strongly convex and beta smooth
+
+- Change $\alpha$-strong convexity to $\mu$, $\beta$ to $L$ and $\gamma$-well conditioned to $\kappa$
+
+- Boyle, J.P., Dykstra, R.L.: A method for finding projections onto the intersection of convex sets in Hilbert spaces
+
+- Effect of Over-Parameterization on SGD

@@ -1,0 +1,585 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 6 --}
+
+\smallskip
+Discussion on Tuesday, 6th June 2023
+
+Topics:  $\alpha$-strongly convexity, $\beta$-smoothness and Accelerated Gradient Descent 
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+\begin{exercise} [\textbf{$\alpha$-strongly convexity and $\beta$-smoothness}]
+	$\hphantom{BLA}$ \\
+	%	 
+	Assume that $f:\Theta \to \R$ is a convex and differentiable function. Show that:
+%	
+	\begin{itemize}
+%		
+		\item[(a)] $\alpha$-strongly convexity of $f$ is equivalent to  $g(\thetab) = f(\thetab) - \frac{\alpha}{2}\norm{\thetab}^2$ being convex.
+		
+		\begin{conf}
+%			
+			\textbf{Solution:}
+%			
+
+			Note that $f$ is differentiable by assumption, so that $g$ is differentiable as well and its gradient is $\nabla g(\thetab) = \nabla f(\thetab) - \alpha \thetab.$
+%			
+			Thus, we start from the first-order characterization of convexity for $g:$
+%			
+			\small
+			\begin{align*}
+%								
+			&	g(\thetab') \geq g(\thetab) + (\nabla g(\thetab))^\top (\thetab' - \thetab), \quad \forall \thetab,\thetab'\in \Theta, \\
+			\\
+%			
+			\quad \Leftrightarrow \quad  &	f(\thetab') - \frac{\alpha}{2}\norm{\thetab'}^2 \geq f(\thetab) - \frac{\alpha}{2}\norm{\thetab}^2 + (\nabla f(\thetab) - \alpha \thetab)^\top (\thetab' - \thetab), \quad \forall \thetab,\thetab'\in \Theta, \\
+			\\
+%			
+			\quad \Leftrightarrow \quad  &	f(\thetab')  \geq f(\thetab)+ (\nabla f(\thetab))^\top  (\thetab' - \thetab) + \frac{\alpha}{2}\norm{\thetab'}^2   - \alpha \thetab^\top (\thetab' - \thetab)   - \frac{\alpha}{2}\norm{\thetab}^2  , \quad \forall \thetab,\thetab'\in \Theta, \\
+			\\
+%				
+			\quad \Leftrightarrow \quad  &	f(\thetab')  \geq f(\thetab)+ (\nabla f(\thetab))^\top  (\thetab' - \thetab) + \underbrace{\frac{\alpha}{2}\norm{\thetab'}^2   - \alpha \thetab^\top \thetab' + \frac{\alpha}{2}\norm{\thetab}^2}_{= \frac{\alpha}{2} \norm{\thetab- \thetab'}^2}  , \quad \forall \thetab,\thetab'\in \Theta, \\
+			\\
+%
+			\quad \Leftrightarrow \quad 	& f(\thetab') \geq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab- \thetab'}^2, \quad \forall \thetab,\thetab'\in \Theta, 
+%				
+			\end{align*}
+			\normalsize
+%			
+			and end with the definition of $\alpha$-strongly convexity of $f.$
+%			
+			\clearpage
+		\end{conf}
+		
+%		
+		\item [(b)] If $f$ is $\alpha$-strongly convex, then 
+%		
+		$$\frac{1}{2\alpha} \norm{\nabla f(\thetab)}^2 \geq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta,$$ 
+%		
+		where $\thetab^* \in \arg\min_{\thetab \in \Theta} f(\thetab).$
+		
+		
+			\begin{conf}
+			%			
+			\textbf{Solution:}
+			%			
+			
+			Consider the definition of $\alpha$-strongly convexity of $f:$
+			%			
+			\begin{align*}
+				%								
+				 f(\thetab') \geq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab- \thetab'}^2, \quad \forall \thetab,\thetab'\in \Theta. 
+				%				
+			\end{align*}
+			%			
+			Now minimize the right-hand side with respect to $\thetab'$ by considering the function 
+%			
+			$$\tilde f(\thetab') = f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab- \thetab'}^2.$$
+%			
+			This is a convex function and its gradient is
+%			
+			$$ \nabla	\tilde f(\thetab') = \nabla f(\thetab) - \alpha (\thetab- \thetab'). $$
+%			
+			We solve the equation $\nabla	\tilde f(\thetab') = \mathbf{0}$ with respect to $\thetab'$ and obtain $\thetab' = \thetab - \frac{\nabla f(\thetab)}{\alpha}.$
+			%			
+			This choice of $\thetab'$ leads to 
+%			
+			$$ \tilde f(\thetab') = f(\thetab) - \frac{1}{\alpha}(\nabla f(\thetab))^\top \nabla f(\thetab) + \frac{\alpha}{2} \norm{\frac{ \nabla f(\thetab)}{\alpha}}^2 =   f(\thetab) - \frac{1}{2\alpha} \norm{  \nabla f(\thetab)}^2  $$
+%			
+			The minimizer of the left-hand side is attained at $\thetab^*,$ so that we obtain
+%			
+			$$ f(\thetab^*) \geq f(\thetab) - \frac{1}{2\alpha} \norm{  \nabla f(\thetab)}^2 $$
+%			
+			which is equivalent to
+%			
+			$$\frac{1}{2\alpha} \norm{\nabla f(\thetab)}^2 \geq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta.$$
+%			 
+			Note that minimizing  maintains the inequality relation, so that we can minimize each side separately.
+			\clearpage
+%
+		\end{conf}
+		
+		
+		\item [(c)] $\beta$-smoothness of $f$ is equivalent to $h(\thetab) = \frac{\beta}{2}\norm{\thetab}^2 - f(\thetab)$ being convex.
+		
+		
+				\begin{conf}
+			%			
+			\textbf{Solution:}
+			%			
+			
+			Note that $f$ is differentiable by assumption, so that $h$ is differentiable as well and its gradient is $\nabla h(\thetab) =  \beta \thetab -  \nabla f(\thetab).$
+			%			
+			Thus, we start from the first-order characterization of convexity for $h:$
+			%	
+			\small		
+			\begin{align*}
+				%								
+				&	h(\thetab') \geq h(\thetab) + (\nabla h(\thetab))^\top (\thetab' - \thetab), \quad \forall \thetab,\thetab'\in \Theta, \\
+				\\
+				%			
+				\quad \Leftrightarrow \quad  &\frac{\beta}{2}\norm{\thetab'}^2- f(\thetab')  \geq \frac{\beta}{2}\norm{\thetab}^2 - f(\thetab)  + ( \beta \thetab -  \nabla f(\thetab))^\top (\thetab' - \thetab), \quad \forall \thetab,\thetab'\in \Theta, \\
+				\\
+				%			
+				\quad \Leftrightarrow \quad  &	- f(\thetab')  \geq - f(\thetab) - (\nabla f(\thetab))^\top  (\thetab' - \thetab) - \frac{\beta}{2}\norm{\thetab'}^2   + \beta \thetab^\top (\thetab' - \thetab)   + \frac{\beta}{2}\norm{\thetab}^2  , \quad \forall \thetab,\thetab'\in \Theta, \\
+				\\
+				%				
+				\quad \Leftrightarrow \quad  &	-f(\thetab')  \geq -f(\thetab) - (\nabla f(\thetab))^\top  (\thetab' - \thetab)  \underbrace{ - \frac{\beta}{2}\norm{\thetab'}^2   + \beta \thetab^\top \thetab' - \frac{\beta}{2}\norm{\thetab}^2}_{= -\frac{\beta}{2} \norm{\thetab- \thetab'}^2}  , \quad \forall \thetab,\thetab'\in \Theta, \\
+				\\
+				%
+				\quad \Leftrightarrow \quad 	& f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2, \quad \forall \thetab,\thetab'\in \Theta, 
+				%				
+			\end{align*}
+			\normalsize
+			%			
+			and end with the definition of $\beta$-smoothness of $f.$
+			%			
+			\clearpage
+		\end{conf}
+%		
+		\item [(d)] If $f$ is $\beta$-smooth, then 		
+		\begin{center} 
+			%			\label{reframed_beta_smoothness}
+			%	
+			$0 \leq  f(\thetab') - \left( f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) \right) \leq  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2 , \quad \forall \thetab,\thetab'\in \Theta.$
+			%	
+		\end{center}
+	
+	\emph{Hint:} Express $f(\thetab') -   f(\thetab)$ as an integral via the second part of the fundamental theorem of calculus (e.g., see Appendix A.4 of the lecture notes), use $\beta$-smoothness and apply then the Cauchy-Schwarz inequality for integrals.
+	
+	
+	\begin{conf}
+%		
+		\textbf{Solution:}
+		
+		
+		The inequality is in fact the alternative condition which we always used for $\beta$-smoothness of $f.$
+%		
+		However, the initial definition was:
+		
+		A differentiable function $f$ is \emph{$\beta$-smooth} if its gradients is $\beta$-Lipschitz continuous, i.e., for any $ \thetab,\thetab'\in \Theta:$
+		%
+		\begin{align} \label{def_beta_Smoothness}
+%			
+				 \norm{\nabla f(\thetab) - \nabla f(\thetab')}  \leq \beta \, \norm{\thetab- \thetab'}. 
+%			
+		\end{align}
+%	 
+		
+		We express $f(\thetab') - f(\thetab)$ as an integral by means of the second part of the fundamental theorem of calculus:
+%		
+		$$	f(\thetab') - f(\thetab) = \int_{0}^1 \Big( \nabla f(\thetab + t(\thetab' -\thetab))\Big)^\top  (\thetab' -\thetab) \, \mathrm{d}t	.	$$
+%		
+		With this, 
+%		
+		\begin{align*}
+%			
+				f(\thetab') - \big( f(\thetab) &+ (\nabla f(\thetab))^\top (\thetab' - \thetab) \big)\\ 
+%				
+				&= \int_{0}^1 \Big( \nabla f(\thetab + t(\thetab' -\thetab))\Big)^\top  (\thetab' -\thetab) \, \mathrm{d}t	- (\nabla f(\thetab))^\top (\thetab' - \thetab) \\
+%				
+				&= \int_{0}^1 \Big( \nabla f(\thetab + t(\thetab' -\thetab))\Big)^\top (\thetab' -\thetab) \, \mathrm{d}t	- \int_{0}^1 (\nabla f(\thetab))^\top (\thetab' - \thetab) \mathrm{d}t	 \\
+%				
+				&= \int_{0}^1 \Big(  \nabla f(\thetab + t(\thetab' -\thetab)) - \nabla f(\thetab)\Big)^\top (\thetab' -\thetab) \, \mathrm{d}t		 \\
+%				
+				& \leq \Big| \int_{0}^1 \Big(  \nabla f(\thetab + t(\thetab' -\thetab)) - \nabla f(\thetab)\Big)^\top (\thetab' -\thetab) \, \mathrm{d}t	\Big|	 \\
+%				
+				& \leq  \int_{0}^1 \Big|\Big(  \nabla f(\thetab + t(\thetab' -\thetab)) - \nabla f(\thetab)\Big)^\top (\thetab' -\thetab) \Big| \, \mathrm{d}t		 \\
+%				
+				& \leq  \int_{0}^1\norm{  \nabla f(\thetab + t(\thetab' -\thetab)) - \nabla f(\thetab) } \norm{\thetab' -\thetab}  \, \mathrm{d}t	\tag{Cauchy-Schwarz inequality}	 \\
+%				
+				& \leq  \int_{0}^1 \beta\cdot \norm{t(\thetab' -\thetab)} \cdot  \norm{\thetab' -\thetab}  \, \mathrm{d}t	\tag{$\beta$-smoothness \eqref{def_beta_Smoothness}}	 \\
+%				
+				&=  \int_{0}^1 \beta t \norm{\thetab' -\thetab}^2 \, \mathrm{d}t\\
+%				
+				&=  \beta  \norm{\thetab' -\thetab}^2 \underbrace{\int_{0}^1 t \, \mathrm{d}t}_{=1/2} \\
+%				
+				&= \frac{\beta}{2}\norm{\thetab' -\thetab}^2.
+%			
+		\end{align*}
+%		
+		This gives the claimed upper bound.
+%		
+		The lower bound $0 \leq  f(\thetab') - \left( f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) \right)$ is equivalent to the first-order characterization of convexity of $f.$
+%
+		\clearpage
+	\end{conf}
+	
+%		
+	\item [(e)] If $f$ is $\beta$-smooth, then 
+%	
+	$$\frac{1}{2\beta} \norm{\nabla f(\thetab)}^2 \leq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta,$$ 
+	%		
+	where $\thetab^* \in \arg\min_{\thetab \in \Theta} f(\thetab).$
+	
+	
+	\begin{conf}
+		%			
+		\textbf{Solution:}
+		%			
+		
+		The inequality in (d), i.e.,
+		\begin{center} 
+			%			\label{reframed_beta_smoothness}
+			%	
+			$0 \leq  f(\thetab') - \left( f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) \right) \leq  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2 , \quad \forall \thetab,\thetab'\in \Theta.$
+			%	
+		\end{center}
+%	
+		is equivalent to 
+%		 
+		\begin{center} 
+			%			\label{reframed_beta_smoothness}
+			%	
+			$0 \leq  f(\thetab') \leq  f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab)   +  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2 , \quad \forall \thetab,\thetab'\in \Theta.$
+			%	
+		\end{center}
+%	
+		We can again minimize with respect to $\thetab'$ on both sides separately, for which we consider for the right-hand side the (convex) function
+%		
+		$$ \check{f}(\thetab') =  f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab)   +  \frac{\beta}{2}  \norm{\thetab- \thetab'}^2.$$
+%		
+		The minimizer is similar as in (b) given by $\thetab'=  \thetab - \frac{\nabla f(\thetab)}{\beta}$ with
+%		
+		$$ \check{f}(\thetab') = f(\thetab) - \frac{1}{2\beta} \norm{  \nabla f(\thetab)}^2. $$
+		%			
+		The minimizer of the left-hand side is attained at $\thetab^*,$ so that we obtain
+		%			
+		$$ f(\thetab^*) \leq f(\thetab) - \frac{1}{2\beta} \norm{  \nabla f(\thetab)}^2 $$
+		%			
+		which is equivalent to
+		%			
+		$$\frac{1}{2\beta} \norm{\nabla f(\thetab)}^2 \leq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta.$$ 
+		%			  
+		\clearpage
+		%
+	\end{conf}
+	
+	\end{itemize}
+	
+	
+\end{exercise}
+
+
+\bigskip
+
+%\begin{exercise} [\textbf{The lower bound arguments}]
+%	$\hphantom{BLA}$ \\
+	%	
+%		\begin{figure}[ht!]
+%		\centering
+%		\includegraphics[width=0.7\linewidth]{exercise2}
+%		\caption{}
+%		\label{fig:exercise}
+%	\end{figure}
+%\end{exercise}
+
+\bigskip
+
+
+\begin{exercise}[Univariate Optimization with (Accelerated) Gradient Descent] 
+	$\hphantom{BLA}$ \\
+	Consider the univariate function
+%	
+	$$	f(\theta) = \begin{cases}
+		25\theta^2, & \theta<1, \\
+		\theta^2 + 48\theta -24, & \theta\in[1,2] \\
+		25\theta^2 - 48\theta + 72, & \mbox{else.}
+	\end{cases}	$$
+%
+	\begin{itemize}
+%		
+		\item [(a)] Show that $f$ is $\alpha$-strongly convex with $\alpha=2.$
+		
+		\begin{conf}
+%			
+			\textbf{Solution:}
+			
+%		
+			We make use of Exercise 01 (a) and show that $g(\theta)=f(\theta) - \theta^2$ is convex in order to show that $f$ is 2-strongly convex:
+%			
+			$$	g(\theta) = \begin{cases}
+				24\theta^2, & \theta<1, \\
+				48\theta -24, & \theta\in[1,2] \\
+				24\theta^2 - 48\theta + 72, & \mbox{else.}
+			\end{cases}	$$
+%		
+		Its gradient is
+%		 
+		$$	\nabla g(\theta) = \begin{cases}
+			48 \theta, & \theta<1, \\
+			48, & \theta\in[1,2] \\
+			48\theta - 48, & \mbox{else.}
+		\end{cases}	$$
+%	
+		and the ``Hessian matrix'' is
+%		
+		$$	\nabla \nabla^\top g(\theta) = \begin{cases}
+			48 , & \theta<1, \\
+			0, & \theta\in[1,2] \\
+			48, & \mbox{else.}
+		\end{cases}	$$
+%	
+		The Hessian matrix is positive (semi-definite) and therefore $g$ is convex.
+			
+		\end{conf}
+		
+		\item [(b)] Show that $f$ is $\beta$-smooth with $\beta=50.$
+		
+		\begin{conf}
+			%			
+			\textbf{Solution:}
+			
+			%		
+			We make use of Exercise 01 (c) and show that $h(\theta)= 25\theta^2 - f(\theta)$ is convex in order to show that $f$ is 50-smooth:
+			%			
+			$$	h(\theta) = \begin{cases}
+				0, & \theta<1, \\
+				24\theta^2 - 48\theta +24, & \theta\in[1,2] \\
+				48\theta - 72, & \mbox{else.}
+			\end{cases}	$$
+			%		
+			Its gradient is
+			%		 
+			$$	\nabla h(\theta) = \begin{cases}
+				0, & \theta<1, \\
+				48\theta - 48, & \theta\in[1,2] \\
+				48 , & \mbox{else.}
+			\end{cases}	$$
+			%	
+			and the ``Hessian matrix'' is
+			%		
+			$$	\nabla \nabla^\top h(\theta) = \begin{cases}
+				0 , & \theta<1, \\
+				48, & \theta\in[1,2] \\
+				0, & \mbox{else.}
+			\end{cases}	$$
+			%	
+			The Hessian matrix is positive (semi-definite) and therefore $h$ is convex.
+			
+		\end{conf}
+		
+		\item [(c)] What is the global minimizer of $f?$
+		
+			\begin{conf}
+			%			
+			\textbf{Solution:}
+			
+			The gradient of $f$ is
+			%			
+			$$	\nabla f(\theta) = \begin{cases}
+				50 \theta, & \theta<1, \\
+				2 \theta + 48 , & \theta\in[1,2] \\
+				50 \theta - 48, & \mbox{else.}
+			\end{cases}	$$
+			%		
+			We see:
+			\begin{align*}
+%				
+				&\mbox{$\nabla f(\theta)>0$ for $\theta \in (0,\infty)$ $\leadsto$ $f$ is strictly monotonically increasing on $(0,\infty)$  } \\
+%				
+				&\mbox{$\nabla f(\theta)<0$ for $\theta \in (-\infty,0)$ $\leadsto$ $f$ is strictly monotonically dereasing on $(-\infty,0)$  } \\
+%				
+				&\mbox{$\nabla f(\theta)=0$ for $\theta= 0$ $\leadsto$ $f$ has a critical point in $0$ }
+%				
+			\end{align*}
+%			
+			Thus, $f$ has a global minimum in $0.$
+%				
+		\end{conf}
+%		
+		\item [(d)] Let $\theta_0 = 3$ and $\gamma_t=0.02.$ 
+%		
+		Compute the iterations of 
+%		
+		\begin{itemize}
+%			
+			\item [(i)]	the gradient descent method for $f,$
+%			\\
+			\item [(ii)] the accelerated gradient descent method for $f$ with optimal choice for the momentum coefficients $\alpha_t,$ 
+%			
+		\end{itemize}
+%		
+		until convergence.
+%		
+
+		\begin{conf}
+%			
+			\textbf{Solution:}
+			
+			We start with the gradient descent, i.e., $\theta_{t+1} = \theta_t - \gamma_t \nabla f(\theta_t).$
+%			
+			\begin{align*}
+%				
+				\theta_1 &= \theta_0 - \gamma_0 \nabla f(\theta_0) \\
+%					
+						&= 3 - \frac{1}{50}( 50\cdot 3 - 48 ) = \frac{24}{25}.\\
+						\\
+%						
+				\theta_2 &=  \theta_1 - \gamma_1 \nabla f(\theta_1) \\
+				%					
+				&= \frac{24}{25} - \frac{1}{50}( 50\cdot \frac{24}{25} ) = 0.\\
+				\\
+%				
+				\theta_3 &=  \theta_2 - \gamma_2 \nabla f(\theta_2) \\
+				%					
+				&= 0 - \frac{1}{50}( 50\cdot 0 ) = 0.\\
+%				
+				&\leadsto \mbox{converged}
+%
+			\end{align*}
+			
+			We consider now the accelerated gradient descent, i.e., 
+			\begin{align*}
+				\thetab_{t+1} &= \y_{t} - \gamma_t \nabla f(\y_t) \\
+				%		
+			\y_{t+1}  &=  \thetab_{t+1} + \alpha_{t+1} (\thetab_{t+1} - \thetab_{t}) 
+			\end{align*}
+			%			
+			Since $f$ is $\gamma$-well conditioned with $\gamma= 2/50 = 1/25,$ the optimal choice for the momentum coefficient is 
+%			
+			$$ \alpha_t = \frac{\sqrt{\gamma^{-1}}-1}{\sqrt{\gamma^{-1}}+1} = \frac{5-1}{5+1} = \frac23. $$
+%			
+			Thus,
+%
+			\begin{align*}
+				%				
+				y_0 &= \theta_{0} + \alpha_{0} (\theta_{0} - \theta_{-1}) \\
+%				
+					&= 3 + \frac23\cdot(3-0) = 5.\\
+%				
+				\theta_1 &= y_{0} - \gamma_t \nabla f(y_0) \\
+				%					
+				&= 5 - \frac{1}{50}( 50\cdot 5 - 48 ) = \frac{24}{25}.\\
+				\\
+				%		
+				y_1 &= \theta_{1} + \alpha_{1} (\theta_{1} - \theta_{0}) \\
+%				
+					&= \frac{24}{25} + \frac23 (\frac{24}{25} - 3) = -\frac25. \\ 
+%								
+				\theta_2 &=  y_1 - \gamma_1 \nabla f(y_1) \\
+				%					
+				&= -\frac25 - \frac{1}{50}( - 50\cdot\frac25 ) = 0.\\
+				\\
+				%		
+				y_2 &= \theta_{2} + \alpha_{1} (\theta_{2} - \theta_{1}) \\
+				%				
+				&= 0 + \frac23 (0 - \frac{24}{25}) = -\frac{48}{75}. \\ 		
+				\theta_3 &=  y_2  - \gamma_2 \nabla f(y_2 ) \\
+				%					
+				&=  -\frac{48}{75} - \frac{1}{50}( - 50\cdot \frac{48}{75} ) = 0.\\
+				%				
+				&\leadsto \mbox{converged}
+				%
+			\end{align*}
+			
+%			
+		\end{conf}
+%
+	\end{itemize}
+	 
+
+
+\end{exercise}
+
+
+\begin{exercise} [\textbf{Least Squares Estimation with Accelerated Gradient Descent}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+On the previous exercise sheets we considered \emph{least squares estimation:}  Given an $ N \times d $ matrix 
+%
+$$\Xmat = \left( \begin{array}
+	{c} \x_1^\top \\ \vdots \\ \x_N^\top
+\end{array} \right), \qquad \mbox{where } \x_1,\ldots,\x_N \in \R^d, $$ 
+%
+and a vector $\y \in \R^N$, the goal is to find a vector $\thetab \in \mathbb{R}^d$ which minimizes the objective function 
+%
+$$ f(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2. $$
+%
+%We also considered related problems which introduce a regularization on the solution of the problem such as \emph{Tikhonov regularization} (a.k.a.\ $L_2$-regularization or ridge regression):
+%%
+%$$ f_2(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\,\norm{\thetab}^2 = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2 + \lambda\,\norm{\thetab}^2 $$
+%%
+%and LASSO (a.k.a.\ $L_1$-regularization):
+%%
+%$$ f_1(\thetab) =  \frac{1}{2N} \sum_{i=1}^N (\x_i^\top \thetab  - \y[i])^2 + \lambda\, \sum_{j=1}^d \thetab[j] = \frac{1}{2N} \norm{\Xmat\thetab - \y }^2  + \lambda\, \|\thetab\|_1,$$
+%%
+%where in both cases $\lambda>0$ is some regularization parameter.
+%
+
+%
+In this exercise, we will try to minimize $f$ by using the accelerated gradient descent algorithm.
+%
+Use the data sets as well as Python notebooks from the previous exercise sheets.
+%
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

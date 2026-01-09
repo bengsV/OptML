@@ -1,0 +1,80 @@
+
+
+
+
+
+\normalsize
+\begin{itemize}
+	%    		
+	\item  \textbf{Definiteness of a matrix.} A symmetric matrix $A\in \R^{d \times d}$ is 
+%	
+	\begin{itemize}
+%		
+		\item \emph{positive definite} if and only if for any $\x\in \R^d$ it holds that $\x^\top A \x > 0;$
+%
+		\item \emph{positive semi-definite} if and only if for any $\x\in \R^d$ it holds that $\x^\top A \x \geq 0;$
+%		
+		\item \emph{negative definite} if and only if $-A$ is positive definite;
+%
+		\item \emph{negative semi-definite} if and only if $-A$ is positive semi-definite;		
+%
+	\end{itemize}
+%	
+	\item[] There is also an alternative way for the definitions above via the eigenvalues of the matrix $A,$ namely a symmetric matrix $A\in \R^{d \times d}$ is
+	%	
+	\begin{itemize}
+		%		
+		\item \emph{positive definite} if and only if all of its eigenvalues are positive;
+		%
+		\item \emph{positive semi-definite} if and only if all of its eigenvalues are non-negative;
+		%		
+		\item \emph{negative definite} if and only if all of its eigenvalues are negative;
+		%
+		\item \emph{negative semi-definite} if and only if all of its eigenvalues are non-positive;
+		%
+	\end{itemize}
+	%	
+	%
+%	
+	\item \textbf{Cauchy-Schwarz inequality.} Let $\x,\y\in \R^d,$ then $|\x^\top \y|\leq \norm{\x} \norm{\y}.$
+%	
+\end{itemize}
+% Appendix of shavlei-shwartz and ben-david Understanding Machine Learning: From Theory to Algorithms
+
+
+%\paragraph{Ellipsoids}
+
+\newcommand{\w}{\mathbf{w}}
+\renewcommand{\u}{\mathbf{u}}
+
+
+
+\begin{itemize}	
+	%
+	\begin{minipage}{0.6\textwidth}
+	\item \textbf{Unit $L_2$-balls:} The unit $L_2$-ball is defined as $B=\{ \w \in \R^d \, | \, \norm{\w}  \leq 1  \}.$
+	%		
+
+	\item \textbf{Ellipsoid:} An ellipsoid is the image of the unit $L_2$-ball under an affine mapping determined by a positive definite matrix $M \in \R^{d \times d}$ and a vector $\v\in \R^d$:  
+	%		
+			\begin{align*}
+			%			
+			\mathcal{E}(M,\v) &= \{	M \w + \v 	\, | \, \norm{\w}  \leq 1 	\}	\\
+			%	
+			&= \{	\u \in \R^d \, | \, \norm{(\u-\v)M^{-1}}  \leq 1			\} \\
+			%					
+			&= 	\{	\u \in \R^d \, | \,    \sqrt{	(\u-\v)^\top M^{-2} (\u-\v) 			} \leq 1			\}.
+			%			
+		\end{align*}
+		%		
+		%
+		$\mathcal{E}(M,\v)$ is centered around $\v$ and its {\color{red} principle axis} are the eigenvectors of $M^{-2}$ with corresponding lengths being the reciprocal of the eigenvalues. 
+	\end{minipage}
+	\begin{minipage}{0.4\textwidth}
+%		\begin{figure}[h]
+			\centering
+			\includegraphics[width=0.7\linewidth]{Pictures/ellipsoid_pic_stacked}
+%		\end{figure}
+	\end{minipage}
+\end{itemize}
+	%	

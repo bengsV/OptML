@@ -1,0 +1,1397 @@
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ \nameref{sec_first_order_methods}: \\  (Sub-)Gradient Descent}}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{(Sub-)Gradient Descent}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] 	What is the Gradient Descent algorithm?
+			%    		
+			\item [(ii)] 	Why should it intuitively work?
+			%		
+			\item [(iii)] 	When does it provably work?
+%			
+			\item [(iv)] 	What if there is no gradient?
+			%    		
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	
+	\footnotesize
+	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+		\item Yurii Nesterov. Introductory lectures on convex optimization: A basic course. Vol. 87. Springer Science \& Business Media, 2003.
+		%	
+		\item Stephen Boyd and Lieven Vandenberghe. Convex Optimization. Cambridge University Press. 2004.
+		%	 	
+		\item Dimitri Bertsekas. Convex Optimization Algorithms. Athena Scientific, 2015. 
+		%	
+		\item Guanghui Lan. Lectures on Optimization Methods for Machine Learning. 2019.
+		
+		\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+		
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Idea}
+	\small
+	\begin{itemize}
+%		
+		\begin{minipage}{0.6\textwidth}
+		\item Suppose you are at the top of a mountain.
+%		
+		\pause \item \textbf{Question:} How to get down to the valley?
+%		
+		\pause \item Let $f$ be the height of the mountain depending on the geographic
+		coordinates $\thetab=(\thetab[1],\thetab[2])^\top.$
+%		
+		\item The valley is $\arg\min_{\thetab} f(\thetab)$
+%		
+		\end{minipage}
+		\begin{minipage}{0.3\textwidth}
+			\centering
+			\includegraphics[width=0.7\linewidth]{Pictures/mount_everest}
+			
+			{ \tiny Source: \href{https://de.wikipedia.org/wiki/Mount_Everest}{{\color{cyan}Wikipedia}}}
+			%		\label{fig:mounteverest}
+		\end{minipage}
+%		
+		\pause \item \textbf{Idea:} At the current position $\thetab_t$ take a step in a ``good'' direction $\v_t:$
+		%
+		\pause
+		%
+		\begin{align*}
+%			 \label{def_gradient_descent_general}
+			%	
+			\thetab_{t+1} = \thetab_{t} + \v_t.
+			%	
+		\end{align*}
+%	
+		\pause Do this repeatedly: $\thetab_0, \thetab_1, \thetab_2,\ldots$ 
+%		
+%			
+		\pause \item \textbf{Question:} How to choose the step $\v_t?$
+%			
+	\end{itemize}
+%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Idea}
+	\footnotesize
+	\begin{itemize}
+		%		
+		%		
+		\item \textbf{Idea:} At the current position $\thetab_t$ take a step in a ``good'' direction $\v_t:$
+		%
+		%
+		\begin{align*}
+			%			 \label{def_gradient_descent_general}
+			%	
+			\thetab_{t+1} = \thetab_{t} + \v_t.
+			%	
+		\end{align*}
+		%		
+		%			
+		\item \textbf{Question:} How to choose the step $\v_t?$
+%		
+		\pause \item \textbf{(One) Answer:} If $f$ is continuously differentiable, then by a first-order Taylor approximation (if $\norm{\v_t}\approx 0$):
+		%
+		\begin{align*} 
+%			\label{display:taylor_approx_motivation_gradient_descent}
+			%	
+			\begin{split}
+				%	
+				f(\thetab_{t+1} ) 
+				%	
+				\pause = f(\thetab_t + \v_t) 
+				%	
+				\pause  = f(\thetab_t) + (\nabla f(\thetab_{t}))^\top \v_t + o(\norm{\v_t}) 
+				%	
+				\pause  &\approx f(\thetab_t) + (\nabla f(\thetab_{t}))^\top \v_t
+				%	
+			\end{split}
+			%
+		\end{align*}
+		%
+		\pause \item [$\leadsto$]  To make $f(\thetab_{t+1})$ smaller than $f(\thetab_t)$ choose $\v_t$ such that the second term $(\nabla f(\thetab_{t}))^\top \v_t$ is negative. 
+%		
+		\pause \item Highest decrease if among all possible steps $\v_t$ of the same length, the one with the most negative value is used. 
+		%
+		\pause \item Recall: The negative gradient $ -\nabla f(\thetab_{t})$ points into the direction with the \textbf{steepest decrease} of $f$ at $\thetab_{t}.$
+%		
+		\pause \item [$\leadsto$] $\v_t$ should point into that direction as well: \pause $\v_t = - \nabla f(\thetab_{t}) \gamma_t$ with small $\gamma_t>0.$ \\
+%		
+		{\tiny (The Taylor approximation is only guaranteed for small steps.)}
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		%			
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Idea}
+	\small
+	\begin{itemize}
+		%		
+		\item \textbf{Idea:} At the current position $\thetab_t$ take a step in a ``good'' direction $\v_t:$
+		%
+		%
+		\begin{align*}
+			%			 \label{def_gradient_descent_general}
+			%	
+			\thetab_{t+1} = \thetab_{t} + \v_t.
+			%	
+		\end{align*}
+%	
+		\item \textbf{Question:} How to choose the step $\v_t?$
+%		
+		\item [$\leadsto$] $\v_t = - \nabla f(\thetab_{t}) \gamma_t$ with small $\gamma_t>0.$ \\
+		%		
+		\pause \item With these considerations:
+		%
+		\begin{align} 
+			\label{def_gradient_descent}
+			%	
+			\thetab_{t+1} = \thetab_{t} - \gamma_t \nabla f(\thetab_{t}),
+			%	
+		\end{align}
+		%
+		where $\gamma_t$ is the magnitude of the step size which is (usually) tending to zero.
+		%
+		\pause \item  In machine learning contexts, the step size is also often called the learning rate.
+		%			
+		\pause \item The optimization algorithm specified by the iteration procedure in \eqref{def_gradient_descent} is called the \textbf{Gradient Descent.} The first iteration point $\thetab_0$ has to be chosen manually.
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Example}
+	\small
+%	
+	\begin{itemize}
+%		
+		\item 	Consider the univariate objective function $$f(\thetab) = \thetab^2 + 5 \cdot \sin(\thetab).$$ 
+		%
+		\item Let us choose as the starting point $\thetab_0 = 10$ and for the step size a constant step size of $\gamma_t = 0.25.$
+		%
+		
+		\pause \item The gradient of $f$ is $\nabla f(\thetab) = 2 \thetab + 5 \cdot \cos(\thetab),$ so we get for the first five iterations:
+		\begin{minipage}{0.6\textwidth}
+			\footnotesize
+		%
+		\begin{align*}
+			%	
+			\thetab_1 &= \thetab_0 - 0.25 \cdot ( 2 \thetab_0 + 5 \cdot \cos(\thetab_0) ) = 6.048839 \\
+			%	
+			\thetab_2 &= \thetab_1 - 0.25 \cdot ( 2 \thetab_1 + 5 \cdot \cos(\thetab_1) ) = 1.808587 \\
+			%	
+			\thetab_3 &= \thetab_2 - 0.25 \cdot ( 2 \thetab_2 + 5 \cdot \cos(\thetab_2) ) = 1.198738  \\
+			%	
+			\thetab_4 &= \thetab_3 - 0.25 \cdot ( 2 \thetab_3 + 5 \cdot \cos(\thetab_3) ) = 0.1449518  \\
+			%	
+			\thetab_5 &= \thetab_4 - 0.25 \cdot ( 2 \thetab_4 + 5 \cdot \cos(\thetab_4) ) = -1.164415 
+			%	
+		\end{align*}
+	\end{minipage}
+	\begin{minipage}{0.3\textwidth}
+	\begin{figure} [ht]
+		\centering
+		\includegraphics[width=0.99\linewidth]{Pictures/gradient-descent}
+		%		\caption{Gradient descent with fixed step size $\gamma_t=0.25$ for finding the minimum of $f(\thetab) = \thetab^2 + 5 \cdot \sin(\thetab).$ }
+		%		\label{fig:gradient-descent}
+	\end{figure}
+	\end{minipage}
+		%
+	\pause \item Note that $\arg\min f(\thetab) \approx -1.110511.$
+%	
+	\end{itemize}
+%	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Example}
+	\small
+	%	
+	\begin{itemize}
+		%		
+		\item 	Consider the bivariate objective function $$f(\thetab) = 2(\thetab[1]-4)^2 + 3(\thetab[2]-3)^2.$$ 
+		%
+		\pause \item Let us choose as the starting point $\thetab_0 = (1,0)^\top$ and for the step size a constant step size of $\gamma_t = 0.1.$ \pause Then, the {\color{red} iterations of the gradient descent} will be
+		%
+		
+		\begin{figure} [ht]
+		\centering
+		\includegraphics[width=0.7\linewidth]{Pictures/gradient-descent-bivariate}
+		%		\caption{Gradient descent with fixed step size $\gamma_t=0.25$ for finding the minimum of $f(\thetab) = \thetab^2 + 5 \cdot \sin(\thetab).$ }
+		%		\label{fig:gradient-descent}
+		\end{figure}
+		%	
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Remarks}
+	\footnotesize
+%	
+	\begin{itemize}
+%		
+		\item If the step sizes are chosen appropriately, gradient descent converges to points at which the first derivatives vanish
+		%
+		\pause $\leadsto$ For convex function, such points are the global minima!
+		%
+		%
+		
+		\pause \item \textbf{Question:} What are appropriate step sizes? 
+		
+		\pause \item Issues:
+%		
+		\begin{itemize}
+%			
+\begin{minipage}{0.3\textwidth}
+			\item If the step sizes are too small, it will take long to reach the minimum.	\end{minipage}
+		\begin{minipage}{0.5\textwidth}
+		\begin{figure} [ht]
+			\centering
+			\includegraphics[width=0.6\linewidth]{Pictures/grad-desc-too-small}
+			%		\caption{Gradient descent with fixed step size $\gamma_t=0.25$ for finding the minimum of $f(\thetab) = \thetab^2 + 5 \cdot \sin(\thetab).$ }
+			%		\label{fig:gradient-descent}
+		\end{figure}
+	\end{minipage}
+%			
+		\begin{minipage}{0.3\textwidth}
+		\pause	\item If the step sizes are too large, the minimum is "bypassed". \end{minipage}
+		\begin{minipage}{0.5\textwidth}
+		\begin{figure} [ht]
+			\centering
+			\includegraphics[width=0.6\linewidth]{Pictures/grad-desc-too-large}
+			%		\caption{Gradient descent with fixed step size $\gamma_t=0.25$ for finding the minimum of $f(\thetab) = \thetab^2 + 5 \cdot \sin(\thetab).$ }
+			%		\label{fig:gradient-descent}
+		\end{figure}
+	\end{minipage}
+%			
+%			
+		\end{itemize}
+		%
+		\pause \item What we will see are several choices of step sizes that theoretically ensure the convergence of gradient descent.
+		%
+		\pause However, these step sizes are not necessarily ideal for practical applications.
+%		
+		Nevertheless, they give a good ``guidance''.
+	%		
+	\item[]
+	\item[]
+	\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Analysis}
+	\footnotesize
+	%	
+	\begin{itemize}
+		%		
+		\item Let us write $\thetab^*$ for a minimum point of the objective function $f,$ i.e.,
+		%
+		$$ \thetab^* \in \arg\min_{\thetab \in \Theta} f(\thetab).$$
+		%
+		
+		\begin{minipage}{0.5\textwidth}
+%			
+		\pause	\item Assumption: $f$ is differentiable and convex. 
+			%
+		\pause	\item Then, the first-order characterization of convexity implies $\forall t=1,2,\ldots$
+			%
+			\begin{align} 
+%				\label{first_order_characterization}
+				%	
+				f(\thetab_t)  - f(\thetab^*) \leq (\nabla f(\thetab_t))^\top (\thetab_t - \thetab^*) \tag{2}
+				%	
+			\end{align}
+%		
+		\pause	\item Thus, we have to show that the RHS gets small the larger the iteration number $t.$
+%	
+		\end{minipage}
+		\fbox{\begin{minipage}{0.4\textwidth}
+				\begin{figure} [ht]
+					\centering
+					\includegraphics[width=0.99\linewidth]{detection_of_convexity}
+				\end{figure}
+		\end{minipage}}
+		%
+		%
+		%		
+		\pause \item For this purpose, we will use the 
+		
+		\fbox{\begin{minipage}{0.9\textwidth}\textbf{Fundamental Theorem of Optimization:}\\ \pause
+			%	
+			For any $\x,\y \in \R^d$ it holds that
+			%	
+				\begin{center}
+						$\x^\top \y = \frac12\left(\norm{\x}^2 + \norm{\y}^2 - \norm{\x-\y}^2\right)$
+				\end{center}
+			%
+%			\pause or equivalently
+%			%	
+%				%		
+%				\begin{center}
+%					$\norm{\x-\y}^2 = \norm{\x}^2 + \norm{\y}^2  -2 \x^\top \y.$
+%				\end{center}
+			\end{minipage}}
+%		\begin{minipage}{0.45\textwidth}
+%				%	
+%				\begin{align} 
+%					\label{gradient_in_GD}
+%					%	
+%					\Rightarrow \quad \nabla f(\thetab_{t}) = \frac{\thetab_{t} - \thetab_{t+1}}{\gamma_t } \tag{3}
+%					%	
+%				\end{align}	
+%			\end{minipage}
+			%	
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Analysis}
+	\tiny
+	%	
+	 \fbox{\begin{minipage}{0.99\textwidth}
+%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+%		\textbf{Reminder:} 	
+		\begin{align} 
+				%	
+				f(\thetab_t)  - f(\thetab^*) \leq (\nabla f(\thetab_t))^\top (\thetab_t - \thetab^*), \qquad \forall t=1,2,\ldots \tag{2}
+				%	
+			\end{align}
+			%			
+			\begin{center}
+				$\x^\top \y = \frac12\left(\norm{\x}^2 + \norm{\y}^2 - \norm{\x-\y}^2\right), \qquad \forall\x,\y \in \R^d$
+			\end{center}
+		\begin{align} 
+			\label{gradient_in_GD}
+			%	
+			\thetab_{t+1} = \thetab_{t} - \gamma_t \nabla f(\thetab_{t}) \ \Leftrightarrow \ \nabla f(\thetab_{t}) = \nicefrac{\thetab_{t} - \thetab_{t+1}}{\gamma_t } \tag{3}
+			%	
+		\end{align}	
+	\end{minipage}}
+%
+	\pause $\bullet$ With this, for all $t=0,1,2\ldots $
+		%		
+		\begin{align*}
+			%	
+			f(\thetab_t)  - f(\thetab^*) 
+			%	
+			\pause &\leq (\nabla f(\thetab_t))^\top (\thetab_t - \thetab^*) \tag{Using (2)} \\
+			%	
+			\pause &=   \frac{(\thetab_{t} - \thetab_{t+1} )^\top}{\gamma_t } (\thetab_t - \thetab^*) \tag{Using  (3)} \\
+			%	
+			\pause &=   \frac{    \norm{\thetab_{t} - \thetab_{t+1}}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }   \tag{Fundamental Theorem with $\x \leftarrow \thetab_{t} - \thetab_{t+1} $ and $\y \leftarrow \thetab_t - \thetab^*$} \\
+			%	
+			\pause &=  \frac{    \norm{ \gamma_t \, \nabla f(\thetab_{t})}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  \tag{Using (3)}\\
+			%	
+			\pause &=     \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \frac{\norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t } .
+			%	
+		\end{align*}
+		%
+		
+		%		
+		%	
+		\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Analysis}
+	\tiny
+	%	
+%	\textbf{Reminder:}  
+	\fbox{\begin{minipage}{0.9\textwidth}
+				\begin{align*}
+				%	
+				f(\thetab_t)  - f(\thetab^*) 
+				%	
+				\leq   \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \nicefrac{\norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t } .
+				%	
+			\end{align*}
+	\end{minipage}}
+	%
+	
+	\pause $\bullet$ Let us set $1/\gamma_0 = 0$ and assume that the step sizes are decreasing:
+	%%
+%	\begin{align*}
+		%	
+		$\gamma_1 \geq \gamma_2 \geq \ldots$ \\
+		%	
+%	\end{align*}
+	%		
+	\pause $\bullet$ Let us sum the display above from iteration $t=1$ to some $T:$ \tiny
+	%
+	\begin{align*}
+		%	
+		\sum\nolimits_{t=1}^T f(\thetab_t)  - f(\thetab^*) 
+		%	
+		\pause &\leq  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \frac{\norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  \\	
+		%	
+		\pause  &=  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \sum\nolimits_{t=1}^T \frac{\norm{\thetab_t - \thetab^*}^2}{2\gamma_t }  - \sum\nolimits_{t=1}^T \frac{\norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t } \\
+		%	
+		\pause  &=  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \sum\nolimits_{t=1}^T \frac{\norm{\thetab_t - \thetab^*}^2}{2\gamma_t }  - \sum\nolimits_{t=2}^{T+1} \frac{\norm{\thetab_{t} - \thetab^*}^2    }{2\gamma_{t-1} } \\	
+		%	
+		\pause  &\leq  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \sum\nolimits_{t=1}^T \frac{\norm{\thetab_t - \thetab^*}^2}{2\gamma_t }  - \sum\nolimits_{t=1}^{T} \frac{\norm{\thetab_{t} - \thetab^*}^2    }{2\gamma_{t-1} } \tag{Since $\norm{\thetab_{T+1} - \thetab^*}^2\geq 0$ and $1/\gamma_0 = 0$ } \\
+		%	
+		\pause  &\leq  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \sum\nolimits_{t=1}^T\norm{\thetab_t - \thetab^*}^2   \left(  \frac{1 }{2\gamma_{t}} - \frac{1 }{2\gamma_{t-1} }\right)  .
+		%	
+	\end{align*}
+	
+	%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Analysis}
+	\tiny
+	%	
+	%	\textbf{Reminder:}  
+	\fbox{\begin{minipage}{0.9\textwidth}
+			\begin{align*}
+			%	
+			\sum\nolimits_{t=1}^T f(\thetab_t)  - f(\thetab^*) 
+			%	
+			\leq  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \sum\nolimits_{t=1}^T\norm{\thetab_t - \thetab^*}^2   \left(  \frac{1 }{2\gamma_{t}} - \frac{1 }{2\gamma_{t-1} }\right)  .
+			%	
+		\end{align*}
+	\end{minipage}}
+	%
+	
+	\pause $\bullet$ Let us set $1/\gamma_0 = 0$ and assume that the step sizes are decreasing:
+	%%
+	%	\begin{align*}
+		%	
+		$\gamma_1 \geq \gamma_2 \geq \ldots$ \\
+		%	
+		%	\end{align*}
+	%		
+	\pause $\bullet$ Now, if the gradients of the objective function cannot be too large:  \pause There exists some $V>0$ such that for any $\thetab\in \Theta$
+	%
+	\begin{align} \label{def:not_too_large_gradients}
+		%	
+		\norm{ \nabla f(\thetab)} \leq V \tag{4}
+		%	
+	\end{align}
+	%
+	\pause $\bullet$ and the deviations of the iteration sequence are bounded: There exists some $B>0$ such that for each $t$ it holds  
+	%
+	\begin{align} \label{def:not_too_large_deviations}
+		%	
+		\norm{\thetab_t - \thetab^*} \leq B, \tag{5}
+		%	
+	\end{align}
+	%
+	\pause $\bullet$ then
+	%
+	\begin{align*}
+		%	
+		\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) 
+		%	
+		%	
+		\pause &\leq \frac{V^2}{2} \sum_{t=1}^T \gamma_t + \frac{B^2}{2} \sum_{t=1}^T  \left(  \frac{1 }{\gamma_{t}} - \frac{1 }{\gamma_{t-1} }\right) \tag{Using (4) and (5)} \\
+		%	
+		\pause  &= \frac{V^2}{2} \sum_{t=1}^T \gamma_t + \frac{B^2}{2}  \frac{1}{\gamma_T}. \tag{telescoping series} 
+		%	
+%		\pause  &\leq \frac{V^2}{2}\sum_{t=1}^T \gamma_t  + \frac{B^2}{2}  \frac{1}{\gamma_T}. \tag{non-decreasing step sizes} \\
+		%	
+	\end{align*}
+	%
+		%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Gradient Descent: Analysis}
+	\tiny
+	%	
+	%	\textbf{Reminder:}  
+	\fbox{\begin{minipage}{0.9\textwidth}
+			\begin{align*}
+				%	
+				\sum\nolimits_{t=1}^T f(\thetab_t)  - f(\thetab^*) 
+				%	
+				\leq  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \sum\nolimits_{t=1}^T\norm{\thetab_t - \thetab^*}^2   \left(  \frac{1 }{2\gamma_{t}} - \frac{1 }{2\gamma_{t-1} }\right)  .
+				%	
+			\end{align*}
+	\end{minipage}}
+	%
+	
+	$\bullet$ Let us set $1/\gamma_0 = 0$ and assume that the step sizes are decreasing:
+	%%
+	%	\begin{align*}
+		%	
+		$\gamma_1 \geq \gamma_2 \geq \ldots$ \\
+		%	
+		%	\end{align*}
+	%		
+	$\bullet$ Now, if the gradients of the objective function cannot be too large:  There exists some $V>0$ such that for any $\thetab\in \Theta$
+	%
+	\begin{align} \label{def:not_too_large_gradients}
+		%	
+		\norm{ \nabla f(\thetab)} \leq V \tag{4}
+		%	
+	\end{align}
+	%
+	$\bullet$ and the deviations of the iteration sequence are bounded: There exists some $B>0$ such that for each $t$ it holds  
+	%
+	\begin{align} \label{def:not_too_large_deviations}
+		%	
+		\norm{\thetab_t - \thetab^*} \leq B, \tag{5}
+		%	
+	\end{align}
+	%
+	$\bullet$ then
+	%
+	\begin{align*}
+		%	
+		\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) 
+		%	
+		%	
+		&\leq  \frac{V^2}{2} \sum_{t=1}^T \gamma_t  + \frac{B^2}{2}  \frac{1}{\gamma_T} \\
+%		\qquad \hphantom{BLABLA}
+		%	
+	\end{align*}
+	%
+	%	
+	\pause $\bullet$ Choosing  $\gamma_t = \frac{B}{V \sqrt{t}}$ we get
+	%
+	\begin{align*}
+		%	
+		\frac{\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) }{T} 
+%		
+		\pause \leq \frac{BV}{2T} \sum_{t=1}^T \frac{1}{\sqrt{t}} + \frac{BV}{2\sqrt{T}}   
+%		
+		\pause \leq \frac{BV}{2T} 2\sqrt{T} + \frac{BV}{2\sqrt{T}}   
+%		
+		\pause \leq\frac{3BV}{2\sqrt{T}}  
+%		
+		\pause = O\left(\frac{1}{\sqrt{T}}\right).
+		%	
+	\end{align*}	
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+
+%
+%\begin{frame}
+%	\frametitle{Gradient Descent: Analysis}
+%	\tiny
+%	%	
+%	%	\textbf{Reminder:}  
+%	\fbox{\begin{minipage}{0.9\textwidth}
+%			\begin{align*}
+%				%	
+%				\sum\nolimits_{t=1}^T f(\thetab_t)  - f(\thetab^*) 
+%				%	
+%				\leq  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \sum\nolimits_{t=1}^T\norm{\thetab_t - \thetab^*}^2   \left(  \frac{1 }{2\gamma_{t}} - \frac{1 }{2\gamma_{t-1} }\right)  .
+%				%	
+%			\end{align*}
+%	\end{minipage}}
+%	%
+%	
+%	$\bullet$ Let us set $1/\gamma_0 = 0$ and assume that the step sizes are decreasing:
+%	%%
+%	%	\begin{align*}
+%		%	
+%		$\gamma_1 \geq \gamma_2 \geq \ldots$ \\
+%		%	
+%		%	\end{align*}
+%	%		
+%	$\bullet$ Now, if the gradients of the objective function cannot be too large:  There exists some $V>0$ such that for any $\thetab\in \Theta$
+%	%
+%	\begin{align} \label{def:not_too_large_gradients}
+%		%	
+%		\norm{ \nabla f(\thetab)} \leq V 	{\visible<2->{\mbox{ \color{red} When is this fulfilled?}}  } \tag{4} 
+%		%	
+%	\end{align}
+%	%
+%	$\bullet$ and the deviations of the iteration sequence are bounded: There exists some $B>0$ such that for each $t$ it holds  
+%	%
+%	\begin{align} \label{def:not_too_large_deviations}
+%		%	
+%		\norm{\thetab_t - \thetab^*} \leq B,  {\visible<2->{\mbox{ \color{red} When is this fulfilled?}}  }  \tag{5} 
+%		%	
+%	\end{align}
+%	%
+%	$\bullet$ then
+%	%
+%	\begin{align*}
+%		%	
+%		\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) 
+%		%	
+%		%	
+%		&\leq  \frac{V^2}{2} \sum_{t=1}^T \gamma_t  + \frac{B^2}{2}  \frac{1}{\gamma_T} \\
+%		%		\qquad \hphantom{BLABLA}
+%		%	
+%	\end{align*}
+%	%
+%	%	
+%	$\bullet$ Choosing  $\gamma_t = \frac{B}{V \sqrt{t}}$ we get
+%	%
+%	\begin{align*}
+%		%	
+%		\frac{\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) }{T} 
+%		\leq \frac{BV}{2} \sum_{t=1}^T \frac{1}{\sqrt{t}} + \frac{BV}{2}   \sqrt{T}
+%		\pause \leq \frac{BV}{2} 2\sqrt{T} + \frac{BV}{2}   \sqrt{T}
+%		\pause \leq\frac{3B}{2V\sqrt{T}}  
+%		\pause = O\left(\frac{1}{\sqrt{T}}\right).
+%		%	
+%	\end{align*}	
+%	%	
+%	\begin{itemize}
+%		\item[]
+%		\item[]
+%		\item[]
+%		\item[]
+%		\item[]
+%		\item[]
+%	\end{itemize}
+%	
+%\end{frame}
+
+
+
+
+\begin{frame}
+	\frametitle{Gradient Descent: Analysis}
+	\tiny
+	%	
+	%	\textbf{Reminder:}  
+	\fbox{\begin{minipage}{0.9\textwidth}
+			\begin{align*}
+				%	
+				\sum\nolimits_{t=1}^T f(\thetab_t)  - f(\thetab^*) 
+				%	
+				\leq  \sum\nolimits_{t=1}^T \frac{\gamma_t }{2}\, \norm{ \nabla f(\thetab_{t})}^2 +  \sum\nolimits_{t=1}^T\norm{\thetab_t - \thetab^*}^2   \left(  \frac{1 }{2\gamma_{t}} - \frac{1 }{2\gamma_{t-1} }\right)  .
+				%	
+			\end{align*}
+	\end{minipage}}
+	%
+	
+	$\bullet$ Let us set $1/\gamma_0 = 0$ and assume that the step sizes are decreasing:
+	%%
+	%	\begin{align*}
+		%	
+		$\gamma_1 \geq \gamma_2 \geq \ldots$ \\
+		%	
+		%	\end{align*}
+	%		
+	$\bullet$ Now, if the gradients of the objective function cannot be too large:  There exists some $V>0$ such that for any $\thetab\in \Theta$
+	%
+	\begin{align} \label{def:not_too_large_gradients}
+		%	
+		\norm{ \nabla f(\thetab)} \leq V 	{\visible<2->{\mbox{ \color{red} When is this fulfilled?}}  } {\visible<4->{\mbox{ \color{blue} $\rightarrow$ If  gradients are ``not too large'' }  }} \tag{4} 
+		%	
+	\end{align}
+	%
+	$\bullet$ and the deviations of the iteration sequence are bounded: There exists some $B>0$ such that for each $t$ it holds  
+	%
+	\begin{align} \label{def:not_too_large_deviations}
+		%	
+		\norm{\thetab_t - \thetab^*} \leq B,  {\visible<2->{\mbox{ \color{red} When is this fulfilled?}}  }   {\visible<3->{\mbox{ \color{blue} $\rightarrow$ If $\Theta$ is bounded, e.g.,  $\Theta = [-B/d,B/d]^d$ and $B$}}  }   \tag{5} 
+		%	
+	\end{align}
+	%
+	$\bullet$ then
+	%
+	\begin{align*}
+		%	
+		\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) 
+		%	
+		%	
+		&\leq  \frac{V^2}{2} \sum_{t=1}^T \gamma_t + \frac{B^2}{2}  \frac{1}{\gamma_T} \\
+		%		\qquad \hphantom{BLABLA}
+		%	
+	\end{align*}
+	%
+	%	
+	$\bullet$ Choosing  $\gamma_t = \frac{B}{V \sqrt{t}}$ we get
+	%
+	\begin{align*}
+	%	
+	\frac{\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) }{T} 
+	%		
+	\leq \frac{BV}{2T} \sum_{t=1}^T \frac{1}{\sqrt{t}} + \frac{BV}{2\sqrt{T}}   
+	%		
+	 \leq \frac{BV}{2T} 2\sqrt{T} + \frac{BV}{2\sqrt{T}}   
+	%		
+	 \leq\frac{3BV}{2\sqrt{T}}  
+	%		
+	 = O\left(\frac{1}{\sqrt{T}}\right).
+	%	
+\end{align*}	
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Lipschitz continuity}
+%	
+	\footnotesize
+	\begin{minipage}{0.5\textwidth}
+	\begin{itemize}
+%		
+	\item There is a known class of objective functions, which exactly fulfills this property of a ``not too large gradient'', namely the functions that are Lipschitz continuous.
+%		
+
+	%
+	\pause  \item \textbf{$L$-Lipschitz continuity:}
+		%	
+		A function $f:\Theta \to \R$ is \emph{$L$-Lipschitz continuous} if for every $\thetab,\thetab' \in \Theta$ it holds that
+		%	
+		$$	|f(\thetab)-f(\thetab')| \leq L \, d(\thetab,\thetab'),	$$
+		%	
+		where $d:\Theta \times \Theta \to \R_+$ is a metric on $\Theta.$ 
+		%
+	%
+	\pause \item \textbf{Proposition} 
+		%	
+		If a function $f:\Theta \to \R$ is $L$-Lipschitz continuous and convex, then
+		%	
+		$$    \norm{ \nabla f(\thetab)} \leq L, \quad \forall \thetab \in \Theta.  $$
+		%	
+	\end{itemize}
+\end{minipage}
+\begin{minipage}{0.45\textwidth}
+			\begin{figure}[ht!]
+		\centering
+		\includegraphics[width=0.9\linewidth]{Pictures/Lipschitz_function}
+		%	\caption{}
+		%	\label{fig:lipschitzfunction}
+	\end{figure}
+\end{minipage}
+%\emph{Interpretation:} There exists a double cone (red) whose origin can be moved along the graph of the Lipschitz continuous functions, so that the whole graph always stays outside the double cone. 
+%
+\begin{itemize}
+%	\item[]
+%	\item[]
+	\pause \item Lipschitz continuity corresponds to a specific kind of smoothness assumption on the objective function.
+%	\item[]
+	\pause \item What if the objective function is even more ``smooth''?
+	\item[]
+	\item[]
+	\item[]
+\end{itemize}
+%	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{More Smoothness}
+	\footnotesize
+	\begin{itemize}
+		\item 	\textbf{$\alpha$-strong convexity:}
+		%	
+		A differentiable function $f$ is \emph{$\alpha$-strongly convex} if $\forall \thetab,\thetab'\in \Theta:$
+		%
+		\begin{align}  \label{def_strongly_convex}
+			%	
+			f(\thetab') \geq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab- \thetab'}^2. \tag{6}
+			%	
+		\end{align}
+%	
+		\begin{minipage}{0.45\textwidth}
+		%
+		%			
+		\pause \item\textbf{$\beta$-smoothness:}
+		%	
+		A differentiable function $f$ is \emph{$\beta$-smooth} if its gradients is $\beta$-Lipschitz continuous, i.e., for any $ \thetab,\thetab'\in \Theta:$
+		%
+		$$	 \norm{\nabla f(\thetab) - \nabla f(\thetab')}  \leq \beta \, \norm{\thetab- \thetab'}. $$
+			\end{minipage}
+	\begin{minipage}{0.45\textwidth}
+		\begin{figure}[ht!]
+			\centering
+			\includegraphics[width=0.9\linewidth]{Pictures/well_conditioned_function}
+			%	\caption{}
+			%	\label{fig:lipschitzfunction}
+		\end{figure}
+	\end{minipage}	
+		%
+		%
+		\pause The latter condition is equivalent to 
+		%
+		\begin{align} \label{def_beta_smoothness}
+			%	
+			f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta. \tag{7}
+			%	
+		\end{align}
+		% 
+		\pause \item \emph{Interpretation:} $\alpha$-strong convexity means that the quadratic function in \eqref{def_strongly_convex} with $\alpha$ coefficient globally \emph{\textbf{under}estimates} the function $f,$ \pause while  $\beta$-smoothness means that with $\beta$ coefficient it globally \emph{\textbf{over}estimates} the function $f.$
+		\item[]
+		\item[]
+		\item[]
+		%	
+	\end{itemize}
+%
+\end{frame}
+
+\begin{frame}
+	\frametitle{More Smoothness: Example}
+	\footnotesize
+	\fbox{\begin{minipage}{0.9\textwidth}
+				%	
+				\begin{align*}  
+%					\label{def_strongly_convex}
+					%	
+				&\mbox{$\alpha$-strong convexity:\qquad }	&&f(\thetab') \geq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta \\
+					%	
+				%	
+				&\mbox{$\beta$-smoothness:\qquad } &&f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta. 
+				%	
+				\end{align*}
+				%	
+	\end{minipage}}
+	\begin{itemize}
+				%
+		\pause \item \textbf{$\gamma$-well conditioned:}
+		%	
+		If the function $f$ is $\alpha$-strongly convex \emph{and} $\beta$-smooth, then it is $\gamma$-well conditioned, where $\gamma = \alpha/\beta.$ We call $\gamma$ the \emph{condition number} of $f$.
+%		
+		\pause \item 	{\textbf{Example}} (i): Consider the function $f(\thetab)=\thetab^2$ for $\Theta = \R.$
+		%
+		Then, $f$ is $2$-strong convex and $2$-smooth:
+		%
+		\pause If we consider the quadratic function at any points $\thetab,\thetab'$ for $\alpha=\beta=2:$
+		%
+		\begin{align*}
+			%	
+			f(\thetab)+ \nabla f(\thetab)^\top (\thetab'-\thetab) + \norm{\thetab - \thetab'}^2 
+			%	
+			\pause &= \thetab^2 + 2\thetab(\thetab'-\thetab) + (\thetab-\thetab')^2 
+			%	
+			\pause	= (\thetab')^2.
+			%	
+		\end{align*} 
+		%
+		\pause \item  	{\textbf{Example}} (ii): Consider the function $f(\thetab)=\thetab^4$ for $\Theta = \R.$ This function is for all $\alpha$ and $\beta$ neither $\alpha$-strongly convex nor $\beta$-smooth.
+		%
+		\pause Indeed, choosing the point $\thetab = 0,$ we obtain 
+		%
+		\begin{align*}
+			%	
+			f(0)+ \nabla f(0)^\top (\thetab'-0) + \frac{\rho}{2} \norm{0 - \thetab'}^2 
+			%	
+			\pause &=  \frac{\rho}{2} (\thetab')^2.
+			%	 
+			%	
+		\end{align*} 
+		%
+		\pause We cannot find an $\alpha$ such that $f(\thetab') = (\thetab')^4 \geq \frac{\alpha}{2} (\thetab')^2$ holds for all $\thetab'.$ \\
+		%
+		\pause Similarly, we cannot find a $\beta$ such that $f(\thetab') = (\thetab')^4 \leq \frac{\beta}{2} (\thetab')^2$ holds for all $\thetab'.$
+
+		\item[]
+		\item[]
+		\item[]
+		%	
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+		\frametitle{Gradient Descent on more smooth objective functions}
+	\footnotesize
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%	
+			\begin{align*}  
+				%					\label{def_strongly_convex}
+				%	
+				&\mbox{$\alpha$-strong convexity:\qquad }	&&f(\thetab') \geq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\alpha}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta \\
+				%	
+				%	
+				&\mbox{$\beta$-smoothness:\qquad } &&f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta. \\
+				%	
+				&\mbox{$\gamma$-well conditioned: \qquad} &&\mbox{$f$ is $\alpha$-strongly convex \emph{and} $\beta$-smooth, then $\gamma = \alpha/\beta.$} 
+				%	
+			\end{align*}
+			%	
+	\end{minipage}}
+	\begin{itemize}
+		\pause \item 	The average error bounds for the gradient descent for different smoothness properties of $f$  along with the magnitude of the step sizes are:
+		\pause
+		\begin{table}[ht!]
+			\centering
+			\resizebox{0.97\textwidth}{!}{
+				\begin{tabular}{c|c|c|c|c}
+					properties of $f$ & Lipschitz \& convex  & $\alpha$-strong convex  & $\beta$-smooth  & $\gamma$-well conditioned  \\
+					\hline
+					$\gamma_t$ & $\cong \frac{1}{\sqrt{t}}$ & $\cong \frac{1}{\alpha \, t}$ & $\cong \frac{\beta}{t}$ & $ = \frac{1}{\beta}$ \\
+					\hline
+					average error bound & $O\left(\frac{1}{\sqrt{T}}\right)$  & $O\left(\frac{1}{ \alpha T}\right)$  & $O\left(\frac{\beta}{ T}\right)$ & $O\left( \exp(-\gamma\,T)  \right)$ \\
+					\hline
+			\end{tabular}}
+		\end{table}
+		\pause \item The theoretical analysis of the gradient descent is in most cases very similar to the one above by replacing the first order characterization, i.e.,
+%		
+		\begin{align} 
+			%	
+			f(\thetab_t)  - f(\thetab^*) \leq (\nabla f(\thetab_t))^\top (\thetab_t - \thetab^*), \qquad \forall t=1,2,\ldots \tag{2}
+			%	
+		\end{align}
+		%
+		with one of the ``stronger'' characterizations.
+		
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		%	
+	\end{itemize}
+\end{frame}
+
+%
+
+
+\begin{frame}
+	\frametitle{(Sub-)Gradient Descent}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] 	What is the Gradient Descent algorithm?
+			%    		
+			\item [(ii)] 	Why should it intuitively work?
+			%		
+			\item [(iii)] 	When does it provably work?
+			%			
+			\item [(iv)] 	{\color{red} What if there is no gradient?}
+			%    		
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	
+	\footnotesize
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+		\item Yurii Nesterov. Introductory lectures on convex optimization: A basic course. Vol. 87. Springer Science \& Business Media, 2003.
+		%	
+		\item Stephen Boyd and Lieven Vandenberghe. Convex Optimization. Cambridge University Press. 2004.
+		%	 	
+		\item Dimitri Bertsekas. Convex Optimization Algorithms. Athena Scientific, 2015. 
+		%	
+		\item Guanghui Lan. Lectures on Optimization Methods for Machine Learning. 2019.
+		
+		\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+		
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{The role of gradients in Gradient Descent}
+	%    
+	\footnotesize
+		
+		\begin{itemize}
+			%    		
+			\item There might be cases where the objective function is not necessarily differentiable and therefore does not admit a gradient.
+			%
+			\pause \item Fortunately, there is a relaxation of the gradient that can be used quite similarly to the gradient.
+			%
+			\pause The only price to pay is that this relaxation is not always unique.
+			
+			\pause \item Recall the first-order characterization of convexity of a \textbf{differentiable} function $f:$
+			%
+			$$ f(\y) \geq f(\x)+ \nabla f(\x)^\top (\y-\x) \quad  \mbox{for any $\x,\y\in \Theta.$} $$
+			%    		
+			\pause \item This condition was essentially all we needed from $f$ to do the analysis of the gradient descent. 
+			%
+			\pause Thus, if we now can replace the gradient $\nabla f(x)$ by a suitable substitute, we have the hope that the gradient descent might still work.
+%			
+		\end{itemize}
+		
+	\begin{itemize}
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Subgradients}
+	%    
+	\footnotesize
+	
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%	
+			\begin{align*}  
+				%					\label{def_strongly_convex}
+				%	
+				&\mbox{\textbf{Goal:} Substitute for first-order characterization of convexity of a \textbf{differentiable} function $f,$ i.e.,}	\\
+				%
+				&\qquad \qquad  f(\y) \geq f(\x)+ \nabla f(\x)^\top (\y-\x) \quad  \mbox{for any $\x,\y\in \Theta.$} 
+				%	
+			\end{align*}
+			%	
+	\end{minipage}}
+	\begin{itemize}
+		%    
+		%			
+		\pause \item \textbf{Subgradient:}
+		%	 
+		Let  $f: \Theta \to \R$ be some function. Then, any vector $\z\in \R^d$ such that 
+		%	
+		\begin{align} \label{defi_subgradient}
+			%		
+			f(\y) \geq f(\x) + \z^\top (\y-\x)	\qquad  \forall \y \in \Theta \tag{8}
+			%		
+		\end{align}
+		%	
+		holds, is called a subgradient of $f$ in $\x.$
+		%		
+		\pause For each $\x\in \Theta$ the set consisting of all $\z$ satisfying (\ref{defi_subgradient}) are the so-called \emph{subgradients} of $f$ at $\x:$
+		%	
+		\begin{center}
+				$	\subg(f(\x)):= \{ \z \in \R^d \, | \, f(\y) \geq f(\x) + \z^\top (\y-\x)	\quad  \forall \y \in \Theta 		\}.$
+		\end{center}
+		%
+		\pause \item If $f$ is differentiable and convex, then there is exactly one subgradient, namely the gradient itself: $\subg(f(\x))=\{\nabla f(\x)\}.$
+		%
+		\pause \item We can derive a similar first-order characterization for convex functions, which are not necessarily differentiable.
+		
+		%
+		\item \textbf{Theorem.}
+			%	
+			A function  $f: \Theta \to \R$ is convex if and only if $\Theta \subset \R^d$ is a convex set and for any $\thetab \in \Theta$ there exists a subgradient at that point, i.e., \eqref{defi_subgradient} holds.
+			%	
+%		\end{theorem}
+		\item Roughly speaking: ``convex = subgradients everywhere"
+		%    		
+	\end{itemize}
+	
+	\begin{itemize}
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+\begin{frame}
+	\frametitle{Subgradients: Example}
+	
+	\small
+	\begin{itemize}
+%		
+
+	\begin{minipage}{0.5\textwidth}
+		\item 	\emph{\textbf{Example:}} Consider the function $f(\theta) = |\theta|$ for $\Theta=\R.$ 
+		%
+		Then, $f$ is not differentiable at $\theta=0,$ but everywhere else. 
+		%
+		\pause However, it holds that
+		%
+		$	\subg(f(0)) = [-1,1],		$
+		%
+		since for any $y \in \R$ we have that 
+		%
+		\begin{align*}
+			%	
+			&f(y) \geq f(0) + z (y-0) \\
+			%	 
+			\pause &\Leftrightarrow \qquad  |y| \geq z \cdot y
+			%	
+		\end{align*}
+		%
+		holds only for $z \in [-1,1] = \subg(f(0)).$
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+		%	\begin{figure} [ht!]
+			\centering
+			\includegraphics[width=0.99\linewidth]{Pictures/subgradient_example}
+			
+			{\tiny Illustration of two subgradients of the function $f$  at 0: $z=-0.4$ (green) and $z=0.7$ (red).}
+			%		\label{fig:subgradientexample}
+			%	\end{figure}
+	\end{minipage}
+		%
+		
+		\pause It is easy to see that 
+		%
+		$$	\subg(f(x)) = \begin{cases}
+			-1, & x<0,\\
+			1, & x>0,
+		\end{cases}	=  \begin{cases}
+			\nabla f(x), & x<0,\\
+			\nabla f(x), & x>0.
+		\end{cases}	 	$$
+
+%		
+	\end{itemize}
+%	
+
+	
+	\begin{itemize}
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Subgradients: Properties}
+	
+	\footnotesize
+	\begin{itemize}
+%		
+		\item  \textbf{Theorem.}
+		%	
+		A function  $f: \Theta \to \R$ is convex if and only if $\Theta \subset \R^d$ is a convex set and for any $\thetab \in \Theta$ there exists a subgradient at that point, i.e., \eqref{defi_subgradient} holds.
+%		
+		\pause \item[$\leadsto$] ``convex = subgradients everywhere"
+%		
+		\pause \item  \textbf{Proposition.}
+		Let  $f: \Theta \to \R$ be convex, $\Theta$ be open and $L>0.$
+		%		
+		Then, the following are equivalent:
+		%		
+		\begin{itemize}
+			%			
+			\pause \item[(i)] $\norm{\z}\leq L$ for any $\x \in \Theta$ and $\z \in \subg(f(\x)).$
+			%			
+			\pause \item[(ii)] $|f(\x) - f(\y)| \leq L \norm{\x -\y}$ for all $\x,\y\in \Theta.$
+			%			
+		\end{itemize}
+%	
+		\pause \item[$\leadsto$] Convex and $L$-Lipschitz = bounded subgradients
+		%	
+		\pause \item \textbf{Proposition.}
+%		
+		Let $f:\Theta \to \R$ be some function. If $ \mathbf{0} \in \subg(f(\x)),$ i.e., a local minimum of $f$, then $\x$ is a global minimum of $f.$
+%		
+	%	 
+	%	 
+	%
+%	\noindent Finally, subgradients also allow us to describe cases of optimality for functions which are not necessarily differentiable
+%	(and not necessarily convex), in the spirit of Proposition \ref{prop:local-global-miminima-convex}:
+%	%
+	%
+%	\begin{proof}
+%		%	
+%		From \eqref{defi_subgradient} we obtain for $\z = 0 \in \subg(f(\x))$ that
+%		%	
+%		$$	f(\y) \geq f(\x) + \z^\top (\y-\x) =  f(\x), \qquad \forall \y \in \Theta.	$$
+%		%	 
+%		%
+%	\end{proof}
+	%
+%	\noindent 
+	\pause \item The latter shows that subgradients are in some sense ``stronger`` than gradients for differentiable functions: 
+	%
+	\pause If $\nabla f(\x)=0$ holds for some $\x \in \Theta$ and a differentiable function $f$, we can only say that $\x$ is a critical point of $f$, but not necessarily a global minimum.
+%	
+%	\pause 
+	
+\end{itemize}
+%	
+	\begin{itemize}
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+%
+\end{frame}
+
+
+\begin{frame}
+	
+	\frametitle{Subgradient Descent Algorithm}
+	%
+	\small
+	\begin{itemize}
+%		
+	\item 	The subgradient descent algorithm is simply introducing a subgradient choice step into the (plain) gradient descent algorithm:
+	%
+	\begin{align*}
+%		 \label{def_subgradient_descent}
+		%	
+		\begin{split}
+			%		
+			\z_t &\in \subg(f(\thetab_t)) \\
+			%		
+			\thetab_{t+1} &= \thetab_{t} - \gamma_t \z_t.
+			%		
+			%		
+		\end{split}
+		%	
+	\end{align*}
+%	
+	\pause \item Only difference to gradient descent: \textbf{Before} each iteration of the (plain) gradient descent algorithm, we perhaps have to choose one subgradient at the current iterate.
+%	
+%
+%	\pause \item The analysis is very similar to the one above
+%	
+	\pause \item If $f$ is differentiable and convex, then the subgradient descent algorithm coincides with the gradient descent algorithm, since $\subg(f(\thetab_t)) = \{ \nabla f(\thetab_t)\}.$
+%	
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Subgradient Gradient Descent: Analysis}
+	\tiny
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			\begin{align*} 
+				%	
+				&1. \qquad f(\thetab_t)  - f(\thetab^*) \leq \z_t^\top (\thetab_t - \thetab^*), \qquad \forall t=1,2,\ldots \tag{Definition of a subgradient \eqref{defi_subgradient}} \\
+				%	
+				\pause &2. \qquad \x^\top \y = \frac12\left(\norm{\x}^2 + \norm{\y}^2 - \norm{\x-\y}^2\right), \qquad \forall\x,\y \in \R^d  \tag{Fundamental Theorem of Optimization}\\
+				%	
+				\pause &3. \qquad \thetab_{t+1} = \thetab_{t} - \gamma_t  \z_t \ \Leftrightarrow \ \z_t = \nicefrac{\thetab_{t} - \thetab_{t+1}}{\gamma_t } \tag{Subgradient descent iteration}
+				%	
+			\end{align*}	
+	\end{minipage}}
+	%
+	\pause $\bullet$ With this, for all $t=0,1,2\ldots $
+	%		
+	\begin{align*}
+		%	
+		f(\thetab_t)  - f(\thetab^*) 
+		%	
+		\pause &\leq \z_t^\top (\thetab_t - \thetab^*) \tag{Using 1.} \\
+		%	
+		\pause &=   \frac{(\thetab_{t} - \thetab_{t+1} )^\top}{\gamma_t } (\thetab_t - \thetab^*) \tag{Using  3.} \\
+		%	
+		\pause &=   \frac{    \norm{\thetab_{t} - \thetab_{t+1}}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }   \tag{Using 2.\ with $\x \leftarrow \thetab_{t} - \thetab_{t+1} $ and $\y \leftarrow \thetab_t - \thetab^*$} \\
+		%	
+		\pause &=  \frac{    \norm{ \gamma_t \, \z_t}^2 + \norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t }  \tag{Using 3.}\\
+		%	
+		\pause &=     \frac{\gamma_t }{2}\, \norm{ \z_t }^2 +  \frac{\norm{\thetab_t - \thetab^*}^2 - \norm{\thetab_{t+1} - \thetab^*}^2    }{2\gamma_t } .
+		%	
+	\end{align*}
+	%
+	\pause $\bullet$ Now follow the lines of analysis for the plain gradient descent.
+	%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+

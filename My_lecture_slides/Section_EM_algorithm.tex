@@ -1,0 +1,517 @@
+
+\renewcommand{\xi}{\x_i}
+\newcommand{\mmu}{\bm{\mu}}
+\newcommand{\q}{\bm{q}}
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{Alternating Minimization Principle: \\ EM Algorithm}}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{\nameref{sec_alt_min_em_methods}: EM Algorithm}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] What is probabilistic clustering?
+			%    		
+			\item [(ii)]  What are Gaussian Mixture Models?
+%			
+			\item [(iii)]  How to combine the two?
+			%		
+			\item [(iv)] How to find an optimal Gaussian mixture model for probabilistic clustering?
+			%    		
+			%		\pause \item [(iii)]	Which prevalent examples of online learning problems are convex?  
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	\small 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+		\item Prateek Jain and Purushottam Kar. Non-convex Optimization for Machine Learning. Foundations and Trends in Machine Learning, Vol. 10, No. 3-4 (2017) 142--336. 2017.
+		%	
+		
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+
+
+\begin{frame}[t]
+	\frametitle{Probabilistic Clustering}
+	\footnotesize
+	\begin{itemize}
+		%
+		\visible<1->{  \item  Suppose a probabilistic generative model for clustering of the data points $\x_1,\x_2,\ldots,\x_N$: }
+		%		
+		\begin{itemize}
+			%		
+			\visible<2->{  \item The cluster membership for the $K$ many clusters $\mathbf{c}_1,\ldots,\mathbf{c}_K,$ is stochastic:
+				%		
+				\begin{center}
+					$	\P( \z = j) = \pi_j,\quad j=1,\ldots,K.	$
+			\end{center}
+			$\z$ is a random variable representing the general cluster membership.
+			}
+			%	
+			\visible<3->{  \item Cluster $\mathbf{c}_j$ generates data point $\x_i$ according to some distribution $\P( \x_i ~|~ \z = j).$}
+			%		
+			\visible<4->{  \item [$\leadsto$] 
+				%			
+				\begin{center}
+					$	\P( \x_i) = \sum\nolimits_{j=1}^K	\P( \xi ~|~ \z = j) \P( \z = j).	$
+			\end{center}}
+			%		
+		\end{itemize}	
+		%
+		
+		\begin{minipage}{0.45\textwidth}
+			\visible<5->{  \item  Gaussian mixture model (GMM): 
+				% 		
+				$$ \P( \x_i ~|~ \z = j)  = \mathcal{N}(\xi~|~ \mmu_j,\Sigma_j) \quad \forall i,j $$ }
+			%			
+			\visible<6->{  \item [$\leadsto$] $	\P( \xi) = \sum\nolimits_{j=1}^K	\mathcal{N}(\xi~|~ \mmu_j,\Sigma_j)  \pi_j	$}
+			\begin{itemize}
+				%		
+				\visible<7->{ 
+					\item $\mmu_j:$ Clustercenter
+					\item $\Sigma_j:$ Clustercovariance
+					\item $\pi_j:$ Mixing weight
+			\end{itemize} }
+		\end{minipage}
+		%			
+		%	\visible<5->{ \item  Idee: Ein Datenpunkt $\xi$ wird einem Cluster $\mathbf{c}_j$ mit einer Wahrscheinlichkeit zugeordnet 
+			%	$$  \P( \zi = \mathbf{c}_j) = \pij. $$
+			%	 }
+		\visible<6->{  \begin{minipage}{0.45\textwidth}
+				\begin{figure}
+					\centering
+					\includegraphics[width=0.75\linewidth]{Pictures/Gaussians_plot}
+				\end{figure}
+			}
+		\end{minipage}
+		%			
+	\end{itemize}
+\end{frame}
+
+\begin{frame}[t]
+	\frametitle{Gaussian Mixtures for Probabilistic Clustering}
+	\footnotesize
+	\begin{itemize}
+		%
+		\visible<1->{  \item  Given data points $\x_1,\x_2,\ldots,\x_N.$}
+		%			
+		\visible<1->{  \item Assumption: Generative Gaussian mixture model, i.e., 
+			% 		
+			$ \P( \xi) = \sum\nolimits_{j=1}^K	\mathcal{N}(\xi~|~ \mmu_j,\Sigma_j)  \pi_j. $
+		}  
+		\visible<2->{  \item Parameters to optimize: 
+			\begin{itemize}
+				%				
+				\item Mixture weights  $\bm\pi = (\pi_1,\ldots,\pi_K)$
+				\item Clustercenters $\bm\mmu = (\mmu_1,\ldots,\mmu_K)$
+				\item Clustercovariances $\bm{\Sigma} = (\Sigma_1,\ldots,\Sigma_K)$
+				%				
+			\end{itemize}
+		}  
+		\visible<3->{  \item Idea: Maximize the likelihood $ \P(\x_1,\x_2,\ldots,\x_N ~|~ \bm\pi,\bm\mmu,\bm\Sigma)$ or log-likelihood
+			%		
+			\scriptsize{
+				\begin{align*}
+					%		
+					\ell(\bm\pi,\bm\mmu,\bm\Sigma) 
+					%		
+					&= \log\left(\P(\x_1,\x_2,\ldots,\x_N ~|~ \bm\pi,\bm\mmu,\bm\Sigma)\right) \\
+					%		
+					&= \sum\nolimits_{i=1}^N \log\left(  \sum\nolimits_{j=1}^K \pi_j ~ \mathcal{N}(\xi~|~ \mmu_j,\Sigma_j) \right) 
+					%		
+			\end{align*}}
+%		
+		}  
+		\visible<4->{\item[$\leadsto$] So our objective function is $f(\thetab) = - \ell(\bm\pi,\bm\mmu,\bm\Sigma)$ with $\thetab=(\bm\pi,\bm\mmu,\bm\Sigma).$ }
+		\visible<5->{  \item Problems: 
+%		
+			\begin{itemize}
+				\item No analytical closed formula for optimal parameters 
+				\item Sum within the $\log$ makes optimization difficult!
+			\end{itemize}
+		 }		
+		%			
+		\item[]	
+		\item[]	
+		\item[]
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Likelihood of Gaussian Mixture Model}
+	\footnotesize
+	\begin{itemize}
+			%
+			\visible<1->{  \item  Suppose we know for each data points $\x_i$  its cluster membership	$\z^{(i)}$: 
+		%			
+				\begin{center}
+						 $\z^{(i)} = j  \Leftrightarrow \x_i$ is member of cluster $\mathbf{c}_j.$ 
+					\end{center}}
+			%			
+			\visible<1->{  \item The log-likelihood is in this case
+					%		
+					\begin{align*}
+							%		
+							\tilde\ell(\bm\pi,\bm\mmu,\bm\Sigma) 
+							%		
+							&= \log\left(\P(\x_1,\z^{(1)},\ldots,\x_N,\z^{(N)} ~|~ \bm\pi,\bm\mmu,\bm\Sigma)\right) 
+			%				
+			%				= \log\left(\P(\x_1,\z^{(2)},\ldots,\x_N,\z^{(n)} ~|~ \bm\pi,\bm\mmu,\bm\Sigma)\right) \\
+							%		
+							= \sum\nolimits_{i=1}^N  \sum\nolimits_{j=1}^K  \log\left( \pi_j ~ \mathcal{N}(\xi~|~ \mmu_j,\Sigma_j) \right) 
+							%		
+						\end{align*}
+				}  
+			%			
+			\visible<2->{  \item Solution:
+					\scriptsize
+					%		
+					\begin{align*}
+							%	
+							\hat \pi_j &=  \frac1N \sum\nolimits_{i=1}^N \ind_{[\z^{(i)}  = j ]} \tag{rel. frequency in cluster $\mathbf{c}_j$}\\
+			%				
+							\hat \mmu_j &=  \frac{ \sum\nolimits_{i=1}^N \ind_{[\z^{(i)}  = j ]} \x_i  }{\sum\nolimits_{i=1}^N \ind_{[\z^{(i)}  = j ]}}	\tag{center of data points in cluster $\mathbf{c}_j$}\\
+							%		
+							\hat \Sigma_j &= \frac{\sum\nolimits_{i=1}^N \ind_{[\z^{(i)}  = j ]}  (\x_i  -\mmu_j ) (\x_i  -\mmu_j )^\top  }{\sum\nolimits_{i=1}^N \ind_{[\z^{(i)}  = j ]}} \tag{emp. covariances of data points in cluster $\mathbf{c}_j$}
+							%		
+						\end{align*}
+				}  
+			%		
+			\item[]	
+			\item[]	
+			\item[]
+		\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Log-Likelihood of GMMs with Latent Variables}
+	\footnotesize
+	\begin{itemize}
+		%
+			\visible<1->{  \item  \textbf{Problem:} We don't know $\z^{(1)},\z^{(2)},\ldots,\z^{(n)}$  (latent variables). }
+			
+%				\visible<2->{  \item 
+%						
+%						The log-likelihood is $				\ell(\bm\pi,\bm\mmu,\bm\Sigma) 
+%						%		
+%						%				&= \log\left(\P(\x_1,\x_2,\ldots,\x_N ~|~ \bm\pi,\bm\mmu,\bm\Sigma)\right) \\
+%						%		
+%						= \sum\nolimits_{i=1}^N \log\left(  \sum\nolimits_{j=1}^K \pi_j ~ \mathcal{N}(\xi~|~ \mmu_j,\Sigma_j) \right).$} 
+		%			
+		\visible<2->{  \item \textbf{Solution:} Let $\q=(\q[1],\ldots,\q[K])^\top \in [0,1]^K$ be a probability vector, then}
+		\begin{align*}
+			%		
+			\visible<2->{\ell(\bm\pi,\bm\mmu,\bm\Sigma) 
+				%	
+				&= \sum\nolimits_{i=1}^N \log\left(  \sum\nolimits_{j=1}^K \pi_j ~ \mathcal{N}(\xi~|~ \mmu_j,\Sigma_j) \right)  \\	
+				%		
+				&= \sum\nolimits_{i=1}^N \log\left(  \sum\nolimits_{j=1}^K \q[j] \frac{\pi_j ~ \mathcal{N}(\xi~|~ \mmu_j,\Sigma_j)}{\q[j]} \right) \\ }
+			%				
+			\visible<3->{ &\geq \sum\nolimits_{i=1}^N \sum\nolimits_{j=1}^K \q[j] \log\left(   \frac{\pi_j ~ \mathcal{N}(\xi~|~ \mmu_j,\Sigma_j)}{\q[j]} \right) } 	
+			%				
+			\visible<5->{=: \tilde\ell(\bm\pi,\bm\mmu,\bm\Sigma) }
+			%		
+		\end{align*} 
+		%		
+		\visible<4->{  \item The inequality is due to Jensen's inequality for concave functions $f$:
+			%			
+			$$	f(\E[X]) = f\left( \sum_j p_j x_j  \right) \geq  \sum_j p_j f( x_j ) = \E[f(X)].	$$
+		} 
+		\visible<6->{  \item Note: If $\tilde\ell(\bm\pi,\bm\mmu,\bm\Sigma) $ becomes larger, so does the log-likelihood $\ell(\bm\pi,\bm\mmu,\bm\Sigma) $.
+		}   
+		%	
+		\item[]	
+		\item[]	
+		\item[]
+		%		
+	\end{itemize}
+\end{frame}
+
+%\frametitle{\uppercase{EM Algorithmus: Idee}}
+\begin{frame}
+	\frametitle{Log-Likelihood of GMMs with Latent Variables}
+	\footnotesize
+	\begin{itemize}
+		%		
+		\visible<1->{ \item  So far, we have:
+			%		
+			\begin{align*}
+				%		
+				\ell(\bm\pi,\bm\mmu,\bm\Sigma) 
+				%		
+				%		
+				\geq \sum\nolimits_{i=1}^N \sum\nolimits_{j=1}^K \q[j] \log\left(   \frac{\pi_j ~ \mathcal{N}(\xi~|~ \mmu_j,\Sigma_j)}{\q[j]} \right) 
+				%				
+				= \tilde\ell(\bm\pi,\bm\mmu,\bm\Sigma) 
+				%		
+		\end{align*}  }
+		%	
+		\visible<2->{ \item What is a good choice for the probability vector $\q=(\q[1],\ldots,\q[K]) \in [0,1]^K?$ }
+		%		 
+		\visible<3->{ \item Suppose we have parameter estimates $\bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}$ and we now want "good" values for $\q[j].$}
+		
+		\visible<4->{ \item For each $i$, choose $\q_{(i)}[j] = \q[j] = \P(\z^{(i)} = j ~|~ \x_i , \bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old})$ }
+		%		
+		\visible<5->{ \item [] $\leadsto$  $\frac{\pi_{old,j} ~ \mathcal{N}(\xi~|~ \mmu_{old,j},\Sigma_{old,j})}{\q[j]}  = \P(\x_i ~|~ \bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old})$ and the inequality is an equality!}
+		%	
+		\visible<6->{ \item Define }
+		%			
+		\begin{align*}
+			%			
+			\visible<6->{  Q(\bm\pi,\bm\mmu,\bm\Sigma) 
+				%			 
+				&:= \sum\nolimits_{i=1}^N \sum\nolimits_{j=1}^K \P(\z^{(i)} = j ~|~ \x_i , \bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}) \log\left(   \P(\x_i ~|~ \bm\pi,\bm\mmu,\bm\Sigma) \right) } \\
+			%			 
+			\visible<7->{	&= \sum\nolimits_{i=1}^N \E_{\P(\z^{(i)} ~|~ \x_i , \bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old})} \left[  \log\left(   \P(\x_i ~|~ \bm\pi,\bm\mmu,\bm\Sigma) \right)  \right] }
+			%			
+		\end{align*} 
+		%		
+		\visible<8->{ \item [] Interpretation: Since we don't know the $\z^{(i)}$'s, we average them out given the current model (specified by $\bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}$ ). }
+		\item[]	
+		\item[]	
+		\item[]
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Log-Likelihood of GMMs with Latent Variables}
+	\footnotesize
+	\begin{itemize}
+		%		
+		\visible<1->{ \item 	Memo: 			
+			\begin{align*}
+				%			
+				Q(\bm\pi,\bm\mmu,\bm\Sigma) 
+				%			 
+%				&:= \sum\nolimits_{i=1}^N \sum\nolimits_{j=1}^K \P(\z^{(i)} = j ~|~ \x_i , \bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}) \log\left(   \P(\x_i ~|~ \bm\pi,\bm\mmu,\bm\Sigma) \right) \\
+				%			 
+				&= \sum\nolimits_{i=1}^N \E_{\P(\z^{(i)} ~|~ \x_i , \bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old})} \left[  \log\left(   \P(\x_i ~|~ \bm\pi,\bm\mmu,\bm\Sigma) \right)  \right]
+				%			
+		\end{align*} }
+	
+		\visible<1->{\textbf{Question:} But how to improve the current model? }
+		%	
+		\visible<2->{ \item We have a function $Q(\bm\pi,\bm\mmu,\bm\Sigma)$ which constrains the objective function $\ell(\bm\pi,\bm\mmu,\bm\Sigma) $ from below with equality for "current" parameter estimates $\bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}.$}
+		%		 
+		\visible<3->{ \item If we optimize $Q$ with respect to $\bm\pi,\bm\mmu,\bm\Sigma$  ($\leadsto \bm\pi_{new},\bm\mmu_{new},\bm\Sigma_{new}$)} \visible<4->{we get a better bound:}
+		%		
+		$$	\visible<2->{	\ell(\bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}) = Q(\bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}) } \visible<3->{  \leq Q(\bm\pi_{new},\bm\mmu_{new},\bm\Sigma_{new}) } \visible<4->{  \leq \ell(\bm\pi_{new},\bm\mmu_{new},\bm\Sigma_{new}).}	$$
+		%		
+		\visible<5->{ \item By means of alternating iteration between expected value calculation and maximization of $Q$, the lower bound is "improved" further and further.}
+		%	
+		\item[]	
+		\item[]	
+		\item[]	
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{EM Algorithm for GMMs}
+	\footnotesize
+	\begin{itemize}
+		%		%
+		\visible<1->{   \item  The Expectation-Maximzation (EM) algorithm iterates between these two steps: }
+		%		
+		\begin{itemize}
+			%							
+			\visible<2->{  \item  \textbf{E-Step:} 
+				Determine the a posteriori probability for the $\z$'s given the current parameter estimate $\bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}$:
+				%				
+				\begin{center}
+					$ \q_{(i)}[j] = \P(\z^{(i)} = j ~|~ \bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}) \propto \pi_{old,j} \P(\x_i  ~|~ \mmu_{old,j},\Sigma_{old,j} ). $
+				\end{center}
+				%				
+			}
+			%						
+			\visible<3->{  \item  \textbf{M-Step:} 
+				Update the parameter estimate by maximizing the lower bound function $Q(\bm\pi,\bm\mmu,\bm\Sigma):$}
+			%			
+			\visible<4->{  
+				\scriptsize
+				%		
+				\begin{align*}
+					%	
+					\hat \pi_{new,j} &=  \frac1N \sum\nolimits_{i=1}^N \q_{(i)}[j],  \qquad
+					%				
+					\hat \mmu_{new,j} =  \frac{ \sum\nolimits_{i=1}^N \q_{(i)}[j]  \x_i  }{\sum\nolimits_{i=1}^N \q_{(i)}[j]  }	\\
+					%		
+					\hat \Sigma_{new,j} &= \frac{\sum\nolimits_{i=1}^N \q_{(i)}[j]  (\x_i  -\mmu_j ) (\x_i  -\mmu_j )^\top  }{\sum\nolimits_{i=1}^N \q_{(i)}[j] } 
+					%		
+				\end{align*}
+			}  
+			%		
+			%		
+		\end{itemize}  
+		%	
+		\visible<5->{  \item Initialization for $\bm\pi_{old},\bm\mmu_{old},\bm\Sigma_{old}$ is necessary for the first iteration step.}
+		%
+	\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{EM Algorithm for GMMs: Illustration}
+	\footnotesize
+	%	\begin{itemize}
+		%		%
+		%	   \item  
+		%		
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.5\linewidth]{Pictures/initial}
+			%			\caption{}
+			%			\label{fig:initial}
+		\end{figure}
+		
+		%	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{EM Algorithm for GMMs: Illustration}
+	\footnotesize
+	%	\begin{itemize}
+		%		%
+		%		\item  
+		%		
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.5\linewidth]{Pictures/iterate_1}
+			%			\caption{}
+			%			\label{fig:iterate1}
+		\end{figure}
+		%	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{EM Algorithm for GMMs: Illustration}
+	\footnotesize
+	%	\begin{itemize}
+		%		%
+		%		\item  
+		%		
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.5\linewidth]{Pictures/iterate_3}
+			%			\caption{}
+			%			\label{fig:iterate1}
+		\end{figure}
+		%	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{EM Algorithm for GMMs: Illustration}
+	\footnotesize
+	%	\begin{itemize}
+		%		%
+		%		\item  
+		%		
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.5\linewidth]{Pictures/iterate_6}
+			%			\caption{}
+			%			\label{fig:iterate1}
+		\end{figure}
+		%	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{EM Algorithm for GMMs: Illustration}
+	\footnotesize
+	%	\begin{itemize}
+		%		%
+		%		\item  
+		%		
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.5\linewidth]{Pictures/iterate_9}
+			%			\caption{}
+			%			\label{fig:iterate1}
+		\end{figure}
+		%	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{EM Algorithm for GMMs: Illustration}
+	\footnotesize
+	%	\begin{itemize}
+		%		%
+		%		\item  
+		%		
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.5\linewidth]{Pictures/iterate_14}
+			%			\caption{}
+			%			\label{fig:iterate1}
+		\end{figure}
+		%	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{EM Algorithm for GMMs: Illustration}
+	\footnotesize
+	%	\begin{itemize}
+		%		%
+		%		\item  
+		%		
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.5\linewidth]{Pictures/iterate_15}
+			%			\caption{}
+			%			\label{fig:iterate1}
+		\end{figure}
+		%	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{EM Algorithm: Properties}
+	\small
+	\begin{itemize}
+		%
+		\item  EM algorithm converges to a local optimum.
+		%				
+		\item EM algorithm "improves" the (log-)likelihood in each iteration step:
+		%				
+		\begin{itemize}
+			%					
+			\item The E-step never decreases the (log-)likelihood.
+			%					
+			\item The M-step never decreases the (log-)likelihood.
+			%					
+		\end{itemize}
+		%				
+		\item EM algorithm is \textbf{not} restricted to Gaussian mixture models and a similar idea can also be used in supervised learning settings to model latent variables.
+		%
+		\item $K$-means clustering can also be interpreted as an EM algorithm:
+		%				
+		\begin{itemize}
+			%					
+			\item  E-step = assignment step, i.e., assigning each data point to the closest cluster
+			%					
+			\item  M-step = update centers, i.e., recompute each cluster center based on the data assigned to it
+			%					
+		\end{itemize}
+%		
+		\item[] Difference: The membership variables $\z^{(i)}$ are degenerated, i.e., $\P(\z^{(i)} =j) = 1$ for exactly one cluster $j$ and zero else.
+		%
+	\end{itemize}
+\end{frame}

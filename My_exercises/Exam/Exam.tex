@@ -1,0 +1,648 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{epsfig,amsmath,amssymb,color}
+
+\usepackage[utf8]{inputenc}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{hyperref}
+\usepackage{stmaryrd}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage[british,UKenglish,USenglish,english,american]{babel}
+\usepackage{bm}
+\usepackage{bbm}
+
+\selectlanguage{english}
+\newtheorem{lemma}{Lemma}[section]
+\newcommand{\definition}[1]{\textcolor{blue}{\sc Definition} (#1)\\}
+\newcommand{\example}{\textcolor{blue}{\sc Beispiel}\\}
+\newcommand{\topic}[1]{\textcolor{blue}{\sc #1}\\}
+\newcommand{\remark}{\textcolor{blue}{\sc Bemerkung}\\}
+\newcommand{\theorem}{\textcolor{blue}{\sc Satz}\\}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+
+
+
+
+\newcommand{\bIs}{\vspace*{0cm}\begin{list}{$\bullet$}%
+{\leftmargin0.8cm \labelsep0.2cm \itemsep0cm \parsep0.1cm}\setlength{\rightskip}{0pt plus 1fil}}
+\newcommand{\eIs}{\end{list}}
+
+
+
+\newcounter{xxx}[section]
+\newcommand{\xitem}{\refstepcounter{xxx} \item[(\arabic{section}.\arabic{xxx})]}
+
+\newcommand{\bk}[2]{\left(\begin{matrix} #1 \\ #2 \end{matrix}\right)}
+
+\newcommand{\evalue}{\mathbb{E}}
+\newcommand{\median}{\mathsf{med}}
+\newcommand{\variance}{\operatorname{Var}}
+\newcommand{\reals}{\mathfrak{R}}
+\newcommand{\integers}{\mathfrak{I}}
+\newcommand{\rationals}{\mathfrak{Q}}
+\newcommand{\naturals}{\mathfrak{N}}
+\newcommand{\fuzzysets}{\mathfrak{F}}
+\newcommand{\fss}{\fuzzysets}
+\newcommand{\node}{\eta}
+\newcommand{\chrfkt}[1]{\mathbb{I}_{#1}}
+%\newcommand{\argmax}{\on{arg\,max}}
+\newcommand{\range}{\operatorname{rg}}
+\newcommand{\kref}[1]{(\ref{#1})}
+\newcommand{\xref}[1]{(\arabic{section}.\ref{#1})}
+\renewcommand{\epsilon}{\varepsilon}
+%\renewcommand{\theta}{\vartheta}
+\newcommand{\convto}{\rightarrow}
+\newcommand{\fft}[3]{#1 :  #2 \rightarrow #3}
+\newcommand{\fftm}[5]{#1 :  #2 \rightarrow #3, \; #4 \mapsto #5}
+\newcommand{\with}{\, | \,}
+\newcommand{\given}{\, | \,}
+\newcommand{\ceu}{\operatorname{CEU}}
+\newcommand{\cint}{\int^{ch}}
+\newcommand{\sint}{\int^{su}}
+\newcommand{\eu}{\operatorname{EU}}
+\newcommand{\sothat}{\, : \,}
+\newcommand{\rn}{\reals}
+\newcommand{\fkt}[1]{#1(\cdot)}
+\newcommand{\mat}[1]{#1}
+\newcommand{\vek}[1]{\boldsymbol{#1}}
+%\newcommand{\defi}{\stackrel{\on{def}}{=}}
+%\newcommand{\defi}{\doteq}
+\newcommand{\defi}{=_{\on{def}\,}}
+\newcommand{\set}[1]{\mathcal{#1}}
+\newcommand{\impl}{\Rightarrow}
+\newcommand{\gimpl}{\rightsquigarrow}
+\newcommand{\support}{\operatorname{supp}}
+\newcommand{\confidence}{\operatorname{conf}}
+\newcommand{\fs}[1]{{#1}}
+\newcommand{\on}{\operatorname}
+\newcommand{\msf}[1]{#1}
+\newcommand{\anl}{\\[0.1cm]}
+\newcommand{\acut}[2]{#1_{#2}}
+\newcommand{\except}{\mathsf{ex}}
+\newcommand{\domain}{\mathfrak{D}}
+\newcommand{\groesser}[1]{\raisebox{#1mm}{} \raisebox{-#1mm}{}}
+\newcommand{\sgroesser}{\groesser{1.5}}
+\newcommand{\Prob}{\mathbf{P}}
+\newcommand{\entails}{\rightharpoonup}
+%\newcommand{\argmin}{\operatorname*{\arg\,\min}}
+\renewcommand{\vec}[1]{\boldsymbol{#1}}
+
+
+\renewcommand{\baselinestretch}{1.05}
+
+
+\pagestyle{empty}
+\parindent0cm
+\parskip1ex
+\oddsidemargin2.5cm
+\evensidemargin2.5cm
+\textwidth15.5cm
+\textheight24cm
+\hoffset-2.25cm
+\voffset-2.5cm
+\topmargin1.25cm
+
+
+\newcommand{\aufgabe}[1]{\vspace{0.5cm} {\bf Exercise #1 }}
+\newcommand{\bonusaufgabe}{\vspace{0.5cm} {\bf Bonus Exercise }}
+
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{frame=tb,
+  language=Java,
+  aboveskip=3mm,
+  belowskip=3mm,
+  showstringspaces=false,
+  columns=flexible,
+  basicstyle={\small\ttfamily},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=true
+  tabsize=3
+}
+
+
+
+\input{../notation}
+%\newcommand{\REWA}{{\texttt{REWA}}}
+%\newcommand{\LCB}{{\texttt{LCB}}}
+%\newcommand{\Ber}{{\texttt{Ber}}}
+\newcommand{\Algo}{{\texttt{Algo}}}
+
+\begin{document}
+	
+	
+
+\small
+%\begin{minipage}{1.5cm}
+%\epsfig{file=phil16a.eps,width=1.3cm}
+%\end{minipage}
+\begin{minipage}{15.5cm} \textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+	Institute of Informatics
+	\hfill Artificial Intelligence and Machine Learning
+\end{minipage}
+\rule{\hsize}{0.1mm}
+
+\vspace{0.7cm}
+
+\normalsize
+
+	
+	\begin{center}
+		{\bf\Large Exam for the Lecture}\\[2mm] 
+		{\bf\Large  Optimization for Machine Learning}  \\[2mm]
+		Summer semester 2023
+	\end{center}
+	
+	\medskip
+	
+	\textbf{Important information, please read carefully:}
+	\begin{itemize}\itemsep0mm
+		
+		\item The total time for this exam is 120 minutes. 
+		
+		\item There are a total of 5 exercises each with a maximum score of 20 points. You can get
+		bonus points (up to 20 points) by solving the bonus exercise at the end.
+%		
+%		\item Write down your \textbf{handwritten} solution for each exercise on a sheet of paper (if necessary also more than one sheet of paper) and scan or photograph it. Save it as a PDF file under  the  name ``LastName\_FirstName\_Ex\_XY.pdf", where XY is the corresponding exercise number. Make sure that the display resolution is high enough for the text to be clearly visible. Upload the file in the PANDA exam activity.
+%		
+%		Alternatively, you can also submit just one single PDF file containing both the two filled out declarations and your solutions to the exercises. 
+%		%		
+%		This file should have the name "LastName\_FirstName\_OAML\_Exam.pdf".
+		
+%		\item Do not forget to upload \textbf{both} versions of the \emph{declaration of independent work on digital exams}. 
+%		which you can find 
+		
+		\item Several contradictory solutions for the same problem will yield 0 points.
+%		
+		\item Remove everything from your table, except:
+%		
+		\begin{itemize}
+			\item[--] a pen (blue or black, but neither red nor pencil)
+			\item[--] your student ID and identity card
+			\item[--] beverages
+			\item[--] a non-programmable calculator
+		\end{itemize}
+		\item Transfer everything else---including jackets, bags, etc.---to the supervisors.
+%		
+		\item Academic dishonesty will not be tolerated.
+
+		\item  Please write your name (in block letters) and your matriculation number on each sheet of paper provided for the solutions. Also fill in the following fields in block letters:
+	\end{itemize}
+
+		\begin{center}
+		\begin{tabular}{|p{5cm}|p{8cm}|}
+			\hline
+			First name & \\[3mm] \hline
+			Second name & \\[3mm] \hline
+			Matriculation number & \\[3mm] \hline
+			Degree programme & \\[3mm] \hline
+			Semester & \\[3mm] 
+			\hline
+		\end{tabular}
+	\end{center}
+	
+	
+	
+	To be filled by the correctors:
+	
+	\begin{center}
+		\begin{tabular}{|p{30mm}|p{10mm}|p{10mm}|p{10mm}|p{10mm}|p{10mm}|p{15mm}||p{15mm}|}
+			\hline
+			Exercise & 1 & 2 & 3 & 4 & 5 &  Bonus & Total \\ 
+			\hline 
+			Max.\ points & 20 & 20  & 20  & 20  & 20   & 20 & 100 \\
+			\hline 
+			Reached points &   &   &   &   &   & &  \\
+			\hline 
+		\end{tabular}
+	\end{center}
+	
+	\bigskip
+	
+	\textbf{Grade:} 
+	
+	\textbf{Signature:} 
+	
+	\newpage
+	
+	\textbf{Additional remarks:}
+	
+	\begin{itemize}\itemsep0mm
+		\item Do not use any own paper for writing. If you need additional paper, you can ask a supervisor for it.
+		%		You can also write on the back of the sheets if necessary, but if doing so, please indicate this clearly. 
+		\item Except for a calculator, no electronic devices or aids are allowed.
+		Any contravention will lead to the exclusion from the exam.
+		\item Do you feel healthy, so that you can start the exam? If not, then turn to a supervisor immediately.
+%		\item Several contradictory solutions for the same problem will yield 0 points.
+		\item Tip: Have a quick look at all problems first, and start with those that you find easiest to solve. 
+		\item In case of any question, please address the supervisors.
+		
+	\end{itemize}
+	
+	
+	
+	
+	\medskip
+	
+	
+	\begin{center}
+		\Large \bf
+		G O O D \quad L U C K !
+	\end{center}
+	
+	\vspace{2cm}
+	
+	
+	\newpage
+			
+%	\begin{center}
+%		\begin{tabular}{|p{5cm}|p{8cm}|}
+%			\hline
+%			First name & \\[3mm] \hline
+%			Second name & \\[3mm] \hline
+%			Matriculation number & \\[3mm] \hline
+%			Degree programme & \\[3mm] \hline
+%			Semester & \\[3mm] 
+%			\hline
+%		\end{tabular}
+%	\end{center}
+%	
+%	
+%	
+%	To be filled by the correctors:
+%	
+%	\begin{center}
+%		\begin{tabular}{|p{30mm}|p{10mm}|p{10mm}|p{10mm}|p{10mm}|p{10mm}|p{15mm}||p{15mm}|}
+%			\hline
+%			Exercise & 1 & 2 & 3 & 4 & 5 &  Bonus & Total \\ 
+%			\hline 
+%			Max.\ points & 10 & 10  & 10  & 10  & 10   & 10 & 60 \\
+%			\hline 
+%			Reached points &   &   &   &   &   & &  \\
+%			\hline 
+%		\end{tabular}
+%	\end{center}
+%	
+%	\bigskip
+%	
+%	\textbf{Grade:} 
+%	
+%	\textbf{Signature:} 
+	
+%	\newpage
+	
+%	\textbf{Additional remarks:}
+	
+%	\begin{itemize}\itemsep0mm
+%		\item Do not use any own paper for writing. If you need additional paper, you can ask a supervisor for it.
+%%		You can also write on the back of the sheets if necessary, but if doing so, please indicate this clearly. 
+%		\item No electronic devices or aids are allowed. You may use (\textbf{handwritten}) notes made on \textbf{one} A4 size sheet of paper for reference (double-sided). 
+%		Any contravention will lead to the exclusion from the exam.
+%		\item Do you feel healthy, so that you can start the exam? If not, then turn to a supervisor immediately.
+%		\item Several contradictory solutions for the same problem will yield 0 points.
+%		\item Tip: Have a quick look at all problems first, and start with those that you find easiest to solve. 
+%		\item In case of any question, please address the supervisors.
+%		
+%	\end{itemize}
+%	
+%	
+	
+%	
+%	\medskip
+%	
+%	
+%	\begin{center}
+%		\Large \bf
+%		G O O D \quad L U C K !
+%	\end{center}
+%	
+%	\vspace{2cm}
+%	
+	
+	\newpage
+%	
+%
+%\small
+%%\begin{minipage}{1.5cm}
+%%\epsfig{file=phil16a.eps,width=1.3cm}
+%%\end{minipage}
+%\begin{minipage}{15.5cm} \textbf{University of Paderborn} \hfill  Dr.\ Viktor Bengs\\
+%	Department of Computer Science 
+%	\hfill Intelligent Systems and Machine Learning
+%\end{minipage}
+%\rule{\hsize}{0.1mm}
+%
+%\vspace{0.7cm}
+%
+%\normalsize
+%
+%\begin{center}
+%{\bf\large Exam to ''Online and Adaptive Machine Learning'' (Winter term 2019/2020)}\\[0.3cm]
+%%{\bf ---ohne Abgabe---}\\
+%%(in der Vorlesung oder per E-Mail an \url{sascha.henzgen@upb.de})
+%\end{center}
+%
+%\vspace{0.3cm}
+%
+%
+%
+%
+%\vspace{0.3cm}
+%
+%\begin{itemize}
+%	\item There are a total of 5 exercises with a maximum score of 10 points. You can obtain bonus points (up to 10 points) by solving the bonus exercise at the end.
+%	\item The total time for this exam is 120 minutes.
+%	\item No electronic devices or aids are allowed. You may use (\textbf{handwritten}) notes made on \textbf{one} A4 size sheet of paper for reference (double-sided).
+%	\item Academic dishonesty will not be tolerated.
+%\end{itemize}
+%
+%%Each exercise has a maximal point score of 10. \\
+%%Only the first five exercises are 
+%%The sixth exercise is a bonus exercise, where you can achieve additional points 
+%%Die Klausur besteht aus insgesamt 6 Aufgaben \'{a} 20 Punkte. \\
+%%Für die 4 ECTS Prüflinge: Nur die ersten vier Aufgaben sind prüfungsrelevant. Sie haben f\"ur die Bearbeitung 80 Minuten Zeit. \\
+%%%
+%%Für die 6 ECTS Prüflinge: Alle 6 Aufgaben sind prüfungsrelevant. Sie haben f\"ur die Bearbeitung 120 Minuten Zeit. \\
+%%%
+%%1. Hinweis: Für die Klausur sind außer einem nicht programmierbaren Taschenrechner  \textbf{keine} Hilfsmittel zugelassen. \\
+%%2. Hinweis: Ein Smartphone oder ähnliches darf nicht als Taschenrechner verwendet werden.
+%
+%
+%%\vspace{0.3cm}
+
+\newpage
+
+\aufgabe{1}
+
+Consider the function  
+%
+$$f(\theta) = - \log\left(  \frac{1}{1+\theta^2} \right)$$
+and $\Theta = \R.$
+%	
+\begin{enumerate}
+	%		
+	\item[(a)] \underline{Is} the function $f$ \underline{convex} or even \underline{$\alpha$-strongly convex}? If yes, \underline{specify} $\alpha.$
+		%		
+	\item[(b)] \underline{Is} the function $f$ \underline{$\beta$-smooth}? If yes, \underline{specify} $\beta.$
+%	
+	\item[(c)] \underline{What is} the \underline{minimizer} of $f$? 
+	\underline{Give} a justification.
+%	
+	\item[(d)] \underline{Run one} step of the \underline{gradient descent} step with $\gamma_0 = 0.5$ and starting position $\theta_0 = 1.$
+%		
+	\end{enumerate}
+	%		
+	
+	
+	
+	%
+\newpage
+\aufgabe{2}
+%
+
+\begin{itemize}
+	%	 
+	\item [(a)] \underline{Define} the conditional gradient method (aka Franke-Wolfe algorithm).  
+	\underline{Briefly explain} its advantages and disadvantages over the projected gradient descent method.
+%	
+	\item [(b)] \underline{What} are the \underline{extreme points} of the $L_1$-ball of radius $B>0,$ i.e.,
+%	
+		$$  \Theta = \Big\{  \thetab \in \R^d \, \Big| \, \| \thetab \|_1 = \sum\nolimits_{i=1}^d |\thetab[i]| \leq B \Big\} \quad ?$$
+%		
+		\underline{Describe} how you can use these extreme points to compute a step of the conditional gradient method.
+%	 
+	\item [(c)] Now assume that the solution space is the non-negative orthant, i.e.,
+%	\\
+	$$ \Theta = \Big\{  \thetab \in \R^d \, \Big| \, \thetab[i] \geq 0 \, \forall i=1,\ldots,d \Big\}.$$
+%	 
+	\underline{What} is the \underline{Euclidean projection} of some $\tilde \thetab \in \R^d$ onto $\Theta?$
+%
+	\underline{Give} a justification.
+
+%	
+\end{itemize}
+
+\newpage
+\aufgabe{3} 
+%
+%	
+\begin{enumerate}
+	%	
+	
+	%		
+	\item [(a)] Consider the function 
+	%
+	$$ f(\thetab) = 4 \left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$
+	%
+	Let $\gamma_t=1/10,$  $\thetab_0 =(-\frac52,-\frac52)^\top$ and $\v_0 =(2,2)^\top.$ 
+%	
+	\underline{Compute} the first 2 iterations of 
+	%
+	%
+	\begin{enumerate}
+		%
+		\item [(i)] Gradient descent with momentum coefficient $\alpha = 0.5.$
+%		
+		\item [(ii)] Nesterov's accelerated gradient descent with $\alpha = 0.5.$
+%		
+	\end{enumerate}
+	%		
+	\item [(b)]	\underline{What} are the \underline{theoretical advantages} and \underline{disadvantages} of Nesterov's accelerated gradient descent compared to the plain gradient descent?
+	%	 
+	
+	%		
+	%		
+\end{enumerate}
+ 
+ 
+ 
+\newpage
+\aufgabe{4} 
+	Consider the function $f(\thetab) = \frac12 \thetab^\top A \thetab - \bvec^\top \thetab,$ where 
+%	
+\begin{align*}
+	%		
+	A = \left(		\begin{array} {cccc}
+		2 & 2 & \ldots & 2 \\
+		2 & 2 & \ldots & 2 \\
+		\vdots & \vdots & \vdots & \vdots \\
+		2 & 2 & \ldots & 2 
+	\end{array}	\right), \quad \bvec = \left(		\begin{array} {c}
+	b \\
+	b \\
+	\vdots \\
+	b
+\end{array}	\right),
+	%		
+\end{align*}
+%
+for some $b>0.$
+%
+\begin{itemize}
+%	
+	\item [(a)] \underline{Compute} $\beta$ such that $f$ is $\beta$-smooth.
+	
+	\emph{Hint:} Every symmetric and diagonally dominant matrix with positive diagonal entries is positive definite.
+%
+	\item [(b)] \underline{Derive}  $\betab=(\betab[1],\ldots,\betab[d])$ such that $f$ is coordinate-wise $\betab$-smooth.
+	
+	
+	\item [(c)] \underline{What is} a \underline{minimizer} of $f$? 	\underline{Give} a justification.
+	
+%	
+	\item [(d)] \underline{Show}  that for every strategy for choosing the active coordinate in coordinate descent leads to reaching a minimum after exactly one iteration regardless of the starting point $\thetab_0$, if the coordinate-wise step size is chosen appropriately.
+	
+%	
+\end{itemize}
+
+
+
+
+\newpage
+\aufgabe{5} 
+
+
+%
+Consider a sum structured objective function 
+%
+$$	f(\thetab) = \frac{1}{N} \sum_{i=1}^N f_i(\thetab).	$$
+%
+%	
+\begin{enumerate}
+	%		
+	\item [(a)]  \underline{Give} the definition of the stochastic gradient for a mini-batch size of $m \in \{1,\ldots,N\}.$ \underline{Explain} the motivation for considering a mini-batch size.
+	%	
+	\item [(b)]  \underline{Show} that the  stochastic gradient for a mini-batch size of $m$ (with replacement) is an unbiased estimate of $\nabla f(\thetab_t).$
+	%
+	\item [(c)]  Look at the following picture:
+	
+	
+	\begin{figure}[ht!]
+		\centering
+		\includegraphics[width=0.7\linewidth]{plots}
+		%		\caption{}
+		%		\label{fig:plots}
+	\end{figure}
+	
+	
+	
+	It shows the evolution of the objective value ($y$-axis) over the number of iterations ($x$-axis) for different optimization algorithms used for a least squares regression problem. \underline{Which} of the following is ALGO 1,2,3 or 4?
+	%	 
+	\begin{itemize}
+		%		
+		\item Stochastic Gradient Descent with $m=1$ (with decreasing step size);
+		%		
+		\item Stochastic Gradient Descent with $m \gg 1$ (with decreasing step size);
+		%		
+		\item Plain Gradient Descent (with constant step size);
+		%		
+		\item Newton's method.
+		%		
+	\end{itemize} 
+	%
+	\underline{Give} a \underline{short justification} in each case.
+	%	
+\end{enumerate}
+
+
+
+
+% 
+
+
+\newpage
+\bonusaufgabe 
+
+
+
+Consider a quadratic function 
+%
+\begin{align} \label{def_non_degenerate_quadratic_form}
+	%	
+	f(\thetab) = \frac{1}{2}\thetab^\top A \thetab - \avec^\top \thetab + b,  
+	%	
+\end{align}
+%
+with $A \in \R^{d\times d}$ being an invertible symmetric matrix, $\avec \in \R^d$ and $b\in \R.$
+%
+
+%
+
+\begin{itemize}
+	%	
+	\item [(a)]   \underline{Show} that Newton's method
+	%	
+	%	, i.e.,
+	%	%	
+	%	\begin{align} \label{def:multivariate_newton_optimization}
+		%		%	
+		%		\thetab_{t+1} = \thetab_t - ( \nabla \nabla^\top f(\thetab_{t})   )^{-1} \nabla f(\thetab_t),
+		%		%	
+		%	\end{align}
+	%
+	will take only one step to reach a stationary point for any objective function as in \eqref{def_non_degenerate_quadratic_form} regardless of the starting point $\thetab_0$.
+	%	
+	\item [(b)] \underline{Give} a definition for the class of quasi-Newton methods. \underline{Is} the Newton's method a quasi-Newton method for $f$ as above? \underline{Justify} your answer.
+	%	
+	%	\begin{align*} 
+		%		\label{def:multivariate_secant_condition}
+		%		%	
+		%		&\nabla f(\thetab_t) - \nabla f(\thetab_{t-1}) = \mathbf{H}_t(\thetab_t - \thetab_{t-1}).
+		%	\end{align*}
+	%	
+\end{itemize} 
+
+
+%\newpage
+
+$\hphantom{BLA}$
+%
+\newpage
+
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+\newpage
+\input{exam_page}
+% 14 Seiten
+
+
+\end{document}
+
+
+
+
+
+\end{document}

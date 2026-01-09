@@ -1,0 +1,821 @@
+
+%\newcommand{\reg}{\psi}
+%\newcommand{\FTL}{\texttt{FTL}}
+%\newcommand{\FTRL}{\texttt{FTRL}}
+
+
+
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{\nameref{sec_intro}}}}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{\nameref{sec_intro}}
+%    
+\small
+%
+\begin{ziel}
+	
+	\begin{itemize}
+		%    		
+		 \item [(i)] 	What is an optimization problem? Why bother?
+		%    		
+		 \pause \item [(ii)] 	How can we model an optimization problem in a mathematical way?
+%		 
+		 \item [$\leadsto$] Getting to know the basic optimization problem.
+		%    		
+		 \pause \item [(iii)]	Which prevalent examples in ML can be expressed by the optimization problem?
+%		 
+		\begin{itemize}
+%			
+			\item[(iiia)] Least-Squares Regression.
+			%		
+			\item[(iiib)] Classification with Neural Networks.
+%			
+			\item [(iiic)] Clustering.
+%			
+			\item [(iiid)] Reinforcement Learning.
+%		
+		\end{itemize}
+%			
+	\end{itemize}
+%
+	\textbf{References:}  Each book/article about \emph{Optimization for Machine Learning}
+%	
+\end{ziel}
+%    
+\end{frame}
+
+\begin{frame}  
+\frametitle{\color{hniblue} Optimization problems}
+%	
+\small
+%
+\begin{itemize}
+%	
+	\item Optimization problems are \textbf{omnipresent}:
+	
+	\item[]
+	
+	
+	\begin{minipage}{.55\textwidth}
+%	
+	\begin{itemize}
+%		
+		\item Healthcare
+%		
+		\item Mechanical engineering
+%		
+		\item Web search
+%		
+		\item Finance
+%		
+		\item Logistics and planning
+%		
+		\item Weather Forecasting
+%		
+		\item $\ldots$
+%		
+	\end{itemize}
+		\end{minipage}
+		\begin{minipage}{.35\textwidth}
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.99\linewidth]{Pictures/im_210}
+		\end{figure}
+		%	
+		\end{minipage}
+		%
+	
+	 
+%	machine learning, big data, statistics, data analysis of all kinds, finance, logistics, planning,
+%	control theory, mathematics, search engines, simulations, and many other applications ...
+	
+	
+%	
+
+%
+
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}  
+	\frametitle{\color{hniblue} Optimization problems}
+	%	
+
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.99\linewidth]{Pictures/optim4ML.pdf}
+			\end{figure}
+			%	
+		%
+\end{frame}
+
+\begin{frame}  
+	\frametitle{\color{hniblue} Basic optimization problem}
+	%	
+	%
+	\begin{itemize}
+	%
+	\item \textbf{Basic optimization problem}  is
+	%
+	\begin{align*} 
+%		\label{def:basic_opt_problem}
+		%	q
+		&\mbox{minimize} \quad f(\thetab) \\
+		&\mbox{with}  \quad \qquad \thetab	\in \Theta
+	\end{align*}
+%	
+	\pause \item[] where 
+	
+	\begin{itemize}
+%		
+		\pause \item $f: \Theta \to \R$ is the \textbf{target} or \textbf{objective function,} 
+%		
+		\pause \item $\Theta$ is called \textbf{search space} or \textbf{solution space} or \textbf{parameter space,}  
+%		
+		\pause \item elements $\thetab \in \Theta$ are \textbf{solution candidates}, \textbf{parameters} or  \textbf{variables}.
+%		
+	\end{itemize} 
+	%
+	\pause \item \textbf{Goal:} Devise  ``cheap'' algorithms to approximate a minimizer of the basic optimization problem when it exists.
+	%
+%	
+	\pause \item Both maximization and minimization problems are covered, since  
+	%
+	\begin{align*} 
+%		\label{def:max_problem}
+		%	q
+		\arg\max_{\thetab \in \Theta} g(\thetab) \quad = \quad 	\arg\min_{\thetab \in \Theta} \underbrace{- g(\thetab)}_{=:f(\thetab)}.
+		%	
+	\end{align*}
+	%
+	\item[]
+	\item[]
+	\item[]
+	\item[]
+	\item[]
+\end{itemize}
+%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Least-squares regression}
+	%	
+	\begin{itemize} \small
+		%	
+		\item Data $(x_i,y_i):$ (weight, height) of $N$ many persons
+		%			
+		\item Goal: Find best linear relationship between weight and height \footnotesize
+%		
+		$$	 \min_{\theta \in \R	, b \in \R} \  \frac{1}{2N} \sum_{i=1}^N | \theta x_i	+ b - y_i|^2,$$ \small
+%		
+		where $\theta = \mbox{slope}$ and $b = \mbox{intercept}$
+		%		
+	\end{itemize}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.4\linewidth]{Pictures/weight-height-plot}
+	\end{figure}
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Classification}
+	%	
+	\small 
+	%	
+	\begin{itemize} \small
+		%	
+		\item Data $(\x_i,y_i):$ (28$\times$28 grayscales, number), $N$ many instances
+		%			
+		\item Model: Convolutional neural network $\mbox{Net}_{\thetab}: \X \to \Y=\{0,1,2\ldots,9\}$
+		%
+		\item Parameters $\thetab:$ Weights of the network 
+		%			
+		\item Loss function $L:$ Zero-one loss 
+		%		
+	\end{itemize}
+%
+	$$	\min_{\thetab} \frac{1}{N} \sum_{i=1}^N L(y_i,  \mbox{Net}_{\thetab}(\x_i) )	$$
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.5\linewidth]{Pictures/digits_nn}
+		\end{figure}
+		%	
+		
+		
+		
+
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Clustering}
+	%	
+	\small 
+	%	
+
+	%	
+	\begin{minipage}{.6\textwidth}
+	\begin{itemize} \small
+		%	
+		\item  Partition the data into groups (clusters), such that data points in the same group are more similar to each other than to data points in other groups
+%		
+		%		
+	\end{itemize}
+\end{minipage}
+\begin{minipage}{.35\textwidth}
+		\begin{figure}
+		\centering
+		\includegraphics[width=0.8\linewidth]{Pictures/clustering}
+	\end{figure}	
+\end{minipage}
+\begin{itemize}
+	\pause \item $K$-means clustering:
+	%
+	\begin{align*} 
+		%	
+		(\mathbf{c}_1^*, \ldots , \mathbf{c}_K^* ) \in {\color{cyan}\arg\min_{\mathbf{c}_1, \ldots , \mathbf{c}_K   \in \mathbb{R}^d} }
+		\, {\color{olive}  \sum_{i=1}^N \mathrm{d} \Big(  \mathbf{x}_i ,} {\color{lime} \mbox{arg}\min_{\mathbf{c} \in {\color{cyan} \{\mathbf{c}_1, \ldots , \mathbf{c}_K\}}} \mathrm{d}(\mathbf{x}_i , \mathbf{c}) \Big) },
+		%	
+	\end{align*}
+	%
+	where $\mathbf{x}_1,\ldots,\mathbf{x}_N \in \R^d$ are given data points and $\mathrm{d} : \R^d \times \R^d\to \R_+$ is some distance.
+	%
+	\pause \item {\color{cyan} $K$ cluster centres are searched} so that the {\color{olive} (cumulative deviation of the data objects (in terms of distance $d$)} to the {\color{lime} nearest cluster centre (again in terms of distance $d$)} {\color{cyan} becomes minimal for all possible $K$ many cluster centres}.
+%	
+	\item[]\item[]\item[]
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Reinforcement learning}
+	%	
+	\small 
+	%	
+	\begin{minipage}{.6\textwidth}
+%		
+		\begin{itemize} \small
+			%	
+			\item Interaction between agents and environments: \pause
+			\begin{itemize}
+				\item[1.]  Agent performs an action
+				\item[2.]  Environment (possibly) changes its state
+				\item[3.]  Agent observes a reward
+				\item[4.]  Go to 1.
+			\end{itemize}
+			%		
+		\end{itemize}
+%		
+	\end{minipage}
+	\begin{minipage}{.35\textwidth}
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.9\linewidth]{Pictures/RL}
+		\end{figure}
+	\end{minipage}
+	%	
+	\begin{itemize}
+%		
+		\pause \item Goal: Learn a policy $\pi: \mbox{States} \to \mbox{Actions}$ such that
+%		
+		$$  \max_{\pi} \  \sum_{t=1}^T \mbox{Reward}\left(  \mbox{Change}(s_t, \pi(s_t)) \right). $$
+%		
+		\item[$\leadsto$] Observed cumulative reward is as maximal as possible.
+%		
+		\pause \item Typically the policy is parameterized, i.e., $\pi_{\thetab}.$ 
+		
+		\item[]\item[]\item[]
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ Revision: Multivariate Differentiation }}}
+\end{frame}
+
+
+\begin{frame} \frametitle{Notational remarks}
+	%	
+	\footnotesize
+	\begin{itemize}
+		%		
+		\pause \item For a vector $\x\in \R^d$ we will use $\x[i]$ to denote its $i$th component. Thus, \tiny
+		\begin{center}
+			$\x=\left(	\begin{array}{c} \x[1] \\ \vdots \\ \x[d]
+			\end{array}	\right).$
+		\end{center} \footnotesize
+		%		
+		\pause \item Note that $ ^\top $ is the transpose of a matrix (or a column resp.\ row vector), that is, for $\x\in \R^d$ it holds that $\x^\top = (\x[1],\ldots,\x[d])$ is a row vector and 
+		\tiny
+		$$ \x = (\x^\top)^\top = \left(	\begin{array}{c} \x[1] \\ \vdots \\ \x[d]
+		\end{array}	\right)  $$ \footnotesize is a column vector.
+		%		
+%		\pause \item There is a difference between $ ^\top$ and $ ^T:$ Transposing vs.\ Exponentiation.
+		%		 $e_t^{\xp}[i]$ denotes the expert advice at time step $t$ and it is \textbf{not} to be understood as an exponential of $e_t$ or suchlike.
+		%		
+		\pause \item  For two vectors $\x,\y$ the term $\x^\top \y = \sum_{i=1}^d \x[i]\y[i]$ is their scalar or inner product, \pause and \tiny
+		%
+		\begin{align*}
+			%	
+			\x \y^\top =   \left( \begin{array}{ccccc} \x[1]\y[1] &  \x[1]\y[2] & \cdots & \x[1]\y[d] \\ 
+				\vdots &   \vdots  & \cdots & \vdots \\
+				%		0 &  \cdots & 0 & 1 & 0 & \cdots & 0 \\
+				\vdots &   \vdots& \cdots & \vdots \\
+				\x[d]\y[1] &  \x[d]\y[2]  &   \cdots & \x[d]\y[d] 		
+			\end{array}  \right).
+			%	
+		\end{align*} \footnotesize
+		%
+		is their outer product. 
+%		
+		\pause $\norm{\x} = \sqrt{\x^\top \x} $ is the Euclidean norm (or $\l_2$-norm or 2-norm) of $\x.$
+		%
+%		$	\norm{\x} = \sqrt{\x^\top \x} = \sqrt{\sum_{i=1}^d (\x[i])^2}.	$
+		%		
+		\item[]\item[]\item[]
+	\end{itemize}
+	%	
+\end{frame}
+
+
+
+
+
+
+
+
+\begin{frame} 
+%	[allowframebreaks]
+	\frametitle{Revision: Multivariate differentiation}
+	%     
+	\scriptsize
+	%
+	\begin{itemize}
+		%    		
+		\item Let 
+		%	
+		\begin{align*}
+			f:\R^d &\to \R \\
+			\x=(\x[1],\ldots,\x[d])^\top &\mapsto f(\x[1],\ldots,\x[d])
+		\end{align*}
+		%
+		be a differentiable function.
+		%	
+		\pause \item The differential (or derivative) of $f$ at some point $\x$ is the $d$-dimensional column vector 
+		\begin{align*}
+			%		
+			\nabla f(\x) = \left(\begin{array}{c}
+				\frac{\partial f}{\partial \x[1]} \\ \vdots \\ \frac{\partial f}{\partial \x[d]} 
+			\end{array}\right),
+			%		
+		\end{align*}
+		%	
+		where the $i$th component $\frac{\partial f}{\partial \x[i]}$ is the partial derivative of $f$ in $\x.$
+		%	
+		\pause That is, the derivative of $f(\x)$ with respect to the $i$th variable.
+		%	
+		We call $	\nabla f(\x)$ the \textbf{gradient of $f$ in $\x.$ }
+		%
+		
+		\pause \item The gradient $\nabla f(\x) $  describes the direction with the steepest increase of $f$ in the point $\x.$ 
+		\pause Consequently, $-\nabla f(\x)$ is the direction with the steepest decrease in that point.
+		
+		%
+	\end{itemize}
+\end{frame}
+		
+		
+		\begin{frame} 
+%			[allowframebreaks]
+			\frametitle{Revision: Multivariate differentiation}
+			%     
+			\scriptsize
+			%
+			\begin{itemize}
+		%
+		\footnotesize
+		\item \textbf{Examples.} Let $\avec=(\avec[1],\ldots,\avec[d])^\top \in \R^d,$  $\bvec=(\bvec[1],\ldots,\bvec[k])^\top \in \R^k,$  $A =(A[i,j])_{1\leq i \leq d, 1\leq j \leq k} \in \R^{d \times k}$  and $B=(B[i,j])_{1\leq i,j\leq d}\in \R^{d\times d}.$
+		%	
+		\begin{itemize}
+			%		
+			\pause \item Let $f(\x)=\avec^\top \x.$ Then, $\nabla f(\x)=\avec.$
+			%		
+
+			
+			
+			%		
+			\pause \item[] 	Indeed, note that $f(\x)=\avec^\top \x  = \sum_{i=1}^d \avec[i] \x[i]$ and consequently $\frac{\partial f}{\partial \x[i]} = \avec[i].$ 
+			
+			\item[]
+			\item[]
+			\item[]
+			%		
+			\pause \item Let  $f(\x)=b^\top A^\top \x.$ Then,  $\nabla f(\x)=A \bvec.$ 
+			\pause 
+			\item[] Note that for $\avec := A \bvec \in \R^d$  we have that $\avec^\top = \bvec^\top A^\top,$ so that we can conclude from the latter example.
+			
+			\item[]
+			%		
+			\pause \item Let  $f(\x)=\x^\top A \bvec.$ Then $\nabla f(\x)=A\bvec$ as well,
+			\pause \item[]  since  $f(\x)=\x^\top A \bvec = (\x^\top A \bvec)^\top =  \bvec^\top A^\top \x.$
+			%		
+			
+			%		
+			%		\item Similarly, one can show that if  $f(x)=b^T A x,$ then $\nabla f(x)=b^T A.$
+			%		
+			
+		\end{itemize}
+		\end{itemize}
+	\end{frame}
+
+
+\begin{frame} 
+%	[allowframebreaks]
+\frametitle{Revision: Multivariate differentiation}
+%     
+\scriptsize 
+\begin{itemize}
+	\item[]
+	\begin{itemize}
+			%
+			\footnotesize
+%			
+			\item Let  $f(\x)=\x^\top B \x$ for some matrix $B=(B[i,j])_{1\leq i,j\leq d}\in \R^{d\times d}.$
+			%		
+			\pause 	It holds that $\nabla f(\x)=(B^\top + B)\x.$
+			%		
+			\pause Indeed, note that $f(\x)= \sum_{k=1}^d \sum_{j=1}^d \x[k] B[k,j] \x[j]$ and consequently 
+			\begin{align*}
+				%			
+				\frac{\partial f}{\partial \x[i]} &= 
+				%			2\, B[i,i] \, \x[i] + \sum_{j\neq i}^d  B[i,j] \, \x[j] + \sum_{k\neq i}^d x(k) \, B[k,i]   =
+				\sum_{j=1}^d  B[i,j] \, \x[j] + \sum_{k=1}^d \x[k] \, B[k,i] 
+				%			 \\
+				%			
+				\pause =   B_i \x + \x^\top B^{(i)}   = \big(   B_i +( B^{(i)})^\top  \big) \x, 
+				%			
+			\end{align*}
+			%		
+			where $ B^{(i)}$ denotes the $i$th column of $B,$ while $B_i$ denotes its $i$th row.
+			%		
+			
+			\item[]
+			\item[]
+			\item[]
+			\pause 	Thus,  \tiny
+			\begin{align*}
+				%		
+				\nabla f(\x) = \left(\begin{array}{c}
+					\frac{\partial f}{\partial \x[1]} \\ \vdots \\ \frac{\partial f}{\partial \x[d]} 
+				\end{array}\right) 
+				%		
+				= \left(\begin{array}{c}
+					\big(  ( B^{(1)})^\top + B_1 \big) \x \\ \vdots \\   \big(  ( B^{(d)})^\top + B_d \big) \x
+				\end{array}\right)
+				%		
+				\pause = \left( \underbrace{\left(\begin{array}{c}
+						(B^{(1)})^\top \\ \vdots \\  (B^{(d)})^\top 
+					\end{array}\right)}_{=B^\top} + \underbrace{\left(\begin{array}{c}
+						B_1 \\ \vdots \\  B_d
+					\end{array}\right)  }_{=B} \right) \x.
+				%		
+			\end{align*}
+			%		
+			
+			\item[]
+			\item[]
+			\item[]
+		\end{itemize}
+		%	    		
+	 \end{itemize}
+ \end{frame}
+
+
+\begin{frame} 
+%	[allowframebreaks]
+\frametitle{Revision: Multivariate differentiation}
+%     
+\scriptsize 
+\begin{itemize}
+		\small
+		\item Let 
+		%	
+		\begin{align*}
+			g:\R^d &\to \R^k \\
+			x=(\x[1],\ldots,\x[d])^\top &\mapsto g(\x)=(g_1(\x),\ldots,g_k(\x))^\top
+		\end{align*}
+		%
+		be a differentiable function, where $g_i(\x)$ is the projection onto the $i$th component of $g(\x).$
+		%	
+		\pause \item The differential of $g$ at some point $\x$ is the $k \times d$-dimensional matrix 
+		\begin{align*}
+			%		
+			\mathbf{J}\big( g(\x) \big) 
+			%		
+			= \left(\begin{array}{c}
+				(\nabla g_1(\x))^\top \\ \vdots \\ (\nabla g_k(\x))^\top
+			\end{array}\right)
+			%		
+			= \left(\begin{array}{ccc}
+				\frac{\partial g_1}{\partial \x[1]} & \ldots & \frac{\partial g_1}{\partial \x[d]}\\ \vdots &  & \vdots \\ 	\frac{\partial g_k}{\partial \x[1]} & \ldots & \frac{\partial g_k}{\partial \x[d]}
+			\end{array}\right).
+			%		
+		\end{align*}
+		%	
+		We call $\mathbf{J}\big( g(\x) \big)$   the \textbf{Jacobian matrix of $g$ in $\x.$}
+		%
+		 		\end{itemize}
+ \end{frame}
+
+
+\begin{frame} 
+%	[allowframebreaks]
+\frametitle{Revision: Multivariate differentiation}
+%     
+\scriptsize 
+\begin{itemize}
+		%
+		\item Let 
+		%	
+		\begin{align*}
+			f:\R^d &\to \R \\
+			x=(\x[1],\ldots,\x[d])^\top &\mapsto f(\x[1],\ldots,\x[d])
+		\end{align*}
+		%
+		be a \textbf{two-times} differentiable function.
+%		
+		\pause  Then, its differential of second order in $\x$ is 
+		%			
+		\begin{align*}
+			%		
+			\nabla \nabla^\top f(\x)
+			%		
+			= \left(\begin{array}{ccc}
+				\frac{\partial^2 f}{\partial^2 \x[1]} & \ldots & \frac{\partial^2 f}{\partial \x[1] \partial \x[d]}\\ \vdots &  & \vdots \\ 	\frac{\partial^2 f}{\partial \x[d] \partial \x[1]} & \ldots & \frac{\partial^2 f}{\partial^2 \x[d]}
+			\end{array}\right).
+			%		
+		\end{align*}
+		%			
+		\pause \item We call $\nabla \nabla^\top f(\x)$ the \textbf{Hessian matrix of $f$ in $\x.$}
+		%	
+		\pause Note that if $f$ is two-times continuous differentiable, then $\nabla \nabla^\top f(\x)$ is symmetric (Schwarz's theorem).
+		\pause \item In particular, it holds that $\mathbf{J}\big(  \nabla f(\x) \big) = \nabla \nabla^\top f(\x).$
+		%	 
+		%
+	 \end{itemize}
+ \end{frame}
+
+
+\begin{frame} 
+%	[allowframebreaks]
+\frametitle{Revision: Multivariate differentiation}
+%     
+\scriptsize 
+\begin{itemize}
+		%	
+		
+		%
+		\item \textbf{Examples.}
+		\item[]
+		%	
+		\begin{itemize}
+			%		 	
+			\pause \item Let $f(\x)=\avec^\top \x$ for some $a=(\avec[1],\ldots,\avec[d])^\top \in \R^d.$ Then, $\nabla \nabla^\top f(\x) = \mathbf 0 \in \R^{d\times d}.$
+			%		 
+			%		
+			\item[]
+			\item[]
+			\item[]
+			\item[]
+			\item[]
+			\item[]
+			
+			%		 
+			%		
+			\pause \item Let  $f(\x)=\x^\top B \x$ for some  matrix $B \in \R^{d \times d}.$ Then, $\nabla \nabla^\top f(\x) = B + B^\top.$
+			%		
+		\end{itemize}
+		
+		%
+	\end{itemize}
+	
+	%    
+\end{frame}
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ Revision: Taylor Expansion}}}
+\end{frame}
+
+
+
+\begin{frame} 
+	%	[allowframebreaks]
+	\frametitle{Revision: Taylor Expansion}
+	%     
+	\scriptsize 
+		%	
+		\begin{itemize}
+			%		 	
+			\pause \item Second part of the fundamental theorem of calculus:
+			$$f(b) -f(a) = \int_{a}^b f'(x) \, \mathrm{d} x$$ 
+			for any continuously differentiable real-valued function $f$ and any $a<b$ in the domain of $f.$
+			%		 
+			\pause \item Thus, for any differentiable function $f:\R \to \R$ it holds that
+		%
+			\begin{align*}
+			%	
+				f(\tilde x+h) = f(\tilde x) + \int_0^h \nabla f(\tilde x+a) \, \mathrm{d}a 
+			%	
+			\end{align*}
+			for any $\tilde x \in \R$ and $h>0.$
+			%		 
+			%		
+			\pause \item If the function is $n$-times differentiable we can repeatedly use this equality and obtain \tiny
+			%
+			\begin{align*}
+				%	
+				f(\tilde x+h) 
+				%	
+				&= f(\tilde x) + \int_0^h \nabla f(\tilde x+a_1) \, \mathrm{d}a_1  \\
+				%	
+				\pause &= f(\tilde x) + \int_0^h \left( \nabla f(\tilde x) +  \int_0^{a_1} \nabla^2 f(\tilde x+a_2) \, \mathrm{d}a_2 \right) \, \mathrm{d}a_1 \\
+				%	
+%				&= f(\tilde x) + \nabla f(\tilde x) \, h + \int_0^h  \int_0^{a_1} \nabla^2 f(\tilde x+a_2) \, \mathrm{d}a_2 \, \mathrm{d}a_1 
+%				%	
+%				&= f(\tilde x) + \nabla f(\tilde x) \, h + \int_0^h  \int_0^{a_1}\left( \nabla^2 f(\tilde x) +  \int_0^{a_2} \nabla^3 f(\tilde x+a_3) \, \mathrm{d}a_3 \right)  \, \mathrm{d}a_2 \, \mathrm{d}a_1 \\
+				%	
+%				&= f(\tilde x) + \nabla f(\tilde x) \, h +  \nabla^2 f(\tilde x) \frac{h^2}{2!}  + \int_0^h\int_0^{a_1}\left(    \int_0^{a_2} \nabla^3 f(\tilde x+a_3) \, \mathrm{d}a_3 \right)  \, \mathrm{d}a_2 \, \mathrm{d}a_1 \\
+				%		
+				&= \ldots 
+				\pause = \sum_{i=0}^{n-1} \nabla^{i} f(\tilde x) \frac{h^i}{i!} + \int_0^h\int_0^{a_1} \int_0^{a_2} \ldots \int_0^{a_{n-2}} \nabla^n f(\tilde x+a_{n-1}) \, \mathrm{d}a_{n-1} \ldots   \, \mathrm{d}a_2 \, \mathrm{d}a_1
+				%	
+			\end{align*} 
+			%		
+			\item[]	
+			\item[]	
+			\item[]
+		\end{itemize}
+		
+		%
+	
+	%    
+\end{frame}
+
+\begin{frame} 
+	%	[allowframebreaks]
+	\frametitle{Revision: Taylor Expansion}
+	%     
+	\scriptsize 
+	%	
+	\begin{itemize}
+		%		 	
+		\item If the function is $n$-times differentiable we can repeatedly use this equality and obtain 
+		%
+		\begin{align*}
+			%	
+			f(\tilde x+h) 
+			= \sum_{i=0}^{n-1} \nabla^{i} f(\tilde x) \frac{h^i}{i!} + \int_0^h\int_0^{a_1} \int_0^{a_2} \ldots \int_0^{a_{n-2}} \nabla^n f(\tilde x+a_{n-1}) \, \mathrm{d}a_{n-1} \ldots   \, \mathrm{d}a_2 \, \mathrm{d}a_1
+			%	
+		\end{align*} 
+		%		
+		\pause \item Similarly, 
+		%
+		\begin{align*}
+			%	
+			f(\tilde x-h) 
+			%	
+			&= f(\tilde x) + \int_0^h \nabla f(\tilde x - a_1) \, \mathrm{d}a_1  \\
+			%	
+			%		
+			&= \ldots \\
+			%	
+			&= \sum_{i=0}^{n-1} \nabla^{i} f(\tilde x) \frac{h^i}{i!} + \int_0^h\int_0^{a_1} \int_0^{a_2} \ldots \int_0^{a_{n-1}} \nabla^n f(\tilde x-a_{n-1}) \, \mathrm{d}a_{n-1} \ldots   \, \mathrm{d}a_2 \, \mathrm{d}a_1
+			%	
+		\end{align*} 	
+%		
+		\pause \item If the $n$-th derivative is continuous the mean value theorem allows us to find a function $\phi:\R \to \R$ such that
+		%
+		%
+		$$	f(x) = 	\sum_{i=0}^{n} \nabla^{i} f(a) \frac{(x-a)^i}{i!} +  \phi(x) (x-a)^n,	$$
+		%
+		and $ \lim_{x\to a}\phi(x) =0.$
+		
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+	%
+	
+	%    
+\end{frame}
+
+\begin{frame} 
+	%	[allowframebreaks]
+	\frametitle{Revision: Taylor Expansion}
+	%     
+	\scriptsize 
+	%	
+	\begin{itemize}
+		%		 	
+		\begin{minipage}{.55\textwidth}
+			\item Thus, 
+			%
+			$$	f(x) = 	\sum_{i=0}^{n} \nabla^{i} f(a) \frac{(x-a)^i}{i!} + o(|x-a|^n), \quad \mbox{(for $x \to a$)}	$$
+			%
+			\pause \item[$\leadsto$] we can approximate an $n$-times continuously differentiable $f$ with an error of order $o(|x-a|^n)$ by means of the \textbf{$n$-th-order Taylor approximation of $f$ around $a$}:			
+		\end{minipage}
+		\begin{minipage}{.35\textwidth}
+					\begin{figure}[ht!]
+				\centering
+				\includegraphics[width=0.99\linewidth]{Pictures/taylor_approx} 
+			\end{figure}
+		\end{minipage}
+		
+		%
+		%If we consider the Taylor series only up to some specific order term, say $n,$ we obtain the $n$-th-order Taylor approximation of $f$ around $a$:
+		%
+		\begin{align*}
+			%	
+			T_0(x\,|\,a) &= f(a), \tag{zeroth-order TA} \\
+			%	
+			\pause T_1(x\,|\,a) &= f(a) + \nabla f(a) (x-a), \tag{first-order TA} \\
+			%	
+			\pause T_2(x\,|\,a) &= f(a) + \nabla f(a) (x-a) + \nabla^2 f(a) \frac{(x-a)^2}{2}, \tag{second-order TA}\\
+			%	
+			&\vdots \\
+			%	
+			\pause T_n(x\,|\,a) &= f(a) + \nabla f(a) (x-a) + \nabla^2 f(a) \frac{(x-a)^2}{2} + \ldots + \nabla^{n} f(a) \frac{(x-a)^n}{n!}. \tag{$n$th-order TA} 
+			%	
+		\end{align*}
+		
+		\pause \textbf{Note:} The $n$-th-order Taylor approximation of $f$ around $a$ is a polynomial (in $x$) of order $n$ 
+
+		%
+		
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+	%
+	
+	%    
+\end{frame}
+
+
+
+\begin{frame} 
+	%	[allowframebreaks]
+	\frametitle{Revision: Taylor Expansion}
+	%     
+	\scriptsize 
+	%	
+	\begin{itemize}
+		%		 	
+		 \item \textbf{Multivariate case.} All these considerations can be leveraged to the multivariate case, i.e., when $f:\R^d \to \R.$
+		%
+		As we will only need the second-order Taylor approximation, we shall only state the first two:
+		%
+		\begin{align*}
+			%	
+			T_1(\x\,|\,\avec) &= f(\avec) + (\nabla f(\avec))^\top (\x-\avec), \tag{first-order Taylor approximation} \\
+			%	
+			T_2(\x\,|\,\avec) &= f(\avec) + (\nabla f(\avec))^\top (\x-\avec) +  \frac{ (\x-\avec)^\top \nabla \nabla^\top f(\avec)(\x-\avec)}{2}. \tag{second-order Taylor approximation}
+			%	
+			%	
+		\end{align*}
+		%
+		\pause \item For more details, see Section 5.8 in Deisenroth et al. (2020).
+%		
+	\end{itemize}
+	
+	%
+	
+	%    
+\end{frame}
+
+
+
+
+

@@ -1,0 +1,413 @@
+
+
+The purpose of this chapter is to provide a concise review of the concepts and tools necessary for the online learning problem under convexity assumptions.
+%
+Much of the material is also covered in other courses, so we will refer to the literature for standard material and focus more on material that
+we feel is less standard (but important in our context).
+
+\begin{defn}[Convex combination]
+%	
+	Let $x_1,\ldots, x_n \in \R^d$ and $\lambda_1,\ldots,\lambda_n \in [0,1]$ be such that $\sum_{i=1}^n \lambda_i = 1.$
+%	
+	We call  $\sum_{i=1}^n \lambda_i x_i $ a \emph{convex combination} of $x_1,\ldots,x_n$ with weights $\lambda_1,\ldots,\lambda_n.$
+%	
+\end{defn}
+
+\begin{defn}[Convex set]\label{def_convex_set}
+%
+	A set $S\subset \R^d$ is \emph{convex} if and only if for any $x,y\in S$ and any $\lambda\in[0,1]$ it holds that $\lambda x + (1-\lambda) y \in S.$
+%
+\end{defn}
+%
+\noindent \emph{Interpretation:} This property means intuitively that if you take any two points of a convex set, then any point on the line connecting $x$ and $y$ is a point of the convex set as well.
+%
+
+\begin{figure} 
+	[h]
+	\centering
+	\subfigure
+	{	\includegraphics[width=0.35\linewidth]{Pictures/convex_set}}
+	\subfigure
+	{\		\includegraphics[width=0.35\linewidth]{Pictures/non_convex_set}}
+	\caption{Left: Example of a convex set. Right: Example of a non convex set}
+	\label{fig:covariance_estimation_phi}
+\end{figure}
+
+\begin{defn}[Convex function]
+	%
+	A function $f:S \to \R$ is \emph{convex} if and only if $S$ is a convex set and for $x,y\in S$ and any $\lambda\in[0,1]$ it holds that $$f(\lambda x + (1-\lambda) y ) \leq \lambda f(x) + (1-\lambda) f(y).$$
+	%
+\end{defn}
+%
+\noindent \emph{Interpretation:} For any two points $x,y$ the value of $f$ at any convex combination of these two points will be no larger than the same convex combination of $f(x)$ and $f(y)$ (instead of $x$ and $y$).
+%
+Geometrically, this means that the line segment from $(x,f(x))$ to $(y,f(y))$ lies above (or on) the graph of $f$ from $x$ to $y.$ 
+%
+Alternatively (and equivalently), the epigraph (the region above the graph of $f$) is a convex set.
+%
+\begin{figure} [ht]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/convex_function}
+%	\caption{}
+	\label{fig:convexfunction}
+\end{figure}
+
+\begin{ex} The following functions are (univariate) convex:
+%	
+	\begin{itemize}
+%		
+		\item $x \mapsto x^\alpha$ on $\R_+$ for $\alpha\geq 1$ or $\alpha \leq 0.$
+%
+		\item $x \mapsto -x^\alpha$ on $\R_+$ for $\alpha \in [0,1].$
+%	
+		\item $x \mapsto -\log(x)$ on $\R_+$.
+%		
+		\item $x \mapsto \exp(\alpha x)$ for any $\alpha\in \R.$
+%
+	\end{itemize}
+%	
+	The following functions are  multivariate convex:
+%
+	\begin{itemize}
+	%		
+	\item $x \mapsto a^\top x+b$ for any  $a\in \R^d, b \in \R.$
+	%
+	\item $x \mapsto x^\top A x + b^\top x + c,$  if $A\in \R^{d\times d}$ is symmetric semi-positive definite and  $b\in \R^d, c \in \R.$
+	%
+\end{itemize}
+\end{ex}
+
+\paragraph{How to verify convexity of a multivariate function?}
+
+One simple tool is the following theorem, which basically means that multivariate convexity of a function is equivalent to convexity along all lines (marginals) of the function.
+%
+This is of major importance for many convex optimization methods as they iteratively optimize the function over lines and each of these subproblems are convex themselves.
+
+\begin{theorem} \label{theorem_convex_along_lines}
+%	
+	A function $f:S \to \R$ is convex if and only if $S$ is convex and for any $x\in S$ and any $y\in \R^d$ the function $g_{x,y}(t)=g(t):=f(x+ty)$ is (univariate) convex.
+%	
+	Note that $dom(g)=\{t\in \R \, | \, x+ty \in S\}.$
+%	
+\end{theorem}
+\begin{proof}
+%	
+	Exercise!
+%	
+\end{proof}
+%
+\noindent Another possibility to verify convexity of a function is available if the function is differentiable.
+%
+Indeed, if the function is convex and differentiable then the first order Taylor approximation (see Section \ref{appendix:taylor}) at any point is globally underestimating the function as illustrated in the following figure.
+%
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/first_deriv_convex}
+	\label{fig:firstderivconvex}
+\end{figure}
+%
+\noindent Recall that the second derivative of $f$ at some point $x$ represents the curvature of $f$ at $x.$
+%
+Then, if the function $f$ is convex and even twice differentiable, then $f$ has nonnegative curvature everywhere as illustrated by the following figure.
+%
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/second_deriv_convex}
+	\label{fig:secondderivconvex}
+\end{figure}
+
+\noindent These observations for the univariate case lead to the following characterization of convex functions for the multivariate case. 
+
+\begin{theorem} \label{theorem_convex_equiv}
+%	
+	Let $f: S \to \R$ be two-times differentiable and $S\subset \R^d$ be a convex set. Then the following are equivalent:
+%	
+	\begin{itemize}
+%		
+		\item [(i)] $f$ is convex.
+%		
+		\item [(ii)]  $f(y) \geq f(x)+ \nabla f(x)^\top (y-x)$ for any $x,y\in S.$
+%		
+		\item [(iii)] $\nabla \nabla^\top  f(x)$ is semi positive definite for any $x\in S.$
+%		
+%		
+	\end{itemize}
+%	
+\end{theorem}
+%
+\begin{proof}
+		$\hphantom{BLA}$
+	\begin{itemize}
+%		
+		\item (i) $\Rightarrow$ (ii). Suppose $f$ is convex, then
+		 $\forall x,y\in S, \lambda\in[0,1],$
+%		$$	f(\lambda x + (1-\lambda) y ) \leq \lambda f(x) + (1-\lambda) f(y),$$
+%%		
+%		which is equivalent to 
+%		\\
+		$$	f(x + \lambda (y-x)) \leq f(x) + \lambda(f(y)-f(x)).	$$
+%	
+		Thus, for $\lambda\in(0,1]$ it follows that
+%		
+		$$	\frac{f(x + \lambda (y-x)) - f(x)}{\lambda}  + f(x) \leq f(y). 	$$
+%
+		Considering the limit $\lambda \searrow 0,$ we obtain that $f(x)+ \nabla f(x)^\top (y-x) \leq f(y).$ 
+%
+		\item (ii) $\Rightarrow$ (i). By assumption $f(y) \geq f(x)+ \nabla f(x)^\top (y-x)$ for any $x,y\in S.$
+%		
+		Fix some $x,y\in S$ and $\lambda \in [0,1]$ arbitrary and write for sake of brevity $z=\lambda x + (1-\lambda) y.$
+%		
+		Note that $z\in S,$ so that
+%		
+		\begin{align*}
+%			
+			&f(x) \geq f(z) + \nabla f(z)^\top (x-z), \quad \mbox{and} \quad f(y) \geq f(z) + \nabla f(z)^\top (y-z).
+%			
+		\end{align*}
+%
+		Multiplying the first inequality by $\lambda$ and the second inequality by $(1-\lambda),$ we obtain by summing the resulting inequalities 
+%		\\
+		\begin{align*}
+%			
+			\lambda f(x) + (1-\lambda)f(y) &\geq f(z) 	+ \nabla f(z)^\top  \big(  \lambda(x-z) + (1-\lambda)(y-z)\big) \\
+			& = f(z) 	+ \nabla f(z)^\top  \underbrace{(\lambda x + (1-\lambda)y - z)}_{=0} \\
+%			
+			&= f( \lambda x + (1-\lambda) y).
+%			
+		\end{align*}
+%
+		This shows the convexity of $f$ and we have proved the equivalence $(i) \Leftrightarrow (ii).$
+%		
+%
+\end{itemize}
+	We proceed by showing that $(ii) \Leftrightarrow (iii)$ for dimension $d=1$ and then show the claim of the theorem for arbitrary dimension $d.$
+%	
+	\begin{itemize}
+%		
+		\item (ii) $\Rightarrow$ (iii) for dimension $d=1.$ 
+%		
+		Let $x,y\in S$ and without loss of generality assume that $y>x.$ Then, by assumption (ii) it holds that
+%		
+		$$		f(y) \geq f(x) + f'(x)(y-x), \quad	\mbox{and} \quad f(x) \geq f(y) + f'(y)(x-y).	$$
+%
+		Combining both inequalities leads to
+%		
+		$$	f'(x)(y-x) \leq f(y) - f(x) \leq f'(y)(y-x).		$$
+%
+		From this, we get by dividing by $(y-x)^2$ that
+%		
+		$	\frac{f'(y)-f'(x)}{(y-x)} \geq 0.	$
+%		
+		Considering the limit $y \rightarrow x$ one obtains $f''(x)\geq 0,$ which is the statement of (iii) for dimension $d=1.$
+%
+		\item (iii) $\Rightarrow$ (ii) for dimension $d=1.$
+%		
+		By assumption (iii) we have $f''(x)\geq 0,$ for any $x\in S.$
+%
+		Using Taylor's theorem for some $y\in S,$ we get for some $z$ between $x$ and $y$ that
+%		
+		$$  f(y) = f(x) + f'(x)(y-x) + \frac12 f''(z)(y-x)^2 \geq f(x) + f'(x)(y-x). $$
+%
+	\end{itemize}
+%	
+	Finally, we verify the equivalence $(ii) \Leftrightarrow (iii)$ for arbitrary dimension $d.$
+%	
+	Recall that Theorem \ref{theorem_convex_along_lines} states that convexity of $f$ is equivalent to convexity along the lines.
+%	
+	More precisely, $f$ is convex iff $g(t)=f(x + ty)$ is convex for all $x,y\in S.$
+%	
+	We  have just shown that convexity of $g$ is equivalent to 
+%	\\
+	$$ 0 \leq	g''(t) = y^T \nabla \nabla^\top  f(x +  ty) y.	$$
+%	
+	But as $x +  ty \in S$ this means that $\nabla \nabla^\top  f(\cdot)$ is semi positive definite, which concludes the proof.
+%
+\end{proof}
+
+%\begin{remark} [Subgradient] \label{remark_subgradient}
+%%	
+%	The condition (ii) in the last theorem can be generalized to an equivalent definition of convexity: \\
+%%	
+%	A function  $f: S \to \R$ is convex if and only if $S\subset \R^d$ is a convex set and for any $x\in S$ there exists a vector $z\in \R^d$ such that 
+%%	
+%	\begin{align} \label{defi_subgradient}
+%%		
+%		f(y) \geq f(x) + z^\top (y-x)	\qquad  \forall y \in S. 
+%%		
+%	\end{align}
+%%	 
+%	This means that at any point $x,$ we can find a linear approximation bounding $f(y)$ from below.
+%%	
+%
+%	For each $x\in S$ the set consisting of all $z$ satisfying (\ref{defi_subgradient}) are the so-called \emph{subgradients} of $f$ at $x:$
+%%	
+%	$$		SubG(f(x)):= \{ z \in \R^d \, | \, f(y) \geq f(x) + z^\top (y-x)	\quad  \forall y \in S 		\}.$$
+%%
+%	Note that if $f$ is differentiable then there is exactly one subgradient, namely the gradient itself: $SubG(f(x))=\{\nabla f(x)\}.$
+%%
+%\end{remark}
+
+\paragraph{Appealing properties of convex functions}
+
+One of the appealing properties of convex functions are the so-called local to global phenomenons.
+%
+We will consider two of these in the following. \\
+%
+First, we have the following property for local minima of convex functions.
+
+\begin{prop} \label{prop:local-global-miminima-convex}
+%	
+	Let $f:S \to \R$ be a convex function. If $x$ is a local minimum of $f,$ then $x$ is a global minimum of $f.$
+%	
+\end{prop}
+%
+\begin{proof}
+%	
+	Let $x$ be a local minimum of $f,$ then for any $\lambda$ small enough and for any $y \in S$ it holds that
+%	
+	$$		f(x) \leq f((1-\lambda) x +\lambda y  ) \leq (1-\lambda)f(x) + \lambda f(y).	$$
+%	
+	But this is equivalent to $f(x) \leq f(y)$ for any $y \in S.$
+%
+\end{proof}
+%
+\noindent This property is telling us that if we want to find the minimum of a convex function, then it is sufficient to look for a local minimum, since every local minimum is a global one. 
+%
+Thus, we cannot ``get stuck'' in local optima, which is an appealing property in regard of solving the optimization problem.
+
+\begin{theorem} \label{theorem_loc_2_global_nr2}
+%	
+	Consider an optimization problem of the form
+%	
+	$$		\min_{x \in S} f(x),	$$
+%	
+	where $S\subset \R^d$ is convex and $f:\R^d \to \R$ is convex and differentiable.
+%	
+	Then, $x \in S$ is optimal (i.e.\ a global minimum) if and only if $x\in S$ and  $\nabla f(x)^\top (y-x) \geq 0$ for any $y\in S.$
+%
+\end{theorem}
+%
+\noindent \emph{Interpretation of the condition:} First, note that moving from $x$ towards any $y$ will increase the value of $f$ locally.
+Second,the negative gradient $-\nabla f(x)$ serves as a hyperplane which supports the set $S$ at $x.$
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/coonvex_optimal_illustr}
+	\label{fig:coonvexoptimalillustr}
+\end{figure}
+%
+\begin{proof}
+%	
+	\begin{itemize}
+%		
+		\item ''$\Leftarrow$''  By Theorem \ref{theorem_convex_equiv} we have that 
+%		
+		$$	f(y) \geq f(x) + \nabla f(x)^\top (y-x), \quad \forall y\in S,	$$ 
+%		
+		as $f$ is convex and differentiable.
+%		
+		Then, the assumption $\nabla f(x)^\top (y-x) \geq 0$ implies that $f(y) \geq f(x)$ for any $y \in S,$ which shows the optimality of $x.$
+%
+		\item ''$\Rightarrow$'' Proof by contradiction: Assume that $x$ is optimal, but there exists a $y\in S$ such that $\nabla f(x)^\top  (y-x) < 0.$
+%		
+		Define $g:[0,1] \to \R$ with $g(t) = f(x + t(y-x))$ and note that $x + t(y-x)\in S.$
+%		\\
+		Compute by chain rule that $g'(t) = (y-x)^T \nabla f(x + t(y-x))$ and note that $g'(0)<0$ by assumption.
+%		\\
+		Recall the differential quotient 
+		$$	\lim_{t \searrow 0} \frac{g(t) -g(0)}{t} = g'(0)<0.		$$ 
+%		
+		Hence, by continuity of $g$ (since $f$ is differentiable) there exists a $\delta>0$ such that $g(t) < g(0)$ for any $t\in(0,\delta).$ 
+%		
+		On the other hand, this is equivalent to 	
+%		
+		$$	f(x + t(y-x)) < f(x),$$ 
+%		
+		which is a contradiction.
+%
+	\end{itemize}
+%	
+\end{proof}
+\begin{remark}
+%	
+	If $x$ is an interior point of $S$ and optimal, then it holds that $\nabla f(x) = 0.$ This can be seen by taking $y = x - \lambda \nabla f(x)$ for a small enough $\lambda$ in Theorem \ref{theorem_loc_2_global_nr2}.
+%	
+	Moreover, if $S=\R^d$ then the condition is simply the unconstrained optimization problem, for which the necessity  $\nabla f(x) = 0$ holds without convexity. Convexity comes for the sufficiency into play.
+%
+\end{remark}
+
+\paragraph{Jensen's inequality}
+
+A very helpful tool in the realm of convex analysis is the following inequality.
+
+\begin{lemma}[Jensen's inequality] \label{lemma:Jensen}
+%	
+	Let $f:S\to \R$ convex and $\lambda_1,\ldots,\lambda_n\in[0,1]$ such that $\sum_{i=1}^n \lambda_i=1,$ then
+%	
+	$$	f\big(\sum_{i=1}^n \lambda_i x_i \big)	\leq \sum_{i=1}^n \lambda_i f(x_i), \quad \forall x_1,\ldots,x_n\in S.	$$
+%	
+\end{lemma}
+%
+\noindent The probability version of Jensen's inequality is often useful as well.
+
+
+\begin{lemma} (Probability version of Jensen's inequality) \label{lemma_jensen_prob_version}
+%	
+	Let $X:\Omega \to \Omega'$ be a random variable and $f$ be convex (on $\Omega'$). Then $f(\E[X]) \leq \E[f(X)]$.
+	\begin{proof}
+%		
+		We prove the probability version of Jensen's inequality only for the case where $X$ takes value in a finite set $\Omega' = \{x_1, ..., x_n\}$ with probability $\P(X = x_i) = p_i$, for$\ i = 1,...,n$ s.t. $\sum_{i=1}^n p_i = 1$. 
+%		
+		We prove the claim by induction over $n.$
+%		
+		We first consider the case where $ n = 2,$ i.e., $\Omega'$ contains only two elements:
+%		
+%		
+		\begin{align*}
+%		
+		\E[f(X)] &= p_1f(x_1) + p_2f(x_2) \geq f(p_1x_1 + p_2x_2)  = f(\E[X])
+%		
+		\end{align*}
+%		
+		Now, suppose $\Omega'$ contains $n$ elements and assume that the probability version of Jensen's inequality holds for all random variables with an image consisting of at most $n-1$ elements.
+%
+		Then,
+%		
+		\allowdisplaybreaks
+		\begin{align*}
+%		
+			\E[f(X)] &= p_1f(x_1) + p_2f(x_2) + \cdots + p_nf(x_n) \\
+			&= (p_1 + p_2) \Big( \frac{p_1}{p_1 + p_2} f(x_1) + \frac{p_2}{p_1 + p_2} f(x_2) \Big) + p_3f(x_3) + \cdots + p_n f(x_n) \\
+			&\geq (p_1 + p_2) f\Big( \frac{p_1}{p_1 + p_2}x_1 + \frac{p_2}{p_1 + p_2}x_2 \Big) + p_3f(x_3) + \cdots + p_nf(x_n) \\
+			&\geq f\Big((p_1 + p_2) \Big(\frac{p_1x_1}{p_1 + p_2} + \frac{p_2x_2}{p_1 + p_2} \Big) + p_3x_3 + \cdots + p_nx_n \Big) \\
+			&= f(p_1x_1 + p_2x_2 + p_3x_3 + \cdots + p_nx_n) \\
+			&= f(\E[X]),
+%			
+		\end{align*}
+%	
+	where we used the  induction hypothesis in the  fourth line.
+%	
+	\end{proof}
+\end{lemma}
+
+
+\paragraph{Operations that preserve convexity}
+\noindent Finally, another appealing property is that convexity is closed under several operations:
+%	
+\begin{itemize}
+	%			
+	\item \textbf{Scaling.} If $f$ is convex and $c\geq 0,$ then $c\cdot f$ is convex.
+	%			
+	\item \textbf{Sum.} If  $f,g $ are convex functions, then $f+g$ is a convex function.
+	%			
+	\item \textbf{Weighted sums.} The latter two properties imply that any finite and non-negative linear combination of convex functions is convex as well.\\
+	{\footnotesize (This is also true for arbitrary non-negative linear combinations, provided they exist).}
+	%			
+	\item \textbf{Supremum.} If $(f_i)_{i\in I}$ is a family of convex functions, then  $g(x)=\sup_{i \in I} f_i(x)$ is convex.
+	%				
+	\item \textbf{Composition I.} If $g$ is a non-decreasing (univariate) convex function and $f$ is convex, then $h(x)=g(f(x))$ is convex.   
+	%			
+	\item \textbf{Composition II.} If $g$ is a non-increasing (univariate) convex function and $- f$ is convex, then $h(x)=g(f(x))$ is convex.  	
+	%			
+	\item \textbf{Affine mappings.}  If $f$ is convex (in $\R^k$) and $A\in \R^{k \times d}, b\in \R^k,$ then $g(x)=f(Ax+b)$ is convex (in $\R^d$). 
+	%			
+\end{itemize}

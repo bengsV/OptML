@@ -1,0 +1,301 @@
+
+In many optimization problems in machine learning the objective function $f$ has the following form:
+%
+\begin{align} \label{def:regularized_objective_functions}
+	%	
+	f(\thetab) = g(\thetab) + \lambda \cdot h(\thetab),
+	%	
+\end{align}
+%
+where $g:\Theta \to \R$ is some ``nice'' function, $h:\R^d \to \R$ is some regularization function, which is not necessarily ``nice'' and $\lambda \geq 0$ is some regularization parameter.
+%
+
+\emph{\textbf{Example:}} Recall the linear regression example from Section \ref{sec_regression_example}, where we considered the minimization problem \eqref{def:linear_regression_problem}:
+%
+\begin{align*} \tag{\ref{def:linear_regression_problem}}
+	%	
+	\min_{\thetab \in \R^d	, b \in \R} \  \frac{1}{N} \sum_{i=1}^N L(\thetab^\top \vec{x}_i	+ b,y_i) = \min_{\thetab \in \R^d	, b \in \R} \  \frac{1}{2N} \sum_{i=1}^N | \thetab^\top \vec{x}_i	+ b - y_i|^2.
+	%	
+\end{align*}
+%
+If we introduce 
+%
+\begin{align*}
+	%	
+	\Xmat = \left(	\begin{array}{cc}
+		1 & \x_1^\top \\
+		\vdots & \vdots \\
+		1 & \x_N^\top
+	\end{array}		\right) \in \R^{ N \times (d+1) } , \quad \y =  \left(	\begin{array}{c}
+		y_1 \\  
+		\vdots \\
+		y_N
+	\end{array}		\right)
+	%	
+\end{align*}
+%
+and make the substitution $\thetab \leftarrow (b,\thetab)$ and also $d \leftarrow d+1$ we can write the optimization problem in \eqref{def:linear_regression_problem} in the more convenient form:
+%
+\begin{align}
+	%	
+	\min_{\thetab \in \R^{d} }\frac{1}{2N} \norm{\Xmat \thetab - \y}^2.
+	%	
+\end{align}
+%
+Now, the problem for practical applications of the solution of this optimization problem is that the resulting solution vector, say $\hat \thetab,$ can be such that all its entries are non-zero.
+%
+If the dimension $d$ is large, this is oftentimes not desired, since it essentially suggesting that every entry of the feature vector is relevant for the prediction. 
+%
+However, this is very often not justified as some entries of the feature vector may not be relevant for the prediction.
+%
+In order to avoid this ``problem'' one can add a regularization function $h$ to \eqref{def:linear_regression_problem} in order to enforce sparsity of the solution.
+%
+A common choice for $h$ is the $L_1$-norm, i.e., $h(\thetab) = \|\thetab\|_1 = \sum_{i=1}^d |\thetab[i]|.$
+%
+This leads to the minimization problem 
+%
+\begin{align} \label{def:LASSO_problem}
+	%	
+	\min_{\thetab \in \R^{d} }\frac{1}{2N} \norm{\Xmat \thetab - \y}^2 + \lambda\cdot\sum_{i=1}^d |\thetab[i]|.
+	%	
+\end{align}
+%
+The second term $\lambda\cdot\sum_{i=1}^d |\thetab[i]|$ serves as a penalty term that forces some of the coefficients of the solution to be exactly zero and thus making the solution sparse.
+%
+This effect is also called \emph{shrinking} and the amount of shrinkage applied by the penalty term is controlled by the regularization parameter $\lambda:$  A larger value of $\lambda$ leads to more shrinkage and sparser models, while a smaller value results in less shrinkage and more non-zero coefficients.
+%
+
+Note that exactly in this case the function $g(\thetab) = \frac{1}{2N} \norm{\Xmat \thetab - \y}^2$ is ``nice'', as it is a smooth function, and $h(\thetab)$ is not so ``nice'', as it is not even differentiable (though convex).
+
+\subsection{The Algorithm}
+
+If we would simply go for minimizing $g$ in \eqref{def:regularized_objective_functions}, we could use the (projected) gradient descent method for $g$, whose update step in \eqref{def_gradient_descent} (or  \eqref{def_projected_gradient_descent}) for $g$ can be rewritten as
+%
+\begin{align*}
+	%	
+	\thetab_{t+1} 
+	%	
+	&= \argmin_{\thetab \in \Theta} \norm{\thetab - (\thetab_{t} - \gamma_t \nabla g(\thetab_{t}))}^2 \\
+	%	
+	&= \argmin_{\thetab \in \Theta} \frac{1}{2\gamma_t} \norm{\thetab - (\thetab_{t} - \gamma_t \nabla g(\thetab_{t}))}^2 \\
+	%	
+	&= \argmin_{\thetab \in \Theta}  \frac{\gamma_t}{2} \norm{  \nabla g(\thetab_{t}) }^2 + (\nabla g(\thetab_{t}))^\top(\thetab -\thetab_t) + \frac{1}{2\gamma_t}  \norm{\thetab - \thetab_{t}}^2 \tag{Using $\norm{\avec}^2 + 2\avec^\top \bvec + \norm{\bvec}^2$ with $\avec \leftarrow \gamma_t \nabla g(\thetab_{t})$ and $\bvec \leftarrow \thetab -\thetab_t$} \\
+	%	
+	&= \argmin_{\thetab \in \Theta}   g(\thetab_t) + (\nabla g(\thetab_{t}))^\top(\thetab -\thetab_t) + \frac{1}{2\gamma_t}  \norm{\thetab - \thetab_{t}}^2 \tag{$\frac{\gamma_t}{2} \norm{  \nabla g(\thetab_{t}) }^2$ is irrelevant for the minimizer, so is $ g(\thetab_t)$}
+	%
+\end{align*}
+%
+From this, we see that the latter resembles the right-hand side of the $\beta$-smoothness condition in \eqref{def_beta_smoothness} if we make the substitution $f \leftarrow g,$ $\thetab \leftarrow \thetab_t,$  $\thetab' \leftarrow \thetab_t$  and $\beta \leftarrow 1/\gamma_t.$
+%
+However, as we seek to minimize $f(\thetab) = g(\thetab) + \lambda \cdot  h(\thetab)$ and not solely $g(\thetab),$ we need to incorporate $\lambda \cdot h$ into the consideration above.
+%
+
+One straightforward idea is to just add the $\lambda \cdot  h$ term to the minimization problem without any modifications of it.
+%
+This is exactly the idea of the \emph{proximal gradient descent method,} which considers formally the update step
+%
+\begin{align} \label{def_update_proximal_gradient_descent}
+	%	
+	\begin{split}
+		\thetab_{t+1} 
+		%	
+		&= \argmin_{\thetab \in \Theta}   g(\thetab_t) + (\nabla g(\thetab_{t}))^\top(\thetab -\thetab_t) + \frac{1}{2\gamma_t}  \norm{\thetab - \thetab_{t}}^2  + \lambda \cdot h(\thetab) \\
+		%	
+		&= \argmin_{\thetab \in \Theta} \frac{1}{2\gamma_t} \norm{\thetab - (\thetab_{t} - \gamma_t \nabla g(\thetab_{t}))}^2   + \lambda \cdot  h(\thetab).
+		%		
+		%		&= 
+	\end{split}
+	%	
+\end{align}
+%
+Thus, we see from the second equivalent representation of the update step that one tries to combine the two minimization goals: For minimizing $g$ one follows closely the usual gradient update step, while simultaneously minimizing $h$ directly.
+%
+
+Let us define for some $\gamma>0,\lambda\geq 0$ and a function $h$ the function
+%
+\begin{align} \label{def:proximal_mapping}
+	%	
+	\prox_{h,\lambda, \gamma}(\z) = \argmin_{\thetab \in \Theta} \left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right),
+	%	
+\end{align}
+%
+which is called the \emph{proximal mapping for $\lambda, \gamma$ and $h.$}
+%
+With this, the update step in \eqref{def_update_proximal_gradient_descent} can be expressed as
+%
+$$	\thetab_{t+1}  = \prox_{h,\lambda, \gamma_t}(\thetab_{t} - \gamma_t \nabla g(\thetab_{t})).	$$
+%
+In words, the proximal gradient descent applies in each iteration the proximal mapping for $\lambda, \gamma_t$ and $h$ at the point, $\thetab_{t} - \gamma_t \nabla g(\thetab_{t})$, which would be used by the gradient descent method. 
+%
+This explains its name.
+
+As we will see below, the bound on the average error of the proximal gradient method will be similar as for the (projected) gradient descent, when the function $h$ is convex (and $g$ is ``nice''). 
+%
+However, there is a price to pay: In each step we now have to additionally compute the proximal mapping, which doesn't depend on $g$ but only on $h$, so $g$ can be a complicated function and all we need from $g$ is to compute its gradient.
+%
+Depending on $h,$ this can be again a costly computation.
+%
+Nevertheless, in some practically important cases the proximal mapping can be computed efficiently as the following example shows.
+
+\emph{\textbf{Example:}}
+%
+(i) Assume $\Theta$ is a strict subset of $\R^d$ and set 
+%
+$h(\thetab) = \ind_{  \thetab \notin \Theta  } \cdot \infty, $
+%
+then 
+%
+\begin{align*}
+	%	
+	\prox_{h,\lambda, \gamma}(\z) = \argmin_{\thetab \in \Theta} \left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right) =  \argmin_{\thetab \in \Theta} \left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2 \right) = \Pi_\Theta(\z).
+	%	
+\end{align*}
+%
+Thus, in this case the proximal gradient method corresponds to the projected gradient descent method.
+
+(ii) If $h(\thetab)  = \| \thetab \|_1$ as in the example above, then
+%
+\begin{align*}
+	%	
+	\prox_{h,\lambda, \gamma}(\z) 
+	%	
+	= \argmin_{\thetab \in \Theta} \left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right) 
+	%	
+	=  S_{\lambda \cdot \gamma}(\z),
+	%	
+\end{align*}
+%
+
+where $S_\rho$ is the soft-threshold operator:
+%
+\begin{align*}
+	%	
+	S_\rho(\z) &= \left( [S_\rho(\z)]_1, \ldots,[S_\rho(\z)]_d\right) \\
+	%	
+	[S_\rho(\z)]_i &= \begin{cases}
+		\z[i] - \rho, & \z[i] > \rho, \\
+		0, & -\rho \leq \z[i] \leq \rho, \\
+		\z[i] + \rho, & \z[i] <- \rho.
+	\end{cases}
+	%	
+\end{align*}
+%
+Thus, we get for the minimization problem in \eqref{def:LASSO_problem} the compact update rule
+%
+$$ \thetab_{t+1} = S_{\lambda \cdot \gamma_t}\left(\thetab_t -  \frac{\gamma_t}{N} (\Xmat^\top \Xmat \thetab_t - \Xmat^\top \y)  \right),  $$
+%
+since the gradient of the function $g(\thetab) = \frac{1}{2N} \norm{\Xmat \thetab - \y}^2$ is
+%
+$ \nabla g(\thetab) =  \frac{1}{N} (\Xmat^\top \Xmat \thetab - \Xmat^\top \y). $
+
+\subsection{Analysis}
+%
+For the analysis of proximal gradient descent it would be easy if we could relate it to the gradient descent method and in particular to the latter's vanilla analysis in Section \ref{subsec:gd_vanilla_analysis}. 
+%
+This can be achieved by introducing the generalized gradient of $f$ (as in \eqref{def:regularized_objective_functions}) given by
+%
+\begin{align*}
+	%	
+	G_{h,\lambda,\gamma}(\thetab) = \frac{1}{\gamma} \left(		 \thetab - \prox_{h,\lambda, \gamma}(\thetab - \gamma \nabla g(\thetab))	\right).
+	%	
+\end{align*}
+%
+Obviously, the update step of gradient descent can be written then as 
+%
+$$ \thetab_{t+1} = \thetab_t - \gamma_t	G_{h,\lambda,\gamma_t}(\thetab_{t})  $$ 
+%
+which is equivalent to 
+%
+\begin{align} \label{gradient_in_PGD}
+	%	
+	G_{h,\lambda,\gamma_t}(\thetab_{t}) = \frac{(\thetab_t - \thetab_{t+1})}{\gamma_t}
+	%	
+\end{align}
+%
+and resembles \eqref{gradient_in_GD}, which we used a couple of times in the vanilla analysis of gradient descent.
+%
+It can be shown that if $g$ and $h$ are convex, then 
+%
+$$ G_{h,\lambda,\gamma}(\thetab) \in \subg\Big(g(\thetab) + \lambda \cdot h(\thetab - \gamma G_{h,\lambda,\gamma}(\thetab) ) \Big), \quad \forall \thetab \in \Theta, $$
+%
+and if $g$ is $\beta$-smooth, then $\forall \thetab,\thetab'\in \Theta, \alpha \in (0,1/\beta],$
+%
+%
+\begin{align} \label{first_order_characterization_general}
+	%	
+	f(\thetab - \gamma G_{h,\lambda,\gamma}(\thetab)  )  - f(\thetab') \leq (G_{h,\lambda,\gamma}(\thetab))^\top (\thetab - \thetab')  - \frac{\alpha}{2} \norm{G_{h,\lambda,\gamma}(\thetab)  }^2.
+	%	
+\end{align}
+%
+This is quite similar to \eqref{first_order_characterization} if we use $\thetab \leftarrow \thetab_t$ and $\thetab' \leftarrow \thetab^*.$
+%
+Doing this, with $\alpha=\gamma_t$ will lead to
+%
+\begin{align*}
+	%	
+	f(\thetab_{t+1}) - f(\thetab^*)
+	%	
+	&\leq (G_{h,\lambda,\gamma_t}(\thetab_t))^\top (\thetab_t - \thetab^*)  - \frac{\gamma_t}{2} \norm{G_{h,\lambda,\gamma}(\thetab_t)  }^2 \tag{Using \eqref{first_order_characterization_general}} \\
+	%	
+	&=  \frac{1}{2\gamma_t} \left( 2(\thetab_t - \thetab_{t+1})^\top  (\thetab_t - \thetab^*)  - \norm{ (\thetab_t - \thetab_{t+1})  }^2 \right) \tag{Using \eqref{gradient_in_PGD}} \\
+	%	
+	&=  \frac{1}{2\gamma_t} \left( \norm{ \thetab_t - \thetab^*   }^2  - \norm{ \thetab_{t+1} - \thetab^* }^2 \right).
+	\tag{Theorem \ref{theorem_fundamental_theorem_of_optim} with $\x \leftarrow \thetab_{t} - \thetab_{t+1} $ and $\y \leftarrow \thetab_t - \thetab^*$}
+	%
+\end{align*}
+% 
+From here it is again quite similar to the vanilla analysis of the gradient descent method, if assume \eqref{def:not_too_large_deviations}.
+%
+%
+As a choice for the step size one can use $\gamma_t = 1/\beta$ in order to obtain
+%
+\begin{align*}
+	%	
+	\frac{\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) }{T} \leq \frac{\beta \, B^2}{T}  = O\left(\frac{1}{T}\right).
+	%	
+\end{align*}
+
+
+
+\subsection{Revisiting the Greedy Coordinate Descent}
+
+Recalling the greedy coordinate descent in \eqref{def_greedy_coordinate_gradient_descent}, we can observe a quite interesting property of it for a specific variant of the optimization problem in \eqref{def:regularized_objective_functions} as the following theorem shows.
+
+
+\begin{theorem}
+%	
+	If $h(\thetab) = \sum_{i=1}^d h_i(\thetab[i])$ for convex functions $h_1,\ldots,h_d,$ $g$ is convex and differentiable, and $\thetab$ is such that the greedy coordinate descent does not change in any of its coordinate updates, then $\theta$ is a global minimum of $f$ in \eqref{def:regularized_objective_functions}.
+%	
+\end{theorem}
+%
+\begin{proof}
+%	
+	We can use the first-order characterization of $g$ to show this
+%	
+	\begin{align*}
+%		
+		f(\thetab') 
+%		
+		&= g(\thetab') + \lambda \cdot h(\thetab') \\
+%		
+		&\geq g(\thetab) + (\nabla g(\thetab))^\top (\thetab' - \thetab) + \lambda \cdot h(\thetab') \tag{First-order characterization of convexity: Theorem \ref{theorem_convex_equiv}} \\
+%		
+		&= g(\thetab) + (\nabla g(\thetab))^\top (\thetab' - \thetab) + \lambda \cdot h(\thetab) +  \lambda \cdot \sum_{i=1}^d \left( h_i(\thetab'[i])  -  h_i(\thetab[i]) \right) \\
+%		
+		&= f(\thetab) +  (\nabla  g(\thetab))^\top (\thetab' - \thetab) +  \lambda \cdot \sum_{i=1}^d \left( h_i(\thetab'[i])  -  h_i(\thetab[i]) \right) \\
+%		
+		&= f(\thetab) +   \sum_{i=1}^d \Big(  (\nabla   g(\thetab)[i]) (\thetab'[i] - \thetab[i]) +    \lambda h_i(\thetab'[i])  -  \lambda h_i(\thetab[i]) \Big) \\
+%		
+		&\geq f(\thetab),
+%		
+	\end{align*}
+%
+	where we used in the last line that $ \nabla  g(\thetab)[i] (\thetab'[i] - \thetab[i]) +    \lambda h_i(\thetab'[i])  -  \lambda h_i(\thetab[i]) \geq 0$ holds for each $i=1,\ldots,d$ since by assumption greedy coordinate descent does not change in any of its coordinate update for $\thetab.$
+%	
+\end{proof}
+%
+Of course, the question remains whether the greedy coordinate descent ever reaches such a point $\thetab$ as in the theorem. 
+%
+However, under some mild assumptions on $g$ it has been shown that this is indeed the case\footnote{See Paul Tseng. \emph{Convergence of a Block Coordinate Descent Method for Nondifferentiable Minimization}. Journal of Optimization Theory
+	and Applications, 109(3):475--494, 2001.}.
+

@@ -1,0 +1,393 @@
+
+Recall our initial goal for solving the basic optimization problem in \eqref{def:basic_opt_problem}:
+%
+The overall goal is to devise ``cheap'' algorithms with a low computational cost per iteration to approximate a minimizer of \eqref{def:basic_opt_problem} when it exists.
+%
+If we ignore for the moment the problems of non-differentiability and projections, the algorithms we have considered so far are cheap in the sense that they only have a complexity of $O(d):$ In each iteration step, the current gradient $\nabla f(\thetab_t)$ (or $\nabla f(\y_t)$ for AGD) must be calculated, which is used in the main to update the $d$ components from the current solution. 
+%
+However, there are applications where the number of components $d$ is large, making the calculation of the entire gradient a costly undertaking.
+%
+Notable examples are medical applications, biotechnology and Non-negative matrix factorization with all its related special problems (data imputation, Text mining, ...).
+%
+
+One simple idea is to update not all coordinates of the current solution $\thetab_t$ at the current iteration, but only one coordinate, so that consequently only one component of the current gradient $\nabla f(\thetab_t)$ (or $\nabla f(\y_t)$ for AGD) needs to computed.
+%
+This somewhat follows the approach that minimization of a multivariate objective function can be achieved by minimizing along one direction at a time, i.e., univariate (or at least much simpler) optimization problems are solved in a loop minimizing successively along coordinate directions to find the minimum of a function.
+%
+Intuitively, we expect this to be faster by a factor $d$ than calculating the full gradient and performing the standard iteration.
+%
+On the other hand, it is quite possible that we will have to pay a price for this in the form of a higher number of iterations. 
+%
+
+ \subsection{The Scheme}
+
+Coordinate descent is again a scheme (i.e, which can be applied to any gradient descent-type method), that implements the idea above of successively minimizing along coordinate directions to find the minimum of a function and comes in different forms.
+%
+For illustration purposes, we will consider the case of its core idea to the plain gradient descent in \eqref{def_gradient_descent}.
+%
+In its most general form it is doing the following update in iteration $t:$
+%
+\begin{align} \label{def_coordinate_gradient_descent}
+	%	
+	\begin{split}
+%		
+		&i \leftarrow \texttt{ActiveCoordinateChoice}(t;1,2,\ldots,d)\\
+		%	
+		&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i,
+%		
+	\end{split}
+	%	
+\end{align}
+%
+where  $\e_i$ is the $i$-th unit base vector (see Section \ref{subsec:linear_minimization_CGD}), $\gamma_{i,t}$ is the coordinate step size, and \texttt{ActiveCoordinateChoice} is some strategy (subroutine) to determine which coordinate of the current solution should be updated.
+%
+In particular, even if we focus on one method, this strategy/subroutine still results in Coordinate Descent being a scheme first, as we can come up with all sorts of ways to choose the next active component.  
+%
+
+For example one straightforward instantiation is to cyclically iterate through the components (round-robin), one at a time, so that $\texttt{ActiveCoordinateChoice}(t;1,2,\ldots,d) = t \mod d +1.$
+%
+Of course, this is nothing more than breaking down Gradient descent into each individual component update. However, this can be useful from a practical point of view to run the GD iteration process on multiple executing nodes, and, depending on the use case, can already solve the problem of high dimensionality.  
+%
+The previous point already points out a general benefit of coordinate descent, namely that it lends itself naturally to parallelization, as the updates for each parameter can be performed independently. This parallelizability allows for efficient utilization of modern computing architectures, such as multi-core processors or distributed computing frameworks. By dividing the workload across multiple computing resources, coordinate descent can further enhance its speed and scalability.
+
+Before moving on to other, more sophisticated strategies, let us first establish that this general strategy may also be theoretically very useful. 
+%
+To this end, we consider another structural property that our objective function might satisfy, namely that of coordinate smoothness.
+
+\begin{defn}[Coordinate $\betab$-smoothness] \label{def:-coordinate-beta-smooth}
+	%	
+	A differentiable function $f:\Theta \to \R$ is \emph{$\betab$-smooth}, where $\betab=(\betab[1],\ldots,\betab[d])\in \R_+^d,$ if 
+	%
+	\begin{align} \label{def_beta_coordinate_smoothness}
+		%	
+		f(\thetab + \lambda \e_i) \leq f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \lambda^2 , \quad \forall \thetab \in \Theta, \lambda \in \R.
+		%	
+	\end{align}
+	%
+%	If $f$ is convex, then \eqref{def_beta_smoothness} is equivalent to the first condition.
+	% 
+	%	
+\end{defn} 
+%
+Coordinate $\betab$-smoothness means that for each dimension $i=1,\ldots,d,$ the quadratic function 
+%
+$$ \lambda \mapsto  f(\thetab) + \lambda (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \lambda^2 $$
+globally overestimates the marginal function 
+%
+$$	\lambda \mapsto 	f(\thetab + \lambda \e_i).$$
+%
+Comparing coordinate smoothness with the previous definition of smoothness in Definition \ref{def:beta-smooth}, we see that if $f$ is $\beta$-smooth, then $f$ is also coordinate-wise smooth with parameter $\betab =(\beta,\ldots,\beta).$
+%
+Conversely, if $f$ is coordinate-wise smooth with $\betab,$ then it is $\beta$-smooth with $\beta = \norm{\betab}.$
+%
+In general, coordinate-wise smoothness provides a more fine-grained picture of $f$ than just $\beta$-smoothness.
+
+\emph{\textbf{Example:}} Recall our running example from the previous section 
+%
+$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2 $$ 
+%
+and its Hessian matrix in \eqref{Hessian_running_example}, from which we immediately saw that $f$ is $\beta$-smooth with $\beta=4.$
+%
+In addition, we see from the Hessian matrix that $f$ is coordinate-wise smooth with $\betab=(2/100,4).$
+%
+Thus, the smoothness in the first component is quite different from the second.
+%
+
+Of course, there are also cases where $\beta$-smoothness is already providing the whole picture about  $f:$ Take 
+%
+$$ f(\thetab) = 2\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2 $$ 
+%
+with Hessian matrix in \eqref{Hessian_matrix_normed_running_example}.
+%
+Here, $f$ is (still) $\beta$-smooth with $\beta=4$ and coordinate-wise smooth with $\betab=(4,4).$\\
+
+Now, suppose that we are dealing with an objective function that is coordinate $\betab$-smooth, and we set for the active coordinate $i$ in \eqref{def_coordinate_gradient_descent} its  coordinate-step size  $\gamma_{i,t} = 1/\betab[i].$
+%
+Then, we obtain a sufficient decrease in terms of the resulting objective function for coordinate descent:
+%
+\begin{align} \label{descent_from_coordinate_wise_smoothness}
+%	
+	  f(\thetab_{t+1})  \leq f(\thetab_t)  - \frac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2. 
+%	
+\end{align}
+%
+Indeed, if we make the substitution $\lambda \leftarrow -  \frac{ \nabla f(\thetab_t)[i]}{\betab[i]}$ in \eqref{def_beta_coordinate_smoothness} we obtain the latter:
+%
+\begin{align*}
+%	
+	 f(\thetab_{t+1})
+%	 
+	&= f\left(\thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i \right) \\
+%	
+	&= f\left( \thetab_{t} -  \frac{1}{\betab[i]} (\nabla f(\thetab_{t}) [i]) \e_i\right) \\
+%	
+	&\leq f(\thetab_t) +   \lambda (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \lambda^2 \tag{Using \eqref{def_beta_coordinate_smoothness}} \\
+%	
+	&=  f(\thetab_t)  -   \frac{ \nabla f(\thetab_t)[i]}{\betab[i]} (\nabla f(\thetab))^\top \e_i + \frac{\betab[i]}{2} \left(  \frac{ \nabla f(\thetab_t)[i]}{\betab[i]} \right)^2 \tag{Substitution  $\lambda \leftarrow -  \frac{ \nabla f(\thetab_t)[i]}{\betab[i]}$} \\
+%	
+	&= f(\thetab_t)  - \frac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2. 
+%	
+\end{align*}
+
+
+\emph{\textbf{Example:}} Using the round-robin strategy on
+%
+$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2 $$ 
+%
+with step sizes $\gamma_{1,t}=1/\betab[1] =50$ and $\gamma_{2,t}=1/4,$ we obtain for the iterations in \eqref{def_coordinate_gradient_descent} for the starting point $\thetab_0=-(\frac52,\frac52)^\top$:
+%\\
+\begin{align*}
+	%	
+	\thetab_1 &=  \left(	\begin{array}{c} \frac52 \\ -\frac52 \end{array}		\right) ,\quad
+	%	
+	\thetab_2 =    \left(	\begin{array}{c} \frac52 \\ \frac52 \end{array}		\right).
+	%	
+\end{align*}
+%
+
+
+%\paragraph{Randomized Coordinate Descent}
+
+\subsection{Active Coordinate Choices}
+
+In the following, we will consider different variants of how to choose the active coordinate along with their theoretical guarantees,
+
+\paragraph{Uniformly At Random.}
+
+Without any knowledge of the underlying optimization problem one simple idea is to choose the active coordinate in every iteration uniformly at random.
+%
+Formally, 
+%
+\begin{align} \label{def_randomized_coordinate_gradient_descent}
+	%	
+	\begin{split}
+		%		
+%		
+		&i \sim \mathrm{Unif}(1,2,\ldots,d)\\
+		%	
+		&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+		%		
+	\end{split}
+	%	
+\end{align} 
+%
+This variant is called the \emph{randomized coordinate descent} and it can be shown that it is at least as fast
+as gradient descent on smooth functions, if we assume that it is $d$ times cheaper to update one coordinate than the full iterate\footnote{Yurii Nesterov. \emph{Efficiency of coordinate descent methods on
+	huge-scale optimization problems.} SIAM Journal on Optimization,	22(2):341--362, 2012.}
+%
+
+It can be shown\footnote{We have shown this on one exercise sheet.} that if $f$ is $\alpha$-strongly convex,  then 
+%		
+\begin{align} \label{PL_inequality}
+%	
+	\frac{1}{2\alpha} \norm{\nabla f(\thetab)}^2 \geq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta.
+%	
+\end{align}
+%
+This is also known as Polyak-Lojasiewicz (PL) inequality, which states that the squared gradient norm at every point $\thetab$ is at least proportional to the error in the objective function value at $\thetab.$ 
+%
+Moreover, it also directly implies that every critical point, i.e., a point where $\nabla f(\thetab)=0,$ is a minimizer of $f.$
+%		
+
+Assuming that \eqref{PL_inequality} and that coordinate $\betab$-smoothness (see \eqref{def_beta_coordinate_smoothness}) holds for $f,$ and we choose $\gamma_{i,t} = \frac{1}{\betab[i]},$ we obtain by taking (conditional) expectations on both sides of \eqref{descent_from_coordinate_wise_smoothness} that
+%
+\begin{align*}
+%	
+	 \E \left[ f(\thetab_{t+1}) \, | \, \thetab_t \right] 
+%	 
+	 &\leq \E \left[  f(\thetab_t)  - \frac{1}{2 \betab[i]}  \  \nabla f(\thetab_t)[i] |^2  \, \Big| \, \thetab_t  \right]  \tag{Using \eqref{descent_from_coordinate_wise_smoothness}}\\
+%	 
+	&=  f(\thetab_t) - \E \left[ \frac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2  \, \Big| \, \thetab_t  \right] \\
+%	
+	&=  f(\thetab_t) - \sum_{i=1}^d \frac{1}{d} \frac{1}{2 \betab[i]}  |  \nabla f(\thetab_t)[i] |^2  \\
+%	
+	&\leq  f(\thetab_t) -   \frac{1}{2 d \max_i \betab[i]} \sum_{i=1}^d |  \nabla f(\thetab_t)[i] |^2 \\
+%	
+	&=  f(\thetab_t) -  \frac{1}{2 d \max_i \betab[i]} \norm{  \nabla f(\thetab_t) }^2 \\
+%	
+	&\leq  f(\thetab_t) -  \frac{\alpha}{ d \max_i \betab[i]} \left( f(\thetab_t) -f(\thetab^*) \right). \tag{Using \eqref{PL_inequality}}
+%
+\end{align*}  
+%
+Now, subtract $f(\thetab^*)$ on both sides to get
+%
+\begin{align*}
+%	
+\E \left[ f(\thetab_{t+1}) - f(\thetab^*) \, | \, \thetab_t \right] 
+%
+&=	\E \left[ f(\thetab_{t+1}) \, | \, \thetab_t \right] - f(\thetab^*) \\
+%
+&\leq  f(\thetab_t) - f(\thetab^*) -  \frac{\alpha}{ d \max_i \betab[i]} \left( f(\thetab_t) -f(\thetab^*) \right) \\
+%
+&= \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right) \left( f(\thetab_t) -f(\thetab^*) \right).
+%	
+\end{align*} 
+%
+Thus, if we take the expectation on both sides, we obtain
+%
+\begin{align*}
+%	
+	\E \left[ f(\thetab_{t+1}) - f(\thetab^*) \right] \leq \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right) \E \left[ f(\thetab_t) -f(\thetab^*) \right],
+%	
+\end{align*}
+%
+which we can use iteratively until some fixed iteration number $T$ to get
+%
+\begin{align} \label{exp_error_randomized_coordinate_descent}
+	%	
+	\E \left[ f(\thetab_{T}) - f(\thetab^*) \right] \leq \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right)^T \E \left[ f(\thetab_0) -f(\thetab^*) \right].
+	%	
+\end{align}
+
+For the plain gradient descent algorithm with step size $\gamma_t = 1/\max_i \betab[i]$ we can derive for this situation a similar bound in the form of 
+%
+\begin{align} \label{error_gradient_descent_PL_ineq_smoothness}
+	%	
+	f(\thetab_{T}) - f(\thetab^*) \leq \left( 1- \frac{\alpha}{\max_i \betab[i]}		\right)^T   \left(f(\thetab_0) -f(\thetab^*)\right).
+	%	
+\end{align}
+%
+Thus, the (expected) number of iterations for randomized gradient descent is by a factor $d$ higher than for the plain gradient descent, since for $\alpha/\max_i \betab[i]$ small it holds that
+%
+$$		\left( 1- \frac{\alpha}{\max_i \betab[i]}		\right) \approx \left( 1- \frac{\alpha}{ d \max_i \betab[i]}		\right)^d.	$$
+%
+This means, while the iterations of randomized coordinate descent are by a factor of $d$ cheaper, the number of (expected) iterations is by a factor of $d$ larger.
+
+\paragraph{Importance Sampling.}
+%
+Without any doubt, choosing the active coordinate uniformly at random is quite simple and definitely not the best idea when the coordinate-wise smoothness parameters, i.e., the entries of $\betab,$ differ. 
+%
+Indeed, coordinates with a higher smoothness should be intuitively sampled more often, which is not the case for uniformly at random sampling.
+%
+A natural fix to this issue is to sample the active coordinate proportional to its smoothness parameter:
+%
+\begin{align} \label{def_importance_sampling_coordinate_gradient_descent}
+	%	
+	\begin{split}
+		%		
+		%		
+		&i \sim  \mathrm{Cat}\left( \frac{\betab[1]}{\sum_{j=1}^d \betab[j]} , \ldots, \frac{\betab[d]}{\sum_{j=1}^d \betab[j]}  \right)  \\
+		%	
+		&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i,
+		%		
+	\end{split}
+	%	
+\end{align} 
+%
+where $\mathrm{Cat}(p_1,\ldots,p_d)$ is a categorical distribution with probabilistic weight $p_i\in[0,1]$ for category $i=1,\ldots,d.$
+%
+Following the lines of analysis for the randomized coordinate descent we obtain for the iteration in \eqref{def_importance_sampling_coordinate_gradient_descent} with coordinate stepsize  $\gamma_{i,t} = \frac{1}{\betab[i]},$ that
+%\\
+\begin{align} \label{exp_error_importance_sampling_coordinate_descent}
+	%	
+	\E \left[ f(\thetab_{T}) - f(\thetab^*) \right] \leq \left( 1- \frac{\alpha}{d \overline{\betab} }		\right)^T \E \left[ f(\thetab_0) -f(\thetab^*) \right],
+	%	
+\end{align}
+%
+where $\overline{\betab} = \frac1d \sum_{j=1}^d \betab[j]$ is the average of all coordinate-wise smoothness constants.
+%
+Note that $\overline{\betab}$ appearing in  \eqref{exp_error_importance_sampling_coordinate_descent} can be smaller than $\max_i \betab[i]$ appearing \eqref{exp_error_randomized_coordinate_descent}, so that the iterations in \eqref{def_importance_sampling_coordinate_gradient_descent} are indeed faster in general.
+%
+Of course, in the worst-case where all $\betab[i]$ are the same, there is no difference between the two iterations procedures.
+
+\paragraph{Steepest coordinate descent.}
+%
+Another reasonable and deterministic strategy to choose the active coordinate is to choose in each iteration the coordinate with the steepest decrease:
+%
+\begin{align} \label{def_steepest_coordinate_gradient_descent}
+	%	
+	\begin{split}
+		%		
+		%		
+		&i = \argmax_{j=1,\ldots,d} |\nabla f(\thetab_{t}) [j]| \\
+		%	
+		&\thetab_{t+1} = \thetab_{t} - \gamma_{i,t} (\nabla f(\thetab_{t}) [i]) \e_i.
+		%		
+	\end{split}
+	%	
+\end{align} 
+%
+This strategy is also known as the \emph{Gauss-Southwell} rule and obviously needs to calculate the full gradient as well.
+%
+However, there are cases in which $f$ has a specific structure so that the  Gauss-Southwell rule can be implemented efficiently.
+%
+
+
+Following the lines of analysis for the randomized coordinate descent (assuming that \eqref{PL_inequality} and that coordinate $\betab$-smoothness holds for $f,$ and we choose $\gamma_{i,t} = \frac{1}{\betab[i]}$), we obtain
+%
+\begin{align*} 
+%	\label{error_steppest_coordinate_descent}
+	%	
+	 f(\thetab_{T}) - f(\thetab^*)  \leq \left( 1- \frac{\alpha}{d \max_i \betab[i]}		\right)^T  \left(f(\thetab_0) -f(\thetab^*)\right).
+	%	
+\end{align*}
+%
+In light of \eqref{error_gradient_descent_PL_ineq_smoothness}, this is a first disappointing result: Steepest coordinate descent is in the worst-case as expensive as plain gradient descent, while its convergence rate is in the worst-case by a factor $d$ slower. 
+%
+However, if we replace the PL-inequality in \eqref{PL_inequality} with the following\footnote{This inequality holds if the objective function $f$ is $\tilde \alpha$-strongly convex as in Definition \ref{def:alpha-strong-convex}, but we use the $L_1$-norm as the underlying metric.}:
+%
+\begin{align*}
+%	 \label{stronger_PL_inequality}
+	%	
+	\frac{1}{2 \tilde \alpha} \|\nabla f(\thetab) \|_\infty^2 \geq f(\thetab) -f(\thetab^*), \quad \forall \thetab \in \Theta,
+	%	
+\end{align*}
+%
+we can show that steepest coordinate descent has indeed a speed-up.
+%
+Indeed, we obtain that the iterations in \eqref{def_steepest_coordinate_gradient_descent} satisfy in this case
+%
+\begin{align*} 
+%	\label{error_steppest_coordinate_descent_var_2}
+	%	
+	f(\thetab_{T}) - f(\thetab^*)  \leq \left( 1- \frac{\tilde \alpha}{\max_i \betab[i]}		\right)^T   \left(f(\thetab_0) -f(\thetab^*)\right).
+	%	
+\end{align*}
+%
+Thus, there is not necessarily a blow-up by the factor $d$ anymore in these cases.
+%
+However, one must note that the parameter $\tilde \alpha$ might implicitly depend on the dimension $d$ in a linear way.
+ 
+
+
+\subsection{Greedy coordinate descent}
+%
+There is yet another quite popular instantiation of the coordinate descent idea which is not exactly following the scheme in \eqref{def_coordinate_gradient_descent}, as it doesn't even need the gradient of the objective function $f$ and thus works for non-differentiable objective functions $f:$
+%
+\begin{align} \label{def_greedy_coordinate_gradient_descent}
+	%	
+	\begin{split}
+		%		
+		&i \leftarrow (t \mod d) + 1 \\
+		%	
+		&\thetab_{t+1} = \thetab_{t} + \e_i \cdot \argmin_{\lambda \in \R} f(\thetab_{t} + \lambda \e_i),
+		%		
+	\end{split}
+	%	
+\end{align}
+%
+Note that this variant performs a line search by solving a 1-dimensional optimization problem to find $\lambda.$
+%
+There are cases where the line search can exactly be done analytically, or approximated in a suitable way. 
+%
+%If the objective function $f$ is differentiable, we can take any of the previously considered coordinate descent variants and replace some of its steps by greedy steps if it turns out that we can perform line search along the selected coodinate.
+%
+%This will not compromise the convergence analysis, as stepwise progress can only be better
+%
+
+In the literature, one often finds \eqref{def_greedy_coordinate_gradient_descent} for the coordinate descent, although it is again rather one instantiation of the coordinate descent idea.
+%
+Some authors refer to this variant also as greedy coordinate descent.
+%
+The appealing property of this variant is that it can be also applied for cases where $f$ is  non-differentiable and non-convex, for which all previously considered coordinate descent variants cannot be used.
+
+
+
+%where we with a slight abuse of notation ass
+
+%Sparsity and Feature Selection:  In many real-world applications, especially in machine learning and data analysis, datasets often contain sparse or redundant features. Coordinate gradient descent can exploit this sparsity by selectively updating only the relevant parameters, effectively performing feature selection. This characteristic makes it particularly useful for problems with high-dimensional data where feature dimensionality reduction is crucial.
+
+
+
+%Applications in Machine Learning: Coordinate gradient descent has found wide applications in the field of machine learning. It is often used for training models with sparse features, such as those encountered in natural language processing, recommender systems, or genomics. Additionally, it is employed in regularized models like Lasso or Elastic Net, where the objective function contains both smooth and non-smooth terms.
+

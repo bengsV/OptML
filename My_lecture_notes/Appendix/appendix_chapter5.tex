@@ -1,0 +1,55 @@
+
+\begin{itemize}
+	\item Suppose  we have functions $f,g:\R^d \to \R$ (both continuous differentiable) and we want to maximize $f(\x)$ under the constraint that $g(\x)=c$ holds for some $c\in \R.$
+	%	 gilt.
+	\item A method to do so is to introduce first the so-called \emph{Lagrange function} given by 
+	$$	\Lambda(\x,\lambda) = f(\x) + \lambda (g(\x) -c),$$
+	%	
+	where $\lambda$ is called the \emph{Lagrange multiplier.}
+		\begin{figure} [h]
+		\centering
+		\includegraphics[width=0.65\linewidth]{Pictures/LagrangeMultipliers2D}
+	\end{figure}
+	%	
+	\item Then, to find a potential maxima of the constrained optimization problem one solves the equation system given by
+	%	
+
+		\begin{align*} 
+		%	\label{eq_lagrange}
+		\nabla_{\x,\lambda} 	\Lambda(\x,\lambda) = \left(\begin{array}{c}
+		\frac{\partial \Lambda}{\partial \x[1]} \\
+		\vdots \\
+		\frac{\partial \Lambda}{\partial \x[d]} \\
+		\frac{\partial \Lambda}{\partial \lambda}
+		\end{array}\right) = \vec 0 \in \R^{d+1}.	
+		\end{align*}	
+	
+	%	, say $x^*$ and $\lambda^*,$
+	\item Having found the solutions of the latter equation system one can check whether the solution is a maximum, minimum or saddle point by determining the definiteness of the Hessian matrix of the Lagrange function evaluated at the solutions.
+	%	
+	
+	\item Intuitive explanation for the validity of the method:
+%	\begin{minipage}{.55\textwidth}
+		\begin{itemize}
+			\item In case of an optimum the gradients of both $f$ and $g$ need to be parallel vectors, but not necessarily of the same length:
+			$\nabla \, f = - \lambda \nabla \, g$ and $\nabla \, g \neq \vec 0.$
+			
+			\item [$\Rightarrow$] corresponds to the first $d$ equations in the system of equations above.
+			\item Additionally, it should hold that $g(\x) =c.$ 
+			\item [$\Rightarrow$] corresponds to the last  equation in the system of equations above. 
+		\end{itemize}
+		
+%	\end{minipage}
+%	\begin{minipage}{.35\textwidth}
+
+%	\end{minipage}
+	%
+	
+	%		\framebreak
+	%		
+	%		\begin{itemize}
+	%			\item Beispiel. Bestimmung der Optima von $f(x,y,z)=x+y+2z$ unter der Nebenbedingung $g(x,y,z)=x^2+y^2+z^2=3.$
+	%			\item Es gilt $\nabla f = (1,1,2),$ also ist das Gleichungssystem 
+	%		\end{itemize}
+	
+\end{itemize}

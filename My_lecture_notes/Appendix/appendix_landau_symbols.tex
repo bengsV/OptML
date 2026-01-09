@@ -1,0 +1,45 @@
+The growth of a function $f:\R \to \R$ is commonly characterized using asymptotic notation, also known as \emph{big-Oh notation}. 
+%
+The letter O is used in this notation because the growth rate of a function is often referred to as its \emph{order}.
+%
+Asymptotic notation is useful in describing the error associated with a numerical method, as well as the time or space complexity of an algorithm. 
+%
+In particular, this notation provides an upper bound on a function as its argument approaches a certain value (often $0$ or $\infty$).
+
+
+We write $f (x) = O(g(x))$ as $x \to a$ for some specific value $a$   if the absolute value of $f(x)$ is bounded by the absolute value of $g(x)$ times some positive and finite constant $c$ for all values of $x$ that are sufficiently close to $a.$
+%
+Formally, 
+%
+$$		f (x)  = O(g(x))  \quad \Leftrightarrow \quad |f(x)| \leq c |g(x)| \quad \mbox{for } x \to a.	$$
+%
+Note that $ O(g(x))$ represents the set of all functions that do not grow faster than $g(x),$ so it would be strictly speaking more precise to write $f (x) \in O(g(x)),$ which is also commonly used. 
+%
+
+Small-oh notation is another type of asymptotic notation that is used to describe the growth of a function. 
+%
+Here, the (uncapitalized) letter o is used to indicate that a function grows much slower than another function. 
+%
+In other words, $f(x)$ is said to be small-oh of $g(x)$ if and only if the absolute ratio of $f(x)$ to $g(x)$ approaches zero as $x$ approaches a certain value (often $0$ or $\infty$). 
+%
+Formally, 
+%
+%
+	$$		f (x)  = o(g(x))  \quad \Leftrightarrow \quad \frac{|f(x)|}{|g(x)|}  \to 0 \quad \mbox{for } x \to a.	$$
+%
+Note that $ o(g(x))$ represents the set of all functions that grow slower than $g(x),$ so again, it would be more precise to write $f (x) \in o(g(x)),$ which is also commonly used. 
+ 
+ 
+Another relevant type of asymptotic notation is the Big-Omega notation to describe the case that $f(x)$ is bounded below by $g(x)$ asymptotically (or rather $x$ approaches a certain value that is often $\infty,$ but can be also something else).  
+%
+Formally, 
+%
+$$		f (x)  = \Omega(g(x))  \quad \Leftrightarrow \quad  \liminf_{x \to a}  \frac{f(x)}{g(x)} > 0.	$$
+%
+Note that there is also another variant possible for the Big-Omega notation to indicate the case that $|f(x)|$ is not dominated by $g(x)$ asymptotically:
+%
+$$		f (x)  = \Omega^{\textrm{HL}}(g(x))  \quad \Leftrightarrow \quad  \limsup_{x \to a}  \frac{|f(x)|}{g(x)} > 0.	$$
+%
+This asymptotic notation is often used in number theory and goes back to Hardy and Littlewood\footnote{Hardy, G. H.; Littlewood, J. E. (1914). ``Some problems of diophantine approximation: Part II. The trigonometrical series associated with the elliptic $\theta$-functions``. Acta Mathematica. 37: 225. doi:10.1007/BF02401834. }.
+
+

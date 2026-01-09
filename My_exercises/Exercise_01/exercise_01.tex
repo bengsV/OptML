@@ -1,0 +1,734 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Exercise Sheet 1 --}
+
+\smallskip
+Discussion on Tuesday, 25th April 2023
+
+Topics: Multivariate Differentiation 
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+\bigskip
+
+\begin{conf}
+%	
+	\textbf{Reminder:} Before going into the details of the exercise, let us recall the general product, sum and chain rule of derivatives and see what these rules imply regarding the computation of gradients if there is a product, sum or chain structure of the functions available.
+%	
+	Let $g,h: \R \to \R$ be two differentiable real-valued functions and $G,H: \R^d \to \R$ be  differentiable functions.
+	
+	\emph{Sum rule:} Recall that
+	%	
+	\begin{align*}
+		%		
+		\frac{\partial g(x) + h(x)}{\partial x} = \frac{\partial g(x)}{\partial x} + \frac{\partial h(x)}{\partial x}.
+		%		
+	\end{align*}
+
+	Thus, 
+	
+	\begin{align*}
+		%		
+		\nabla ( G(\x) + H(\x)  )
+		%		
+		= \left(	\begin{array}{c}
+			\frac{\partial G(\x) + H(\x)}{\partial \x[1]} \\ \vdots \\ \frac{\partial G(\x) +  H(\x)}{\partial \x[d]}
+		\end{array}		\right)
+		%	
+		= \left(	\begin{array}{c}
+			\frac{\partial G(\x)}{\partial \x[1]}  + 	\frac{\partial H(\x)}{\partial \x[1]}   \\ \vdots \\  \frac{\partial G(\x)}{\partial \x[d]}  + \frac{\partial H(\x)}{\partial \x[d]} 
+		\end{array}		\right)
+%	
+		&= \left(	\begin{array}{c}
+		\frac{\partial G(\x)}{\partial \x[1]}  \\ \vdots \\  \frac{\partial G(\x)}{\partial \x[d]}  
+	\end{array}		\right) 
+	+ \left(	\begin{array}{c}
+		\frac{\partial H(\x)}{\partial \x[1]}   \\ \vdots \\  \frac{\partial H(\x)}{\partial \x[d]} 
+\end{array}		\right) \\
+%
+		\\
+		&= \nabla G(\x) + \nabla H(\x).
+		%		
+	\end{align*}
+	
+	\emph{Product rule:} Recall that
+%	
+	\begin{align*}
+%		
+		\frac{\partial (g(x)h(x))}{\partial x} = \frac{\partial g(x)}{\partial x} h(x) + g(x) \frac{\partial h(x)}{\partial x}.
+%		
+	\end{align*}
+%
+	Thus, 
+%	
+	\begin{align*}
+%		
+		\nabla ( G(\x)H(\x)  )
+%		
+		= \left(	\begin{array}{c}
+			\frac{\partial G(\x) H(\x)}{\partial \x[1]} \\ \vdots \\ \frac{\partial G(\x) H(\x)}{\partial \x[d]}
+		\end{array}		\right)
+%	
+		&= \left(	\begin{array}{c}
+		\frac{\partial G(\x)}{\partial \x[1]}  H(\x) + 	G(\x)\frac{\partial H(\x)}{\partial \x[1]}   \\ \vdots \\  \frac{\partial G(\x)}{\partial \x[d]}  H(\x) + 	G(\x)\frac{\partial H(\x)}{\partial \x[d]} 
+		\end{array}		\right) \\
+	\\
+%	
+		&= \nabla G(\x) \cdot H(\x) + G(\x) \nabla H(\x).
+%		
+	\end{align*}
+%
+	As a special case of the product rule, we have the quotient rule (if $h(x) \neq 0$):
+%	
+	\begin{align*}
+		%		
+		\frac{\partial (g(x)/h(x))}{\partial x} = \frac{\frac{\partial g(x)}{\partial x} h(x) - g(x) \frac{\partial h(x)}{\partial x}}{h(x)^2}
+		%		
+	\end{align*}
+	%
+	and accordingly (if $H(\x) \neq 0$) we get
+%	
+	\begin{align*}
+%		
+			\nabla ( G(\x)/H(\x)  ) = \frac{\nabla G(\x) \cdot H(\x) - G(\x) \nabla H(\x)}{H(\x)^2}.
+%		
+	\end{align*}
+	
+	
+	\newpage
+	
+	\emph{Chain rule:} Recall that
+	%	
+	\begin{align*}
+		%		
+		\frac{\partial (h(g(x)))}{\partial x} =  \frac{\partial (h \circ g(x))}{\partial x} = \frac{\partial h}{\partial g} \cdot  \frac{\partial g(x)}{\partial x}.
+		%		
+	\end{align*}
+%
+	Note that both $G$ and $H$ are mapping a $d$-dimensional vector $\x$ to a real number. So, the chain structure we can encounter is $ h \circ G $ or, of course, $h \circ H,$ $g \circ G$ and $g \circ G$.
+%	
+
+	In each case, we have again a function which maps a $d$-dimensional vector $\x$ to a real number.
+	The gradient of this ``chained'' function is (w.l.o.g.\ let us take $ h \circ G $):
+	
+	\begin{align*}
+		%		
+		\nabla ( h(G(\x))  )
+		=
+		\nabla ( h \circ G(\x)  )
+		%		
+		= \left(	\begin{array}{c}
+			\frac{\partial h \circ G(\x) }{\partial \x[1]} 
+			\\ \vdots \\ 
+			\frac{\partial h \circ G(\x) }{\partial \x[d]}
+		\end{array}		\right)
+		%	
+		&= \left(	\begin{array}{c}
+			\frac{\partial h}{\partial G} \cdot  \frac{\partial G(\x)}{\partial \x[1]}   \\ \vdots \\  \frac{\partial h}{\partial G} \cdot  \frac{\partial G(\x)}{\partial \x[d]} 
+		\end{array}		\right) 
+		%	
+		= \frac{\partial h}{\partial G} \cdot \nabla G(\x).
+		%		
+	\end{align*}
+%	
+
+	\emph{Constants:} If $c$ is a constant, then it holds that 
+%	
+	$$		\nabla(c \cdot G(\x)) = c \cdot \nabla G(\x)	$$
+%	and for a constant vector $\avec$
+	and
+	$$	\nabla(c + G(\x)) = \nabla G(\x). $$
+
+
+	\newpage
+\end{conf}
+
+
+\begin{exercise} [\textbf{Multivariate Derivatives}]
+	%		
+	$\hphantom{BLA}$ \\
+	Compute the gradient as well as the Hessian of the following functions:
+%	
+	\begin{itemize}
+%		
+		\item [1.]
+%		
+		\begin{align*}
+%			
+				f: \quad &\R^2 \to \R  \\
+%				
+				&\x  ~ \ \mapsto  \exp(  \x[1]^2 + \x[2]^2 )
+%			
+		\end{align*}
+	
+		\begin{conf}
+			
+			\item[] \textbf{Solution:}
+			
+			
+			\emph{Gradient.} Define $h(z) = \exp(z)$ and $G(\x) = \x[1]^2 + \x[2]^2 = \norm{\x}^2.$
+%			
+			Then, 
+%			
+		\begin{align*}
+%			
+			\frac{\partial h}{\partial z} = \exp(z), \quad \nabla G(\x) = \left(	\begin{array}{c}
+				\frac{\partial G(\x)}{\partial \x[1]}    \\   \frac{\partial G(\x)}{\partial \x[2]} 
+			\end{array}		\right) = \left(	\begin{array}{c}
+			2 \cdot \x[1]   \\   2 \cdot \x[2]
+		\end{array}		\right) = 2 \x.
+%			
+		\end{align*}
+%			
+		so that the chain rule implies
+%		
+		\begin{align*}
+%			
+		\nabla f(\x) = \nabla ( h(G(\x))  ) = 	\frac{\partial h}{\partial G} \cdot \nabla G(\x) = \exp(G(\x)) \cdot 2 \cdot \x 
+%		
+		&= 2 \cdot \exp(\x[1]^2 + \x[2]^2) \cdot \x \\
+%		
+		&= 2 \cdot f(\x) \cdot \x.
+%			
+		\end{align*}
+	
+		\emph{Hessian.} In order to compute the Hessian matrix, let us define $$F(\x) =2 \cdot f(\x) \cdot \x,$$ which is a mapping from $\R^2$ to $\R^2$ (and corresponds to the gradient of $f$).
+%		
+		Let us further, define $$F_1(\x) =  2 \cdot f(\x) \cdot  \x[1], \qquad \mbox{and} \qquad F_2(\x) =  2 \cdot f(\x) \cdot \x[2]$$ the projections onto the components of $F.$
+%		
+		Thus, it holds that $F(\x) = \left(	\begin{array}{c}
+			F_1(\x)  \\   F_2(\x)
+		\end{array}		\right)  .$
+%		
+		If we also define $H_1(\x) = \x[1]$ and $H_2(\x)=\x[2],$ we have 
+%		
+		$$ F_1(\x) = 2 f(\x) \cdot H_1(\x) , \qquad  F_2(\x) = 2 f(\x) \cdot H_2(\x). $$
+%		
+		Thus, we can compute the gradients of the projections conveniently via the product rule:
+%		
+		\begin{align*}
+%			
+			\nabla F_1(\x) 
+%			
+			=  \nabla ( 2 \cdot f(\x) \cdot H_1(\x)  ) 
+%			
+			&=  \nabla \big(  2 \cdot f(\x) \big) \cdot H_1(\x) + \big( 2 \cdot f(\x) \big) \nabla H_1(\x) \\
+%			
+			\\
+%
+			&= 2 F(\x) \cdot \x[1] + 2 f(\x) \left( \begin{array}{c}
+			1 \\   0
+		\end{array}		\right)  \\
+%	
+			&=  4 f(\x) \x \cdot \x[1]   + 2 f(\x) \left( \begin{array}{c}
+				1 \\   0
+			\end{array}		\right)  \\
+%	
+			&= 2 f(\x) \left( \begin{array}{c}
+				1 + 2 \x[1]^2 \\   2\x[1] \x[2]
+			\end{array}		\right).  \\
+%			
+		\end{align*}
+%		
+	Similarly, $\nabla F_2(\x)  = 2 f(\x) \left( \begin{array}{c}
+	2 \x[1] \x[2] \\	1 + 2\x[2]^2 \\   
+	\end{array}		\right).  $
+%
+	Thus, the Hessian matrix of $f$ is 
+	$$ \nabla \nabla^\top f(\x) = \left( \begin{array}{c}
+	(\nabla F_1(\x) )^\top \\ (\nabla F_2(\x) )^\top \\   
+	\end{array}		\right) = 2 f(\x) \left( \begin{array}{cc}
+		1 + 2\x[1]^2 &  2\x[1] \x[2] \\
+		2\x[1] \x[2] & 	1 + 2\x[2]^2 
+\end{array}		\right). $$
+%	
+		
+		
+		
+			
+		\end{conf}
+	
+%	
+	    \item [2.] 
+%	    
+   		\begin{align*}
+	    	%			
+	    	f: \quad &\R^d \to \R  \\
+	    	%				
+	    	&\x  ~ \ \mapsto  \log(  1+ \x^\top \x )
+	    	%			
+	    \end{align*}
+    
+    	\begin{conf}
+%    		
+    		\item [] \textbf{Solution:} 	
+    		
+    		
+    		\emph{Gradient.} 	Define $h(z) = \log(1+z)$ and $G(\x) = \x^\top \x =  \norm{\x}^2.$
+    		%			
+    		Then, 
+    		%			
+    		\begin{align*}
+    			%			
+    			\frac{\partial h}{\partial z} = \frac{1}{1+z}, \quad \nabla G(\x) = \left(	\begin{array}{c}
+    				\frac{\partial G(\x)}{\partial \x[1]}   \\ \vdots \\  \frac{\partial G(\x)}{\partial \x[d]} 
+    			\end{array}		\right) = \left(	\begin{array}{c}
+    				2 \cdot \x[1]   \\ \vdots \\  2 \cdot \x[d]
+    			\end{array}		\right) = 2 \x.
+    			%			
+    		\end{align*}
+    		%			
+    		so that the chain rule implies
+    		%		
+    		\begin{align*}
+    			%			
+    			\nabla f(\x) = \nabla ( h(G(\x))  ) 
+%    			
+    			= 	\frac{\partial h}{\partial G} \cdot \nabla G(\x) 
+%    			
+    			= \frac{1}{1+G(\x)} \cdot 2 \cdot \x 
+    			%		
+    			&= \frac{2 \cdot \x}{1+\norm{\x}^2}.
+    			%			
+    		\end{align*}
+%    		
+			
+			\emph{Hessian.} In order to compute the Hessian matrix, let us define $ H(\x) = 1+\norm{\x}^2 $ and with this $$F(\x) = \frac{2 \cdot  \x   }{H(\x)},$$  
+			which is a mapping from $\R^d$ to $\R^d$ (and corresponds to the gradient of $f$).
+			%		
+			Let us further, define 
+%			
+			$$F_1(\x) = \frac{2 \cdot  \x[1]   }{H(\x)},  \qquad F_2(\x) =  \frac{2 \cdot  \x[2]   }{H(\x)} , \qquad  \ldots ,  \qquad  F_d(\x) = \frac{2 \cdot  \x[d]   }{H(\x)} $$ 
+			the projections onto the components of $F.$
+			%		
+			Thus, it holds that $F(\x) = \left(	\begin{array}{c}
+				F_1(\x)  \\  \vdots \\ F_d(\x)
+			\end{array}		\right)  .$
+			%		
+			%		
+			Thus, we can compute the gradients of the projections conveniently via the product rule (or rather quotient rule):
+%			
+			\begin{align*}
+				%			
+				\nabla F_1(\x) 
+				%			
+				=  \nabla \left( \frac{2 \cdot  \x[1]   }{H(\x)} \right) 
+				%			
+				&=  \frac{\nabla \left( 2 \cdot  \x[1]  \right) \cdot H(\x) - \left( 2 \cdot  \x[1]  \right) \nabla H(\x)}{H(\x)^2} \\
+				%			
+				\\
+				%
+				&=  \frac{ 2  \left( \begin{array}{c}
+						1 \\ \vdots  \\  0
+					\end{array}		\right) \cdot H(\x) - \left( 2 \cdot  \x[1]  \right)  2 \x }{H(\x)^2} \\
+				%	
+				&= \frac{2}{H(\x)^2}  \cdot   \left( \begin{array}{c}
+					H(\x) -  2 \cdot  \x[1]^2 \\  -  2 \cdot  \x[1] \x[2]  \\  \vdots \\  -  2 \cdot  \x[1] \x[d]
+				\end{array}		\right)   
+				%	
+				%			
+			\end{align*}
+%			
+			Similarly, $$\nabla F_j(\x) =  \frac{2}{H(\x)^2}  \cdot   
+			\left( \begin{array}{c}
+			 -  2 \cdot  \x[j] \x[1] \\  -  2 \cdot  \x[j] \x[2]  \\ \vdots \\ -  2 \cdot  \x[j] \x[j-1] \\  	H(\x) -  2 \cdot  \x[j]^2  \\  -  2 \cdot  \x[j] \x[j+1] \\ \vdots \\ -  2 \cdot  \x[j] \x[d]
+			\end{array}		\right) $$
+%			
+			Thus, the Hessian matrix of $f$ is \small
+%			
+			\begin{align*}
+%				
+			 \nabla \nabla^\top f(\x) 
+%			 
+			 	&= \left( \begin{array}{c}
+					(\nabla F_1(\x) )^\top \\ \vdots \\ (\nabla F_d(\x) )^\top \\   
+				\end{array}		\right) \\
+				%		
+				&= \frac{2}{H(\x)^2}  \cdot   \left( \begin{array}{ccccc}
+					H(\x) -  2 \cdot  \x[1]^2 &  -  2 \cdot  \x[1] \x[2] & -  2 \cdot  \x[1] \x[3] &  \ldots &  -  2 \cdot  \x[1] \x[d]   \\  
+					-  2 \cdot  \x[1] \x[2] & 	H(\x) -  2 \cdot  \x[2]^2 & -  2 \cdot  \x[2] \x[3] &  \ldots & -  2 \cdot  \x[2] \x[d]   \\ 
+					\ldots & \ldots & \ddots & & \ldots \\
+						-  2 \cdot  \x[1] \x[d] &  -  2 \cdot  \x[2] \x[d] &  \ldots &  &  	H(\x) -  2 \cdot  \x[d]^2    \\ 
+				\end{array}		\right)  . 
+%				
+			\end{align*} \normalsize
+%		
+			\newpage
+%    		
+    	\end{conf}
+%
+		\item [3.] For some fixed $\avec \in \R^d$ let
+%		
+		\begin{align*}
+			%			
+			f: \quad &\R^d \to \R  \\
+			%				
+			&\x  ~ \  \mapsto  \frac{1}{1+ \exp( - \avec^\top \x )   }
+			%			
+		\end{align*}
+	
+    	\begin{conf}
+		%    		
+		\item [] \textbf{Solution:}
+		
+   		\emph{Gradient.} 	Define $h(z) =\frac{1}{1+ \exp(z)}$ and $G(\x) = -\avec^\top \x.$
+		%			
+		Then, 
+		%			
+		\begin{align*}
+			%			
+			\frac{\partial h}{\partial z} = \frac{-\exp(z)}{(1 + \exp(z))^2}, \quad \nabla G(\x) = \left(	\begin{array}{c}
+				\frac{\partial G(\x)}{\partial \x[1]}   \\ \vdots \\  \frac{\partial G(\x)}{\partial \x[d]} 
+			\end{array}		\right) = \left(	\begin{array}{c}
+				-  \avec[1]   \\ \vdots \\  -  \avec[d]
+			\end{array}		\right) = - \avec,
+			%			
+		\end{align*}
+		%			
+		so that the chain rule implies
+		%		
+		\begin{align*}
+			%			
+			\nabla f(\x) = \nabla ( h(G(\x))  ) 
+			%    			
+			= 	\frac{\partial h}{\partial G} \cdot \nabla G(\x) 
+			%    			
+			= \frac{-\exp(G(\x))}{(1 + \exp(G(\x)))^2} \cdot(-\avec)
+			%		
+			&=  \frac{\avec \cdot \exp(-\avec^\top \x)}{ (1 + \exp(-\avec^\top \x))^2  } \\
+%			
+			&=  \avec \cdot (1- f(\x)) \cdot f(\x),
+			%			
+		\end{align*}
+%	
+		since $ (1- f(\x)) = 1 - \frac{1}{1+ \exp( - \avec^\top \x )   } = \frac{\exp( - \avec^\top \x )}{1+ \exp( - \avec^\top \x )   }.$
+		
+		\emph{Hessian.} In order to compute the Hessian matrix, let us $$F(\x) =  \avec  \cdot (1-f(\x)) \cdot f(\x) ,$$  
+		which is a mapping from $\R^d$ to $\R^d$ (and corresponds to the gradient of $f$).
+		%		
+		Let us further, define 
+		%			
+		$$F_1(\x) =  \avec[1] \cdot (1-f(\x)) \cdot f(\x),   \quad  \ldots ,  \quad  F_d(\x) =  \avec[d]  \cdot (1-f(\x)) \cdot f(\x)$$
+%		 
+		the projections onto the components of $F.$
+		%		
+		Thus, it holds that $F(\x) = \left(	\begin{array}{c}
+			F_1(\x)  \\  \vdots \\ F_d(\x)
+		\end{array}		\right)  .$
+		%		
+		%		
+		Thus, we can compute the gradients of the projections conveniently via the product rule:
+%		
+		\begin{align*}
+%			
+			\nabla F_i(\x) 
+%			
+			&= \nabla \left(	- \avec[i] \cdot (1-f(\x)) \cdot f(\x)	\right) \\
+%			
+			&=   \avec[i] \cdot  \nabla \left(	  \big(1-f(\x)\big) \cdot f(\x)		\right) \\
+%			
+			&= 	 \avec[i] \cdot \left( \nabla \big(  1-f(\x)\big) \cdot f(\x)  +  (  1-f(\x))  \nabla \left( f(\x)\right)  \right) \\
+%			
+			&= 	 \avec[i] \cdot \left( - \nabla f(\x)  \cdot f(\x)  +    (  1-f(\x))  \nabla \left( f(\x)\right)  \right) \\
+%			
+			&= 	 \avec[i] \cdot \left( - F(\x) \cdot f(\x)  +    (  1-f(\x))   F(\x)  \right) \\
+%			
+			&= 	 \avec[i]  \cdot \left( 1  -     2 \cdot f(\x)   \right) \cdot F(\x).
+%			
+		\end{align*}
+	
+		Thus, the Hessian matrix of $f$ is \small
+		%			
+		\begin{align*}
+			%				
+			\nabla \nabla^\top f(\x) 
+			%			 
+			&= \left( \begin{array}{c}
+				(\nabla F_1(\x) )^\top \\ \vdots \\ (\nabla F_d(\x) )^\top \\   
+			\end{array}		\right) 
+			%		
+			=   \left( 1  -     2 \cdot f(\x)   \right)   \cdot   \left( \begin{array}{ccccc}
+			 a[1] F_1(\x) & \ldots & a[1] F_d(\x)   \\  
+			 \vdots & \vdots & \vdots \\
+			 a[d] F_1(\x) & \ldots & a[d] F_d(\x)
+			\end{array}		\right)  . 
+			%				
+		\end{align*} \normalsize
+		%		
+		
+		\newpage
+		%    		
+		\end{conf}
+		
+%		
+		\item [4.] Let  $\z_1,\ldots,\z_t \in \R^d$ be some fixed given vectors, and let
+		\begin{align*}
+			%		
+			f : \quad  &\R^d \to \R_+ \\
+			&\x ~ \ \mapsto  \frac12 \sum_{s=1}^{t} \norm{\x-\z_s}^2
+			%		
+		\end{align*}
+    	\begin{conf}
+		%    		
+		\item [] \textbf{Solution:}
+		
+		\emph{Gradient.} 	Define $G_s(\x) = \norm{\x-\z_s}^2$  for $s=1,\ldots,t.$
+%		
+		Then, 
+		%			
+		\begin{align*}
+			%			
+			\nabla G_s(\x) = \left(	\begin{array}{c}
+				\frac{\partial G(\x)}{\partial \x[1]}   \\ \vdots \\  \frac{\partial G(\x)}{\partial \x[d]} 
+			\end{array}		\right) = \left(	\begin{array}{c}
+				2(- \x[1] + \z_s[1])   \\ \vdots \\  		2( - \x[d] + \z_s[d])
+			\end{array}		\right) = 2 (\x - \z_s)
+			%			
+		\end{align*}
+		%			
+		so that the sum rule implies
+		%		
+		\begin{align*}
+			%			
+			\nabla f(\x) = \nabla \left( \frac12 \sum_{s=1}^{t}  G_s(\x)  \right) 
+			%    			
+			= \frac12 \sum_{s=1}^{t}  \nabla G_s(\x) 
+			%    			
+			=  \frac12 \sum_{s=1}^{t}  2 (\x - \z_s)
+			%		
+			&=  t \cdot \x - \sum_{s=1}^{t}   \z_s.
+			%			
+		\end{align*}	
+	
+	
+		\emph{Hessian.} In order to compute the Hessian matrix, let us define $ \tilde \z =  \sum_{s=1}^{t}   \z_s$ and with this $$ F(\x) =  t \cdot\x - \tilde \z ,$$  
+		which is a mapping from $\R^d$ to $\R^d$ (and corresponds to the gradient of $f$).
+		%		
+		Let us further, define 
+		%			
+		$$F_1(\x) =  t \cdot\x[1] - \tilde \z[1],  \quad F_2(\x) =   t \cdot\x[2] - \tilde \z[2], \quad  \ldots ,  \quad  F_d(\x) =  t \cdot\x[d] - \tilde \z[d] $$ 
+		the projections onto the components of $F.$
+		%		
+		Thus, it holds that $F(\x) = \left(	\begin{array}{c}
+			F_1(\x)  \\  \vdots \\ F_d(\x)
+		\end{array}		\right)  .$
+		%		
+		%		
+		Thus, we can compute the gradients of the projections:
+%		
+		\begin{align*}
+%			
+			\nabla F_i(\x) = \left(	\begin{array}{c}
+				\frac{\partial F_i(\x)}{\partial \x[1]}   \\ \vdots \\  \frac{\partial F_i(\x)}{\partial \x[d]} 
+			\end{array}		\right)
+%		
+		= \left(	\begin{array}{c}
+			0 \\ \vdots\\  0 \\  t  \\ 0 \\ \vdots \\ 0
+		\end{array}		\right).
+%			
+		\end{align*}
+%	
+		Thus, the Hessian matrix of $f$ is 
+		%			
+		\begin{align*}
+			%				
+			\nabla \nabla^\top f(\x) 
+			%			 
+			&= \left( \begin{array}{c}
+				(\nabla F_1(\x) )^\top \\ \vdots \\ (\nabla F_d(\x) )^\top \\   
+			\end{array}		\right) 
+			%		
+			=   t  \cdot  I_{d \times d}  ,
+			%				
+		\end{align*} 
+%	
+		where $I_{d \times d}$ is the identity matrix (of dimension $d \times d$).
+		
+		\newpage
+		%    		
+		\end{conf}
+		%	
+%
+	\end{itemize}
+	
+% 
+\end{exercise}
+%
+
+
+
+
+
+\begin{exercise} [\textbf{Jacobian Matrix}]
+%
+$\hphantom{BLA}$\\
+%	
+Compute the Jacobian Matrix of the function
+%
+\begin{align*}
+%	
+	g: \qquad&\R^3 \to \R^3 \\
+%	
+	&\x=(\x[1],\x[2],\x[3] )^\top \mapsto 
+	\left( \begin{array}{c}
+		 \x[1] \sin(\x[2])\cos(\x[3]) \\  
+		 \x[1] \sin(\x[2])\sin(\x[3]) \\ 
+		 \x[1] \cos(\x[2])  
+	\end{array} \right)
+%	
+\end{align*}
+
+\begin{conf}
+	%    		
+	\textbf{Solution:}
+	%    		
+	
+	Write $$g_1(\x) = \x[1] \sin(\x[2])\cos(\x[3]), \quad g_2(\x) = \x[1] \sin(\x[2])\sin(\x[3]), \quad  g_3(\x) = \x[1] \cos(\x[2]).    $$
+	
+	Then, recalling that $\frac{\partial \sin(z)}{\partial z} = \cos(z)$ and $\frac{\partial \cos(z)}{\partial z} = -\sin(z),$ we obtain 
+%	
+	\begin{align*}
+%		
+			&\frac{\partial g_1(\x)}{\partial \x[1]} = \sin(\x[2])\cos(\x[3]), \\
+%			
+			&\frac{\partial g_1(\x)}{\partial \x[2]} =  \x[1]\cos(\x[2])\cos(\x[3]) ,\\
+%			
+			&\frac{\partial g_1(\x)}{\partial \x[3]} =  - \x[1]\sin(\x[2])\sin(\x[3]) ,\\
+%			
+			&\frac{\partial g_2(\x)}{\partial \x[1]} = \sin(\x[2])\sin(\x[3]) ,\\
+			%			
+			&\frac{\partial g_2(\x)}{\partial \x[2]} =  \x[1]\cos(\x[2])\sin(\x[3]) ,\\
+			%			
+			&\frac{\partial g_2(\x)}{\partial \x[3]} =  \x[1]\sin(\x[2])\cos(\x[3]), \\
+%			
+			&\frac{\partial g_3(\x)}{\partial \x[1]} = 	\cos(\x[2]), \\
+			%			
+			&\frac{\partial g_3(\x)}{\partial \x[2]} =  - \x[1]\sin(\x[2]) ,\\
+			%			
+			&\frac{\partial g_3(\x)}{\partial \x[3]} =  0.
+%		
+	\end{align*}
+%
+	Thus, the Jacobian matrix is 
+%	
+	\begin{align*}
+		%		
+		\mathbf{J}\big( g(\x) \big) 
+		%		
+		&= \left(\begin{array}{c}
+			(\nabla g_1(\x))^\top \\ (\nabla g_2(\x))^\top  \\ (\nabla g_3(\x))^\top
+		\end{array}\right) \\
+		%		
+		&= \left(\begin{array}{ccc}
+			\frac{\partial g_1}{\partial \x[1]} & \frac{\partial g_1}{\partial \x[2]} & \frac{\partial g_1}{\partial \x[3]}\\ 
+			\frac{\partial g_2}{\partial \x[1]} & \frac{\partial g_2}{\partial \x[2]} & \frac{\partial g_2}{\partial \x[3]}\\  	
+			\frac{\partial g_3}{\partial \x[1]} & \frac{\partial g_3}{\partial \x[2]} & \frac{\partial g_3}{\partial \x[3]}
+		\end{array}\right) \\
+%	
+		&= \left(\begin{array}{ccc}
+			\sin(\x[2])\cos(\x[3]) & \x[1]\cos(\x[2])\cos(\x[3])  & - \x[1]\sin(\x[2])\sin(\x[3]) \\ 
+			\sin(\x[2])\sin(\x[3]) &  \x[1]\cos(\x[2])\sin(\x[3]) & \x[1]\sin(\x[2])\cos(\x[3])   \\  	
+			\cos(\x[2])            & - \x[1]\sin(\x[2])           &  0
+		\end{array}\right).
+		%		
+	\end{align*}
+	
+	
+	
+	\newpage
+	%    		
+\end{conf}
+%
+
+\end{exercise}
+
+\bigskip
+
+
+\begin{exercise} [\textbf{Calculating Derivatives in Python}]
+%	
+	$\hphantom{BLA}$ \\
+%	
+In Python it is also possible to calculate derivatives automatically for user-defined functions and the \href{https://pytorch.org/}{PyTorch} package offers a convenient way to do this.
+%
+Make yourself familiar with the package and then do the following:
+%
+\begin{itemize}
+%	
+	\item For the (univariate) function $f(x) = 2x^2 - x + 2$ compute its derivative via PyTorch for the value $x = 2.$ 
+%	
+	\item Plot the function $f$ as well as its derivative into one graph.
+%	
+	\item Now consider the multivariate function $f$ from 1.\ of the first exercise. Compute its partial derivatives for the values $\x[1]=0.5$ and $\x[2]=-0.25.$
+%	
+	\item Compute the partial derivatives of $f$ from 3.\ of the first exercise with $\avec=(1,-1,0.5)^\top$ and $\x[1]=\x[2]=0.5$ and $\x[3]=-0.25.$
+%	
+\end{itemize}
+
+\end{exercise}
+
+
+
+%\bibliography{mybib}
+
+\end{document}

@@ -1,0 +1,711 @@
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ \nameref{sec_first_order_methods}: \\  Conditional Gradient Method \\(a.k.a.\ Frank-Wolfe algorithm)}}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Conditional Gradient Method}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] 	How can we avoid projections for constrained optimization problems?
+			%    		
+			\item [(ii)] 	Getting to know the conditional gradient method (a.k.a.\ Frank-Wolfe algorithm).
+			%		
+			\item [(iii)] 	When does it provably work?
+			%			
+%			\item [(iv)] 	What if there is no gradient?
+			%    		
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	
+	\footnotesize
+%	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+		\item Yurii Nesterov. Introductory lectures on convex optimization: A basic course. Vol. 87. Springer Science \& Business Media, 2003.
+		%	
+		\item Stephen Boyd and Lieven Vandenberghe. Convex Optimization. Cambridge University Press. 2004.
+		%	 	
+		\item Dimitri Bertsekas. Convex Optimization Algorithms. Athena Scientific, 2015. 
+		%	
+		\item Guanghui Lan. Lectures on Optimization Methods for Machine Learning. 2019.
+		
+		\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+		
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+\begin{frame}  
+	\frametitle{\color{hniblue} Basic optimization problem: Recap}
+	%	
+	%
+	\begin{itemize}
+		%
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Basic optimization problem}  is
+			%
+			\begin{align*} 
+				%		\label{def:basic_opt_problem}
+				%	q
+				&\mbox{minimize} \quad f(\thetab) \\
+				&\mbox{with}  \quad \qquad \thetab	\in \Theta
+			\end{align*}
+		\end{minipage}
+		%	
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=1.3\linewidth]{Pictures/constrained_optim}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+		
+		
+%		\pause \item[] where 
+%		
+%		\begin{itemize}
+%			%		
+%			\pause \item $f: \Theta \to \R$ is the \textbf{target} or \textbf{objective function,} 
+%			%		
+%			\pause \item $\Theta$ is called \textbf{search space} or \textbf{solution space} or \textbf{parameter space,}  
+%			%		
+%			\pause \item elements $\thetab \in \Theta$ are \textbf{solution candidates}, \textbf{parameters} or  \textbf{variables}.
+%			%		
+%		\end{itemize} 
+		%
+		\pause \item \textbf{Goal:} Devise  ``cheap'' algorithms to approximate a minimizer of the basic optimization problem when it exists.
+		%
+		\pause \item \textbf{(Current) Solution:} Projected (Sub-)Gradient Descent algorithm.
+		%	
+		\pause \item \textbf{Drawback:} Perhaps we need to compute projections in each iteration.
+%		
+		\pause \item \textbf{Question:} How can we avoid projections for constrained optimization problems?
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Conditional Gradient Descent: Idea}
+	\footnotesize
+	\begin{itemize}
+		%		
+		%		
+		\item Recall the basic idea of gradient descent: At the current position $\thetab_t$ take a step in a ``good'' direction $\v_t:$
+		%
+		%
+		\begin{align*}
+			%			 \label{def_gradient_descent_general}
+			%	
+			\thetab_{t+1} = \thetab_{t} + \v_t.
+			%	
+		\end{align*}
+		%		
+		%			
+		\item \textbf{Question:} How to choose the step $\v_t?$
+		%		
+		\pause \item \textbf{(One) Answer:} If $f$ is continuously differentiable, then by a first-order Taylor approximation (if $\norm{\v_t}\approx 0$):
+		%
+		\begin{align*} 
+			%			\label{display:taylor_approx_motivation_gradient_descent}
+			%	
+			\begin{split}
+				%	
+				f(\thetab_{t+1} ) 
+				%	
+				\pause = f(\thetab_t + \v_t) 
+				%	
+				\pause  = f(\thetab_t) + (\nabla f(\thetab_{t}))^\top \v_t + o(\norm{\v_t}) 
+				%	
+				\pause  &\approx f(\thetab_t) + (\nabla f(\thetab_{t}))^\top \v_t
+				%	
+			\end{split}
+			%
+		\end{align*}
+		%
+		\pause \item \textbf{Gradient Descent idea:}  To make $f(\thetab_{t+1})$ smaller than $f(\thetab_t)$ choose $\v_t$ such that the second term $(\nabla f(\thetab_{t}))^\top \v_t$ is negative. 
+		%		
+		\pause \item \textbf{Alternative idea:} To make $f(\thetab_{t+1})$ smaller than $f(\thetab_t)$ choose $\v_t$ which makes the \textbf{entire} RHS as small as possible.
+		
+		\pause  
+		\begin{center} 
+%			\label{eq:linear_optim_frank_wolfe}
+			%	
+%			\tilde \thetab_t = 
+			$\leadsto$ \qquad $\arg\min_{\thetab \in \Theta} f(\thetab_t) + (\nabla f(\thetab_t) )^\top \thetab \pause = \arg\min_{\thetab \in \Theta} (\nabla f(\thetab_t) )^\top \thetab.$
+			%	
+		\end{center}
+%		
+		\pause \item So $\v_t = \arg\min_{\thetab \in \Theta} (\nabla f(\thetab_t) )^\top \thetab?$
+		%
+		\pause \item \textbf{Issue:} Too ``risky'' as this can take us completely away from currently good regions and/or outside $\Theta.$
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		%			
+	\end{itemize}
+	%
+\end{frame}
+
+\begin{frame}
+	\frametitle{Conditional Gradient Descent}
+	\footnotesize
+	\begin{itemize}
+		%		
+		\item Let
+		%
+		\begin{center} 
+			%			\label{eq:linear_optim_frank_wolfe}
+			%	
+			$\tilde \thetab_t = 
+			\arg\min_{\thetab \in \Theta} f(\thetab_t) + (\nabla f(\thetab_t) )^\top \thetab$ \pause $= \arg\min_{\thetab \in \Theta} (\nabla f(\thetab_t) )^\top \thetab.$
+			%	
+		\end{center}
+		%		 
+		%
+		\pause \item Relax the update step by considering a convex combination with weight $\gamma_t\in[0,1]$ of the current position $\thetab_t$ and $\tilde \thetab_t:$ 
+		%
+		%
+		\begin{align} \label{def:conditional_gradient_descent}
+			%	
+			\begin{split}
+				%				
+				\thetab_{t+1} 
+				%		
+				&= (1-\gamma_t) \thetab_{t} + \gamma_t \tilde \thetab_{t} 
+				%		
+				\pause = \thetab_{t} + \underbrace{ \gamma_t (\tilde \thetab_t  - \thetab_{t} )}_{=\v_t}.
+				%		
+			\end{split}\tag{9}
+			%	
+		\end{align}
+%	
+		\pause \item If $\Theta$ is convex, the iteration $\thetab_{t+1}$ stays always within $\Theta.$
+	%
+		
+		\begin{minipage}{0.5\textwidth} 
+%			
+		\pause \item  Negative gradient of $f$ at $\thetab_t$ = steepest decrease of $f$ at $\thetab_t.$
+%		
+		\pause \item [$\leadsto$] Projected GD: Take a gradient step and possibly project onto the search space.
+%		
+		\pause \item  Gradient of $f$ at $\thetab_t$ = best linear approximation of $f$ at $\thetab_t.$
+%		
+		\pause \item [$\leadsto$] CG: Optimize the corresponding linear function defined by the gradient \textbf{inside} the search space.
+	%
+%		\pause \item Why? The rationale is that the gradient defines the best linear approximation of $f$ at $\thetab_t,$ so that one seeks to minimize this linear approximation over the set $\Theta$ and go into the direction of the minimizer.
+		\end{minipage}
+	%	
+		\begin{minipage}{0.4\textwidth} 
+			\centering			\includegraphics[width=0.6\linewidth]{Pictures/conditional_gradient_descent}
+			
+			\tiny{Source: Lacoste-Julien at el., \emph{Block-Coordinate Frank-Wolfe Optimization for Structural SVMs}, ICML 2013. }
+		\end{minipage} 
+		%		Note that \eqref{eq:linear_optim_frank_wolfe} considers a linear approximation (first-order Taylor approximation, see Section \ref{appendix:taylor}) at the current iteration $\thetab_t$ of the objective function, and moves towards a minimizer of this linear function that is taken over the search space $\Theta$.
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		%			
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Convex hulls as search spaces}
+	\footnotesize
+	\begin{itemize}
+		%		
+		\item Conditional gradient descent is particularly useful for cases when the search space $\Theta$ can be described as a convex hull of a finite (or otherwise ``nice'') set of points $A \subset \Theta.$
+		%
+%			
+		\pause  \item Formally, if $\conv(A) = \Theta,$
+		%
+		where 
+		$$ \conv(A) = \left\{ \sum_{i=1}^n \lambda_i \avec_i \, \Big| \, \avec_i \in A, n \in \N, \, \sum_{i=1}^n \lambda_i =1, \, \lambda_i\geq 0		\right\} $$
+		%
+		is the convex hull of $A.$
+		
+		\begin{minipage}{0.5\textwidth} 
+%		
+		\pause  \item In words, the convex hull of $A$ consists of all possible convex combinations of finitely many points of $A.$
+		%
+		\pause  \item If $A$ is a finite set of points in $\Theta,$ we call $A$ the \textbf{set of atoms} and consequently the elements of $A$ are called \textbf{atoms}.
+		%
+		\pause  \item Obviously, if $A$ is convex, then $\conv(A) =A.$
+%		
+		\end{minipage}
+	%	
+		\begin{minipage}{0.4\textwidth} 
+		\centering			\includegraphics[width=0.99\linewidth]{Pictures/convex_hull}
+		
+		\end{minipage} 
+%
+		\pause  \item  An element $\avec \in A$ is called \textbf{extreme} if $\avec \notin \conv(A \setminus \{\avec\}).$
+		%\\
+		Such an extreme point must be in every set of atoms, but not every atom must be extreme.
+		%
+%		For example, in the figure above only the points that are on the boundary are extreme, while all others are not extreme.
+		%
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		%			
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{CG for convex hulls as search spaces}
+	\footnotesize
+	\begin{itemize}
+%		
+	\item Recall: In CG we solve the  following linear optimization problem:
+%	
+	\begin{center} 
+%		\label{eq:linear_optim_frank_wolfe_equiv}
+		%	
+		$\tilde \thetab_t = \arg\min_{\thetab \in \Theta}(\nabla f(\thetab_t) )^\top \thetab .$
+		%	
+	\end{center}
+%
+	\pause  \item \textbf{Claim:} If $\Theta = \conv(A),$ then a solution of this linear subproblem is always attained by an atom $\avec \in A.$ 
+%	
+	\pause  \item \textbf{Proof.}
+	%
+	%
+	Every point $ \avec \in \conv(A) = \Theta$ is a convex combination $\avec = \sum_{i=1}^n \lambda_i \avec_i$ of some $n\in \N$ many atoms $\avec_1,\ldots,\avec_n$ (with $\sum_{i=1}^n \lambda_i =1, \, \lambda_i\geq 0	$).
+	%
+	\pause \item It follows that for every $\z \in \R^d$, there is always an atom $\avec^*$ such that 
+	%
+	\begin{center}
+%		
+		$\z^\top \avec \geq \z^\top \avec^*.$
+%		
+	\end{center}
+	%
+	\pause \item Indeed, let $\avec^* = \arg\min_{i=1,\ldots,n} \z^\top \avec_i,$ then \pause
+	%
+	\begin{align*}
+%		
+		\z^\top \avec  
+		\pause = \z^\top \sum_{i=1}^n \lambda_i \avec_i 
+		\pause = \sum_{i=1}^n \lambda_i \z^\top \avec_i 
+		\pause	\geq \sum_{i=1}^n \lambda_i \z^\top \avec^* 
+		\pause =   \z^\top \avec^* \sum_{i=1}^n \lambda_i  
+		\pause = \z^\top \avec^*.	
+%		
+	\end{align*}
+	%
+	\pause \item Hence, if $\avec \in \Theta$ minimizes the left-hand side, then there is also an atomic minimizer of the same linear function $\thetab \mapsto \z^\top \thetab.$
+	%
+	\pause \item Thus, make the substitution $\z \leftarrow \nabla f(\thetab_t)$ to recover the linear optimization problem of the conditional gradient descent.
+	\item[]
+	\item[]
+	\item[]
+	\item[]
+	%			
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{CG for convex hulls as search spaces}
+	\footnotesize
+	\begin{itemize}
+		%		
+		\item Recall: In CG we solve the  following linear optimization problem:
+		%	
+		\begin{center} 
+			%		\label{eq:linear_optim_frank_wolfe_equiv}
+			%	
+			$\tilde \thetab_t = \arg\min_{\thetab \in \Theta}(\nabla f(\thetab_t) )^\top \thetab .$
+			%	
+		\end{center}
+		%
+		\item \textbf{(Proved) Claim:} If $\Theta = \conv(A),$ then a solution of this linear subproblem is always attained by an atom $\avec \in A.$ 
+		%	
+		\pause  \item [$\leadsto$] The candidate solutions for CG's linear subproblem can be reduced (significantly) to the set of atoms $A.$ 
+		%
+		\pause \item Note: There might still be other optimal solutions which are not atoms!
+%		
+		\pause \item \textbf{Question:} What is a useful set of atoms?
+		%
+		\pause \item The optimal set of atoms are the set of extreme points of $\Theta.$ 
+%		
+		\pause \item Each point in $\Theta$ can be represented by a convex combination of these extreme points.
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		%			
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+		\frametitle{CG's linear subproblem on the unit $L_1$-ball}
+	\footnotesize
+	\begin{itemize}
+%	
+	\item Consider as the search space the unit $L_1$-ball:
+	%
+	$\Theta = \left\{  \thetab \in \R^d \, \Big| \, \| \thetab \|_1 = \sum_{i=1}^d |\thetab[i]| \leq 1 \right\}.$
+	%	
+	\begin{minipage}{0.55\textwidth}
+		%
+	\pause \item 	The extreme points of $\Theta$ are the signed unit base vectors $A=\{\pm \e_1 , \ldots, \pm \e_d\},$
+		where 
+		%
+		\begin{align*}
+			\e_1 & =(1,0,\ldots,0)^\top \\
+			%	
+			\e_2&=(0,1,0,\ldots,0)^\top \\
+			%	
+			&\vdots \\
+			%	
+			\e_d&=(0,\ldots,0,1)^\top.
+			%	
+		\end{align*}
+		%
+	\end{minipage}
+	\begin{minipage}{0.3\textwidth}
+		% TODO: \usepackage{graphicx} required
+		%	\begin{figure} [ht!]
+			\centering
+			\includegraphics[width=1.5\linewidth]{Pictures/l1-ball} 
+			%	\end{figure}
+	\end{minipage}
+	%
+%	
+	\pause \item If we seek to minimize the linear function $\thetab \mapsto \z^\top \thetab$ for some $\z\in \R^d$ over $\Theta,$ we obtain 
+	%
+	\begin{align*}
+		%	
+		\arg\min_{\thetab \in \Theta}\z^\top \thetab 
+		%	
+		\pause&= \arg\min_{\thetab \in \{\pm \e_1 , \ldots, \pm \e_d\}}\z^\top \thetab 
+		%	
+		\pause = -\sign(\z[j])\e_j, 
+		%	
+	\end{align*}
+	%
+	where $j=\arg\max_{i=1,\ldots,d}|\z[i]|.$
+	%
+	\pause\item Thus, we only have to find the largest coordinate (in absolute value) of $\z,$ which is $\z=\nabla f(\thetab_t)$ in CG's linear subproblem.
+	%
+	\pause\item Obviously, this is more efficient than a projection onto the unit $L_1$-ball.
+%	
+	\item[]
+	\item[]
+	\item[]
+	\item[]
+	%			
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Conditional Gradient Descent: Analysis}
+	\tiny
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			\begin{align*} 
+				%	
+				&1. \qquad	f(\thetab_t)  - f(\thetab^*) \leq (\nabla f(\thetab_t))^\top (\thetab_t - \thetab^*), \qquad \forall t=1,2,\ldots \tag{First-order characterization of convexity} \\
+%								
+				&2. \qquad f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta \tag{$\beta$-smoothness}\\
+%
+				%	
+				\pause &3. \qquad \thetab_{t+1} 
+				%		
+				= (1-\gamma_t) \thetab_{t} + \gamma_t \tilde \thetab_{t} 
+				%		
+				= \thetab_{t} +  \gamma_t (\tilde \thetab_t  - \thetab_{t} )  \tag{Conditional gradient descent}\\
+				%	
+				\pause &4. \qquad \tilde \thetab_t = 
+				\arg\min_{\thetab \in \Theta} f(\thetab_t) + (\nabla f(\thetab_t) )^\top \thetab = \arg\min_{\thetab \in \Theta} (\nabla f(\thetab_t) )^\top \thetab \tag{CG's linear subproblem} \\
+				%				
+%				\pause &4. \qquad
+%				%	
+%				\norm{\thetab_{t+1}  - \thetab^*} =	\norm{\Pi_\Theta(\tilde\thetab_{t+1})  - \thetab^*} \leq \norm{\tilde \thetab_{t+1} - \thetab^*}  \tag{Pythagorean theorem} 
+				%	 
+				%	
+			\end{align*}	
+	\end{minipage}}
+	%
+	\pause $\bullet$ With this, for all $t=0,1,2\ldots $
+	%		
+	\begin{align*}
+		%	
+		f(\thetab_{t+1})  - f(\thetab^*) 
+		%	
+		\pause &= f(\thetab_{t} +  \gamma_t (\tilde \thetab_t  - \thetab_{t} )) - f(\thetab^*)  \tag{Using 3.}\\
+		%	
+		\pause &= f(\thetab_{t} +  \gamma_t (\tilde \thetab_t  - \thetab_{t} )) - f(\thetab_t) + f(\thetab_t) - f(\thetab^*) \\
+		%	
+		\pause &\leq  (\nabla f(\thetab_t))^\top (\gamma_t (\tilde \thetab_t  - \thetab_{t} )) + \frac{\beta}{2} \norm{\gamma_t (\tilde \thetab_t  - \thetab_{t} )}^2 + f(\thetab_t) - f(\thetab^*)  \tag{Using 2. with $\thetab \leftarrow \thetab_t$ and $\thetab' \leftarrow \thetab_{t} +  \gamma_t (\tilde \thetab_t  - \thetab_{t} )$}\\
+		%	
+		\pause &\leq  (\nabla f(\thetab_t))^\top (\gamma_t (\thetab^*  - \thetab_{t} )) + \frac{\beta}{2} \norm{\gamma_t ( \tilde \thetab_t - \thetab_{t} )}^2 + f(\thetab_t) - f(\thetab^*)  \tag{Choice of $\tilde \thetab_t$, see 4.} \\
+		%	
+		\pause &\leq \gamma_t (f(\thetab^*)  - f( \thetab_{t}) ) + \frac{\beta}{2} \norm{\gamma_t ( \tilde \thetab_t - \thetab_{t} )}^2 + f(\thetab_t) - f(\thetab^*)  \tag{Using 1.} \\
+		%		
+		\pause &= (1- \gamma_t) ( f( \thetab_{t}) - f(\thetab^*) ) + \frac{\beta\gamma_t^2}{2} \norm{  \tilde \thetab_t - \thetab_{t} }^2.
+%		\pause &\leq (1- \gamma_t) ( f( \thetab_{t}) - f(\thetab^*) ) + \frac{\gamma_t^2 B^2\beta}{2}. \tag{$\diam(\Theta) \leq B$}
+		%	
+	\end{align*}
+	%
+	\pause 
+%	$\bullet$ Now follow the lines of analysis for the plain gradient descent.
+	%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Conditional Gradient Descent: Analysis}
+	\scriptsize
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			\begin{align*} 
+				%	
+				&		f(\thetab_{t+1})  - f(\thetab^*) 
+				%	
+				\leq (1- \gamma_t) ( f( \thetab_{t}) - f(\thetab^*) ) + \frac{\beta\gamma_t^2}{2} \norm{  \tilde \thetab_t - \thetab_{t} }^2 \quad \forall t=0,1,2\ldots 
+				%	 
+				%	
+			\end{align*}	
+	\end{minipage}}
+	%
+	\pause $\bullet$  Let us assume that $\Theta$ is such that $\norm{\thetab - \thetab'}\leq B$ (compare to gradient descent analysis), then for each $t=0,1,2\ldots $
+%	
+	$$  	f(\thetab_{t+1})  - f(\thetab^*)  \leq (1- \gamma_t) ( f( \thetab_{t}) - f(\thetab^*) ) + \frac{\gamma_t^2 B^2\beta}{2}. $$
+	%		
+	\pause  $\bullet$ Let us abbreviate $h_t = f(\thetab_t) - f(\thetab^*)$ for all iterations $t,$ then we just have shown the recursive formula
+	%
+	$$	h_{t+1} \leq (1-\gamma_t)h_t + 	\frac{\gamma_t^2 B^2\beta}{2}.	$$
+	%
+	\pause $\bullet$ Now we tune for $\gamma_t:$ 
+	\begin{align*} 
+		%		\label{def_optimal_step_size_franke_wolfe}
+		%	
+		\begin{split}
+			%		
+			\gamma_t &= \min\{ 2H/t , 1 \}, \quad \mbox{where} \quad 
+			%		
+			H \geq \max\{1, f(\thetab_1) - f(\thetab^*)  \}.
+			%	
+		\end{split}
+		%	
+	\end{align*} 
+%	\pause  $\bullet$ Assume that  $H$ 
+%%	
+%	\begin{align*} 
+%%		\label{def_optimal_step_size_franke_wolfe}
+%		%	
+%		\begin{split}
+%			%		
+%			%		
+%			H \geq \max\{1, f(\thetab_1) - f(\thetab^*)  \}.
+%			%	
+%		\end{split}
+%		%	
+%	\end{align*} 
+	\pause Then by induction, it follows that
+%	
+	\begin{align*}
+		%	
+		f(\thetab_{t+1}) - f(\thetab^*) = h_{t+1}
+		%	
+		&\leq (1-\gamma_t)h_t + 	\frac{\gamma_t^2 B^2\beta}{2} \\
+		%		
+		\pause &\leq (1-\gamma_t) \frac{2\beta H B^2}{t} + \frac{\gamma_t^2 B^2\beta}{2} \tag{Induction and since $\gamma_t \in [0,1]$} \\
+		%		
+		%	
+	\end{align*}
+	%
+	%	$\bullet$ Now follow the lines of analysis for the plain gradient descent.
+	%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Conditional Gradient Descent: Analysis}
+	\scriptsize
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			\begin{align*} 
+				%	
+				&			f(\thetab_{t+1}) - f(\thetab^*) 
+				%		
+				\leq (1-\gamma_t) \frac{2\beta H B^2}{t} + \frac{\gamma_t^2 B^2\beta}{2}   \quad \forall t=0,1,2\ldots 
+				%	 
+				%	
+			\end{align*}	
+	\end{minipage}}
+	%
+	\pause $\bullet$ We tuned $\gamma_t:$ 
+	\begin{align*} 
+%		\label{def_optimal_step_size_franke_wolfe}
+		%	
+		\begin{split}
+			%		
+			\gamma_t &= \min\{ 2H/t , 1 \}, \quad \mbox{where} \quad 
+			%		
+			H \geq \max\{1, f(\thetab_1) - f(\thetab^*)  \}.
+			%	
+		\end{split}
+		%	
+	\end{align*} 
+	%
+	\pause	and obtain with this for each $t=0,1,2\ldots $
+%	
+	\begin{align*}
+		%	
+		f(\thetab_{t+1}) - f(\thetab^*)
+		%	
+		%		
+		&\leq (1-\gamma_t) \frac{2\beta H B^2}{t} + \frac{\gamma_t^2 B^2\beta}{2} \tag{Where we stopped} \\
+		%		
+		\pause&\leq (1- \frac{2H}{t}) \frac{2\beta H B^2}{t} + \frac{4H^2}{t^2}\frac{  B^2\beta}{2} \tag{Choice of $\gamma_t$} \\
+		%		
+		\pause &= \frac{2\beta H B^2}{t} - \frac{2\beta H^2 B^2}{t^2} \\
+		%		\\
+		\pause &\leq \frac{2\beta H B^2}{t} \left(1 - \frac{1}{t}\right) \tag{Since $H\geq 1$} \\
+		%		
+		\pause &\leq \frac{2\beta H B^2}{t+1}. 
+		%	
+	\end{align*}
+	%
+	%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Conditional Gradient Descent: Analysis}
+	\footnotesize
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			\begin{align*} 
+				%	
+				&		f(\thetab_{t+1}) - f(\thetab^*)
+				%	
+				%		
+				\leq \frac{2\beta H B^2}{t+1}    \quad \forall t=0,1,2\ldots \\
+%				
+				&\gamma_t = \min\{ 2H/t , 1 \}, \quad \mbox{where} \quad 
+				%		
+				H \geq \max\{1, f(\thetab_1) - f(\thetab^*)  \}.
+				%	 
+				%	
+			\end{align*}	
+	\end{minipage}}
+	%
+	\begin{itemize}
+%		
+		\pause \item  We get a bound on the average error:
+		%
+		\begin{align*} 
+			%		\label{ineq_franke_wolfe_bound}
+			%	
+			\frac{\sum_{t=0}^{T-1} f(\thetab_{t+1})  - f(\thetab^*) }{T} 
+			%	
+			&\leq \frac{2\beta H B^2}{T} \sum\nolimits_{t=0}^{T-1} \frac{1}{t+1} 
+			%	
+			%	\leq \frac{2 \beta B^2 H \log(T)}{T}  
+			\pause = O\left(\frac{\log(T)}{T}\right),
+			%	
+		\end{align*}
+		%
+		since the growth rate of the harmonic series $\sum_{t=1}^T \frac1t$ is $O(\log(T)).$
+%		
+		\pause \item  Projected Gradient Descent for $\beta$-smooth objective functions: Bound on the average error  $O\left(\frac{1}{T}\right) $  for step size $\gamma_t \cong \frac{\beta}{t}.$
+%		
+		\pause \item However, CG does not have to compute a costly projection in the worst case.
+%		
+		\pause \item The optimal choice of the ``step size'' of the conditional gradient descent method does not depend on the (unknown) smoothness parameter $\beta$ of the objective function $f.$ 
+%		
+		\pause \item Instead, a good guess on how far away the objective function evaluated at the first iteration is from the optimal value. 
+		%
+		\item [$\leadsto$] Also an unkown quantity.
+%
+	\end{itemize}
+
+	%
+
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+

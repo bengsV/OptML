@@ -1,0 +1,238 @@
+\begin{frame} 
+	\frametitle{Motivation for Bandit Problems}
+	%	
+	\footnotesize
+	%	
+	%%
+	\begin{itemize}
+		%	%	
+		\item  Examples:
+		%		
+		\item [] 
+		\begin{minipage}{.6\textwidth}
+			\begin{itemize}
+				%%		 
+				%%		
+				 \item Medical treatment: 
+				%				We have a finite set of actions ($\leadsto$ treatments), but only  one treatment can be applied for a patient at a time. 
+				%		
+				After applying a treatment on a patient, we only observe the outcome of the applied treatment, but not of any alternative treatment.
+				%		 
+				%		
+				\item [] 
+				 \item Path planning variants: 
+				%				Consider some  graph structure  (traffic, web, $\ldots$), in which  each edge has some time-varying costs associated with it (latency). 
+				%		
+				%				The goal is  to find  optimal paths (actions) within this specific graph structure.
+				%		computer network and we would like to send
+				%		information between two specific nodes as quickly as possible. We have to choose  
+				Oftentimes we do not obtain the costs of all edges in the graph structure, but only the costs associated with the chosen path.
+				\item [] 
+				%		
+				 \item Web advertisement: 
+				%			  We have a large set of advertisements available and every time a user visits a website, we can display only a finite subset of the advertisements to the latter.
+				%		
+				%			In this scenario, 
+				Only  feedback for the displayed advertisements is observed, but apparently not for the not-displayed advertisements.
+				%		the problem can be formulated as an online learning problem with bandit feedback 
+				%	
+			\end{itemize}			
+		\end{minipage}
+		\begin{minipage}{.3\textwidth}
+			\includegraphics[width=0.99\linewidth]{Pictures/medical_treatments} 
+			$\hphantom{BLA}$
+			%
+			%\vspace{50px}
+			%
+			\includegraphics[width=0.99\linewidth]{Pictures/path_planning_illustration}
+			%\vspace{50px}
+			\includegraphics[width=0.99\linewidth]{Pictures/web_advertisement}
+		\end{minipage}
+		%
+		 \item 	This form of feedback by the environment in the online learning problem  is called  the \emph{bandit information feedback case} (or simply \emph{bandit feedback}).
+		%	
+		\item [] 
+		\item [] 
+	\end{itemize}
+	%
+	%    
+\end{frame}
+
+
+\begin{frame} 
+	\frametitle{Motivation for Bandit Problems}
+	%	
+	\footnotesize
+	%	
+	%%
+	\begin{itemize}
+		%	%	
+		%
+		\item  The name comes from an equivalent (metaphorically) problem where the learner:
+		\begin{itemize}
+			 \item walks into a casino,
+			 \item and can choose to play on one of $n$ possible slot machines (\emph{bandits}).
+			 \item When a slot machine is played, then only the amount of money (loss) of this particular slot machine is observed,
+			 \item but not the amount of money if a different one would have been played.
+		\end{itemize}  
+		%
+		%
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.9\linewidth]{Pictures/multiarmed-bandit-and-applications-10-638}
+			%	
+		\end{figure}
+		%
+		 \item \textbf{Goal:} Find the action/arm which generates the highest payoff (smallest loss) over the time. \\
+		%$P_n$ \\
+		%$\l_{t,1}$ $\l_{t,2}$ $\l_{t,3}$ $\l_{t,n}$ 
+		\item[]
+	\end{itemize}
+	%
+	%    
+\end{frame}
+
+\begin{frame} 
+	\frametitle{Motivation for Bandit Problems}
+	%	
+	\footnotesize
+	%	
+	%%
+	\begin{itemize}
+		%	%	
+		%
+		\item  The name comes from an equivalent (metaphorically) problem where the learner:
+		\begin{itemize}
+			\item walks into a casino,
+			\item and can choose to play on one of $n$ possible slot machines (\emph{bandits}).
+			\item When a slot machine is played, then only the amount of money (loss) of this particular slot machine is observed,
+			\item but not the amount of money if a different one would have been played.
+		\end{itemize}  
+		%
+		%
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.9\linewidth]{Pictures/MAB_medical}
+			%	
+		\end{figure}
+		%
+		\item \textbf{Goal:} Find the action/arm which generates the highest payoff (smallest loss) over the time. \\
+		%$P_n$ \\
+		%$\l_{t,1}$ $\l_{t,2}$ $\l_{t,3}$ $\l_{t,n}$ 
+		\item[]
+		
+	\end{itemize}
+	%
+	%    
+\end{frame}
+
+
+\begin{frame} 
+	\frametitle{Bandit Feedback  vs.\ Full Information Feedback}
+	%	
+	\footnotesize
+	\begin{itemize}
+		%	
+		%	
+		\small
+		%	
+		\item In the full information setting a learner, say \texttt{Algo}, was defined as a  function $A$ that returns the current action given the \emph{full} history of information so far and the knowledge of the loss function:
+		%		
+		$$	a_{t+1}^{\texttt{Algo}} = A(z_1,\ldots,z_t,a_1^{\texttt{Algo}},\ldots,a_t^{\texttt{Algo}},\l).$$
+		
+		%		
+		 \item In the bandit information setting a learner, say \texttt{Algo}, is also defined as a function $A$ that returns the current action given the full history of information so far:
+		%		
+		$$	a_{I_{t+1}}^{\texttt{Algo}} = A(\l(a_{I_{1}}^{\texttt{Algo}},z_1),\ldots,\l(a_{I_{t}}^{\texttt{Algo}},z_t),a_{I_{1}}^{\texttt{Algo}},\ldots,a_{I_{t}}^{\texttt{Algo}})		.$$
+		%		
+		 \item [] However, the amount of information is now much smaller, as the loss function is not known and only parts of it are observable!
+		%
+		
+		%	
+	\end{itemize}
+	
+\end{frame}
+
+
+\begin{frame} 
+	\frametitle{The Exploration-Exploitation Trade-Off}
+	%	
+	\small
+	%	
+	%%
+	\begin{itemize}[leftmargin=2mm]
+		%		
+		\begin{minipage}{0.5\textwidth}
+			\item  \emph{Exploration-exploitation trade-off:} Should one choose actions that have turned out to be appealing in the past (\emph{exploitation})   or trying other, possibly even better actions, but whose appeal is not precisely known so far (\emph{exploration})?
+		\end{minipage}
+		\hspace{20px}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.95\linewidth]{Pictures/explore-exploit}
+			\end{figure}
+			{\tiny Source: \href{https://lilianweng.github.io/lil-log/2018/01/23/the-multi-armed-bandit-problem-and-its-solutions.html}{Lil'Log}}
+		\end{minipage}
+	\end{itemize}
+	
+	\begin{itemize}
+		\item[]
+		\begin{itemize}[leftmargin=3mm]
+			%		
+			 \item \textbf{Exploitation:} Make the best action/prediction/decision given the current information.
+			 \item[$\leadsto$] ''Risky'' as it might be not an optimal action!		%	
+			\item[]	
+			 \item \textbf{Exploration:} Gather more information to make decisions more reliable.
+			 \item[$\leadsto$] ''Risky'' as purposefully a possibly suboptimal action is used!	%		
+			
+			%	
+		\end{itemize}
+		%	
+	\end{itemize}
+	%
+	%    
+\end{frame}
+
+
+\begin{frame} 
+	\frametitle{Formalization of the Multi-Armed Bandit Problem}
+	%	
+	\footnotesize
+	\begin{itemize}
+		%	
+		\item We can formalize the Multi-Armed Bandit Problem as a sequential game between the learner and the environment within our online learning framework: 
+		%	
+		\begin{itemize}
+			%		
+			 \item there is a learner (forecaster, agent resp.\ decision maker), and an environment (user resp.\ adversary, system resp.\ nature),
+			%	
+			 \item time instances $1,2,\ldots,T$ (may be infinite),
+			%	
+			 \item a set of available actions (arms of the bandits) $\A =\{a_1,\ldots,a_n\}$ for the learner,
+			%
+			 \item environmental data space $\mathcal Z,$
+			%
+			 \item an (usually) unknown loss function $\l: \mathcal{A} \times \mathcal{Z} \to \R.$
+			%		
+		\end{itemize} 
+		%	
+		 \item \textbf{Mechanism:} In each time step $t$
+		%
+		\begin{itemize}
+			%
+			 \item learner chooses an action $a_{I_t} \in \mathcal{A},$ (pulls an arm of the available bandits) with $I_t\in \{1,\ldots,n\},$
+			%
+			 \item environment generates data $z_{t} \in \mathcal{Z},$
+			%
+			 \item learner observes only the loss associated to the chosen action $\l(a_{I_t},z_{t}),$ \textbf{but not the losses of the actions which were not chosen.}
+			%	
+			 \item learner update its knowledge base for the action selection.
+			%	
+		\end{itemize}
+		%	
+	\end{itemize}
+	
+\end{frame}
+
+
+%\addtocounter{framenumber}{+8}

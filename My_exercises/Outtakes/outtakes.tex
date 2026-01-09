@@ -1,0 +1,162 @@
+\documentclass[a4paper,11pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+%\usepackage[right]{eurosym}
+\setkomafont{section}{\rmfamily\bfseries}
+\pagestyle{empty}
+
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+%\newtheorem{bexercise}[exercise]{Bonusexercise}
+\theoremstyle{remark}
+\newtheorem*{loesung}{Lösung}
+
+
+\input{../notation}
+\newcommand{\BO}{\mathcal{O}}
+
+%\setcounter{exercise}{0}		% Anzahl bisheriger Aufgaben
+
+\begin{document}
+% Kopf --------------------------------------------------------------------------------------------------------
+
+{\small
+\textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+Institute of Informatics \hfill Summer semester 2023
+
+}
+
+\begin{center}
+\textbf{\large Optimization for Machine Learning}
+
+{-- Outtakes--}
+
+\smallskip
+%Discussion on Tuesday, 23th May 2023
+
+%Topics: Conditional Gradient Descent 
+
+\end{center}
+
+\medskip
+
+\bigskip
+
+
+\begin{exercise} [\textbf{Constrained linear optimization via KKT-conditions}]
+	$\hphantom{BLA}$ \\
+	%	
+	Recall the Karush-Kuhn-Tucker (KKT) conditions from the previous exercise sheet. 
+	
+		
+	Consider a constrained optimization problem of the form 
+	%	
+	\begin{align} \label{optim_problem}
+%
+		\min_{\thetab} f(\thetab) \quad \mbox{subject to} \quad g(\thetab)\leq 0 \quad h(\thetab) = 0,	
+%
+	\end{align}	
+%
+	where $f(\thetab) = \z^\top \thetab$ for some $\z \in \R^d.$
+%	
+	Assume that $M\in \R^{d\times d}$ is positive semi-definite, $\v \in \R^d$ is some vector and $b>0$ positive scalar. Show that if $\Theta = \{ \thetab \in \R^d \, | \,    \sqrt{	(\thetab-\v)^\top M^{-2} (\thetab-\v) 			} \leq b		 \}$ (which is an ellipsoid centered around $\v$ and principle axis being the eigenvectors of $M^{-2}$ with corresponding lengths being the reciprocal of the eigenvalues), then the solution for \eqref{optim_problem} is given by
+		%
+		$$	\thetab^* =  \v - \sqrt{\frac{b}{\z^\top M^2 \z}} M^2 \z.	$$
+		%		
+%		is a local minimum for the corresponding optimization problem in \eqref{optim_problem}.
+		%		
+		
+		\emph{Hint:} It  should hold that $\lambda^* = \sqrt{\frac{\z^\top M^2 \z}{4 b}} .$
+%		
+
+\end{exercise}
+%
+
+
+\bigskip
+
+\begin{exercise} [\textbf{Sum Structured Objective Function}]
+	$\hphantom{BLA}$ \\
+	%	
+	Let $f(\thetab) = \frac{1}{N} \sum_{i=1}^N f_i(\thetab)$ for some functions $f_i:\Theta \to \R,$ $i=1,\ldots,N.$ 
+	%	
+	Show that 
+	%	
+	\begin{itemize}
+		%		
+		\item[(a)] $f$ is $\beta$-smooth with $\beta\leq \frac1N \sum_{i=1}^N \beta_i,$ if each $f_i$ is $\beta_i$-smooth.
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			The minimizer is $\thetab^* = (0,0)^\top,$ since $f$ is non-negative and both terms are minimal (i.e., zero) if we plug-in $\thetab^*.$
+			
+			%		\clearpage
+		\end{conf}
+		%		
+		\item[(b)]  $f$ is $\alpha$-strongly convex, if each $f_i$ is $\alpha$-strongly convex.
+		%		
+		
+		
+		\begin{conf}
+			%		
+			
+			\textbf{Solution:}
+			
+			
+			%
+		\end{conf}
+		
+		%		
+	\end{itemize}
+	
+	%
+	
+	
+	
+\end{exercise}
+
+%\begin{exercise} [\textbf{Projections onto $L_1$-Ball} ]
+%	%	
+%	
+%	
+%	
+%\end{exercise}
+%
+%\bigskip
+
+
+
+%\bibliography{mybib}
+
+\end{document}

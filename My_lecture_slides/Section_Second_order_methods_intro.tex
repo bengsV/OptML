@@ -1,0 +1,333 @@
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{Second-order methods}}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{\nameref{sec_second_order_methods}}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] 	What are second-order methods?
+			%    		
+%			\item [(ii)] 	When do they work?
+			%		
+%			\item [(iii)] 	Where are they used (in ML)?
+			%    		
+			%		\pause \item [(iii)]	Which prevalent examples of online learning problems are convex?  
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	\small
+	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+		\item Benyamin Ghojogh, Ali Ghodsi, Fakhri Karray and Mark Crowley. KKT Conditions, First-Order and Second-Order Optimization, and Distributed Optimization: Tutorial and Survey. arXiv preprint arXiv:2110.01858, 2021.
+%	
+		\item Shiliang Sun, Zehui  Cao,  Han Zhu, and Jing Zhao. A Survey of Optimization Methods from a Machine Learning Perspective. IEEE transactions on cybernetics 50.8 (2019): 3668-3681. 2019.
+%	 	
+		\item Mykel J.\ Kochenderfer and Tim A. Wheeler. Algorithms for Optimization. MIT Press, 2019.
+		
+		\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+		
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{\nameref{sec_second_order_methods}: Overview}
+	%	
+	\small
+	\begin{itemize}
+		%		
+		\item Up until now we considered only first-order methods: 
+		\pause \item [$\leadsto$] Use (only) the gradient of the objective function as the source of information to guide the search for the optimum. 
+		%		  
+		\pause \item \textbf{Question:} Can we get more information? 
+		%
+		\pause \item [$\leadsto$] Second-order methods: Use information about the Hessian matrix (the second order derivative)!
+		%		
+		\pause \item \textbf{Question:} How can we use this information?
+		%		
+		\pause \item Finding the root of a function:
+		%		
+		\begin{itemize}
+			%			
+			\pause \item Newton-Raphson method;
+			%			
+			\pause \item Secant method.
+			%			
+		\end{itemize}	
+		%
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%	
+\end{frame}
+
+
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ Revision: Newton-Raphson Method }}}
+\end{frame}
+
+
+\begin{frame} 
+	%
+	\frametitle{Revision: Newton-Raphson Method}
+	%	
+	\small
+	%
+	\begin{itemize}
+		%		
+		\item \textbf{Objective:}  Finding the root of a differentiable function $F:\Theta \to \R^d,$ i.e., a point $\thetab$ such that $F(\thetab)= \mathbf{0}.$
+%		
+		\pause \item Let us start with $d=1=\mathrm{dim}(\Theta).$ 
+%		
+		
+		\begin{minipage}{0.6\textwidth}
+		\pause \item \emph{Newton-Raphson method:} Choose a starting point $\theta_0 \in \R$ and then iterate as follows
+%		
+		\begin{align*}
+%			\label{def:univariate_newton_raphson}
+			%	
+			\theta_{t+1} = \theta_t - \frac{ F(\theta_t)}{\nabla F(\theta_{t})}, \quad t=0,1,\ldots
+			%	
+		\end{align*} 
+		%		
+		\pause \item[$\leadsto$] The point $\theta_{t+1}$ is the one along the tangent line of $F$ at $\theta_t$ that intersects with the $x$-axis, which mathematically simply means that $\theta_{t+1}$ fulfills
+		%
+		$$  F(\theta_t) +  \nabla F(\theta_{t})(\theta - \theta_t)  = 0. $$
+%		
+		\end{minipage}
+		\begin{minipage}{0.3\textwidth}
+%			
+				\begin{figure}
+				\centering
+				\includegraphics[width=1.4\linewidth]{Pictures/Newton_Raphson}
+%				\caption{}
+%				\label{fig:newtonraphson}
+			\end{figure}
+			
+		\end{minipage}
+		
+		%		
+	\end{itemize}
+\end{frame} 
+
+
+
+\begin{frame} 
+	%
+	\frametitle{Revision: Multivariate Newton-Raphson Method}
+	%	
+	\small
+	%
+	\begin{itemize}
+		%		
+		\item Following the ``usual'' idea, i.e., at the current position $\thetab_t$ take a step in a ``good'' direction $\v_t:$
+		%
+		%
+		\begin{center}
+			%			 \label{def_gradient_descent_general}
+			%	
+			$\thetab_{t+1} = \thetab_{t} + \v_t.$
+			%	
+		\end{center}
+		%	
+		Do this repeatedly: $\thetab_0, \thetab_1, \thetab_2,\ldots$ such that $\lim_{t \to \infty} F(\thetab_t)=0.$
+%		
+%		
+		\pause \item \textbf{How to choose $\v_t$?} \pause  Suppose  $F:\Theta \to \R^d$ is continuously differentiable, then by a first-order Taylor approximation, obtain for $\norm{\v_t}$ close to zero that
+		%
+		\footnotesize
+		%
+		\begin{align*}
+%			 \label{display:taylor_approx_motivation_newton_raphson}
+			%	
+			\begin{split}
+				%	
+				F(\thetab_{t+1} ) 
+				%	
+				= F(\thetab_t + \v_t) 
+				%	
+				= F(\thetab_t) + \mathbf{J}\big(F(\thetab_{t}) \big) \v_t + o(\norm{\v_t}) 
+				%	
+				&\approx F(\thetab_t) + \mathbf{J}\big(F(\thetab_{t}) \big) \v_t,
+				%	
+			\end{split}
+			%
+		\end{align*}
+		\small
+		%
+		where $\mathbf{J}\big(F(\thetab_{t}) \big)$ is the Jacobian matrix of $F$ at $\thetab_{t}).$
+		%
+		\pause \item[$\leadsto$] Solve (provided that the Jacobian matrix is invertible) with respect to $\v_t:$
+		%
+		\footnotesize
+		\begin{center}
+			%	
+			$F(\thetab_t) + \mathbf{J}\big(F(\thetab_{t}) \big) \v_t = 0 \quad
+			%	 
+			%	
+			\Leftrightarrow	 \quad \v_t = - ( \mathbf{J}\big(F(\thetab_{t}) \big)  )^{-1} F(\thetab_t),$
+			%	
+		\end{center}
+	\small
+		%
+		%
+		%
+		\pause \item[$\leadsto$] The resulting iteration procedure is
+		%\\
+		\begin{center} 
+%			\label{def:multivariate_newton_raphson}
+			%	
+			$\thetab_{t+1} = \thetab_t - ( \mathbf{J}\big(F(\thetab_{t}) \big)  )^{-1} F(\thetab_t),$
+			%	
+		\end{center}
+		%
+		which is the (multivariate) Newton-Raphson method.
+		%		
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+\end{frame} 
+
+
+\begin{frame} 
+	%
+	\frametitle{Revision: Multivariate Newton-Raphson Method}
+	%	
+	\small
+	%
+	\begin{itemize}
+		%		
+		\item  Newton-Raphson method:
+		%\\
+		\begin{align*} 
+			%			\label{def:multivariate_newton_raphson}
+			%	
+			\thetab_{t+1} = \thetab_t - ( \mathbf{J}\big(F(\thetab_{t}) \big)  )^{-1} F(\thetab_t), \quad t=0,1,2\ldots
+			%	
+		\end{align*}
+		% 
+		\item Newton-Raphson iteration fails if the current Jacobian matrix $\mathbf{J}\big(F(\thetab_{t}) \big)$ is not invertible
+%		
+		\item[$\leadsto$]  In the one-dimensional case ($d=1$): $ \nabla F(\theta_{t})$ is zero.
+		%		
+		\item 		Similarly, if the (matrix-)norm of the current Jacobian matrix is very small, the procedure will run into problems as well.
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+\end{frame} 
+
+\begin{frame} 
+	%
+	\frametitle{Revision: Multivariate Newton-Raphson Method}
+	%	
+	\small
+	%
+	\begin{itemize}
+		%		
+		\item  Newton-Raphson method:
+		%\\
+		\begin{align*} 
+			%			\label{def:multivariate_newton_raphson}
+			%	
+			\thetab_{t+1} = \thetab_t - ( \mathbf{J}\big(F(\thetab_{t}) \big)  )^{-1} F(\thetab_t), \quad t=0,1,2\ldots
+			%	
+		\end{align*}
+%	
+		\item \textbf{Example:} Consider $$F(\theta)=\theta^2 - R,$$ where $R\geq 0.$ 
+%		
+		\item[$\leadsto$] Roots of $F$ are $\sqrt{R}$ and $-\sqrt{R}.$
+		% 
+		\pause \item The gradient (first derivative) of $F$ is 
+		%
+		$$	\nabla F(\theta) = 2\theta.	$$
+%		
+		\pause \item[$\leadsto$] Newton-Raphson is:
+%		
+		\begin{align*}
+			%	
+			\theta_{t+1} = \theta_t - \frac{\theta^2_t - R}{2\theta_t} = \frac{1}{2} \left(	\theta_t + \frac{R}{\theta_t}	\right) , \quad t=0,1,2\ldots
+			%	
+		\end{align*}
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+\end{frame} 
+
+
+
+
+\begin{frame} 
+	%
+	\frametitle{Revision: Multivariate Newton-Raphson Method}
+%	
+\footnotesize
+%
+\begin{itemize}
+	%		
+	\item[$\leadsto$] Newton-Raphson is:
+	%		
+	\begin{align*}
+		%	
+		\theta_{t+1} = \theta_t - \tfrac{\theta^2_t - R}{2\theta_t} = \tfrac{1}{2} \left(	\theta_t + \tfrac{R}{\theta_t}	\right) , \quad t=0,1,2\ldots
+		%	
+	\end{align*}
+	
+	\item We can make the following observations:
+	%		
+	\begin{itemize}
+		\pause	\item If $\theta_0>0,$ then it holds that 
+		%
+		$
+		\theta_{t+1} = \tfrac{1}{2} \left(	\theta_t + \tfrac{R}{\theta_t}	\right) \geq \tfrac{\theta_t}{2}. $
+		%
+		\pause	\item If $\theta_0 =R$ and $R\geq 1,$ then after $T \geq \log(R)/2$ iterations, it holds that $\theta_T< 2\sqrt{R}.$
+		%	
+		\pause	\item If $\theta_0 - \sqrt{R} < 1/2,$ then 
+		%	
+		$$ \theta_{t+1}  - \sqrt{R} = \tfrac{1}{2 \theta_t} \left( \theta_t - \sqrt{R} \right)^2. $$
+		%	
+		\pause	\item[$\leadsto$] If $R\geq 1/4$ then $\theta_t \geq \sqrt{R} \geq 1/2$ and thus
+		%	
+		\begin{center}
+%			
+			$ \theta_{t+1}  - \sqrt{R} \leq \left( \theta_t - \sqrt{R} \right)^2. $
+		\end{center}
+		%	
+		\pause	\item[$\leadsto$]	Recursively we obtain after $T$ iterations:
+		%	
+		\begin{center}
+%			
+			$ \theta_T - \sqrt{R} \leq   \left( \theta_0 - \sqrt{R} \right)^{2T} < \left( \tfrac12 \right)^{2T}.$
+		\end{center}
+		%
+		\pause So, once we are close to a root (i.e., $\theta_t \geq \sqrt{R} \geq 1/2$) the error tends to zero quadratically.
+		%
+	\end{itemize}
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+\end{frame} 
+
+
+

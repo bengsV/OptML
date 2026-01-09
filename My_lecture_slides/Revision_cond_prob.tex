@@ -1,0 +1,133 @@
+\begin{frame} [plain]
+\centering{\huge\textbf{\textcolor{hniblue}{ Revision: Conditional probabilities and conditional expectation }}}
+\end{frame}
+
+
+
+
+\begin{frame} 
+%
+\frametitle{\large Revision: Conditional probabilities and conditional expectation}
+%	
+\small
+%
+	\begin{itemize}
+%		
+		\item Again: Revision of the concepts only for discrete random variables for sake of simplicity, but \textbf{all} concepts can also be defined for continuous random variables as well as multivariate random variables.
+%		
+		\pause 	\item \textbf{Conditional probability.} The \emph{conditional probability} that event $A\in \F$ occurs given that event $B\in\F$ occurs is $\P(A|B)= \frac{\P(A\cap B)}{\P(B)}.$ The conditional probability is well-defined only if $\P(B) > 0.$
+		\item[]
+		%	
+		\pause \item \textbf{Bayes rule.} For two events $A,B\in \F$  it holds that $\P(A|B)=\frac{\P(B|A) \P(A)}{\P(B)}.$
+		\item[]
+		%
+		\pause \item \textbf{The law of total probability.} Let $E_1,\ldots,E_n \in \F$  be mutually disjoint events, such that $\cup_{i=1}^n E_i = \Omega,$ then $ \forall A\in \F,$ {\scriptsize  $$\P(A) = \sum\nolimits_{i=1}^n \P(A \cap E_i) = \sum\nolimits_{i=1}^n \P(A | E_i) \P(E_i).$$}
+%
+
+%		
+	\end{itemize}
+	%	
+\end{frame}
+
+
+\begin{frame} 
+	%
+	\frametitle{\large Revision: Conditional probabilities and conditional expectation}
+	%	
+	\small
+	%
+	\begin{itemize}
+		%		
+		\item  \textbf{Conditional probability for RVs.} Let $X$ and $Y$ be (discrete) random variables. Then,
+		%		
+		$$	\P(X=x | Y=y) = \frac{\P( X=x , Y=y ) }{\P(Y=y)}, \quad x\in Im(X),y\in Im(Y),		$$
+		%		
+		is called the conditional probability of $X$ given $Y=y.$\\
+		%		
+		{\tiny  (Is only well-defined if $\P(Y=y)\neq 0$.)}\\
+		%		
+		\emph{Interpretation:} The probability that $X$ will take the value $x$ under the condition that $Y$ takes the value $y.$
+		%		
+		\pause \item If $X$ and $Y$ are independent then
+		%		\\
+		$  \P(X=x | Y=y) = \P(X=x),$ for any $ x\in Im(X),y\in Im(Y).	 $
+		
+		%		
+	\end{itemize}
+	%	
+\end{frame}
+
+
+
+
+\begin{frame} 
+		%
+		\frametitle{\large Revision: Conditional probabilities and conditional expectation}
+		%	
+		\small
+		%
+	\begin{itemize}
+%
+	\item \textbf{Conditional expected value/expectation.} Let $X$ and $Y$ be  (discrete) random variables, then the conditional expectation of $X$ given $Y=y$, denoted by $\E(X|Y=y),$ is given by
+%	
+	$$	\E(X|Y=y) = \sum_{x \in Im(X)} x \, \P(X=x|Y=y).	$$
+%	
+	The conditional expected value is finite if $ \sum_{x \in  Im(X)} |x| \, \P(X=x|Y=y)$ converges, otherwise the conditional expected value is unbounded. \\
+%	
+	\emph{Interpretation:} The expected value of $X$ under the condition that $Y=y$ holds.
+%	
+	\pause \item Note that $\E(X|Y=y)$ induces a mapping from $Im(Y)$ to $\R$ according to $y \mapsto \E(X|Y=y).$
+%	
+	This function is called the conditional expectation of $X$ given $Y$ and simply denoted by $\E(X|Y).$
+%	
+	Note that $\E(X|Y)$ is a random variable.
+%
+	\end{itemize}
+%	
+\end{frame}
+
+\begin{frame} [t]
+%
+\frametitle{\large Revision: Conditional probabilities and conditional expectation}
+%	
+\footnotesize
+%
+\begin{itemize}
+%
+	\item Some important properties of the conditional expected value are: \\
+	For any random variables $X,Y,Z$ it holds 
+%
+	\begin{itemize}[leftmargin=2.5mm]
+%		
+		\pause \item Linearity --- For any constants $c_1,c_2 \in \R$  it holds that 
+		\begin{center}
+			$ \E(c_1 X + c_2 Y | Z) = c_1 \E(X|Z) + c_2 \E(Y|Z).$
+		\end{center}
+%		
+		\pause \item Independence --- If $X$ and $Y$ are independent random variables, then $\E(X|Y)=\E(X).$
+%		
+%		
+		\pause \item Transformations --- If $f:\R \to \R$  is a function and $X,Y$ are discrete random variables, then the conditional expectation of $f(X)$ given $Y=y$ is 
+%		
+		\begin{center}
+				$\E(f(X)|Y=y) = \sum_{x \in Im(X)} f(x) \, \P(X=x|Y=y).  $
+		\end{center}	
+%		
+		{\tiny (Technical remark: to be rigorously one has to require that the function is measurable.)}
+%
+		\pause \item Law of total expectation ---
+		 $\E(\E(X|Y)) = \E(X)$. \\
+		 {\tiny (Note: Here, the outer expectation on the left hand-side is taken with respect to the distribution of $Y$.)}
+%		 
+		\pause \item Tower property --- $ \E(\E(X|Y,Z)|Y) = \E(X|Y).$
+%		
+	\end{itemize}
+%
+	\pause \item One important property of the expected value itself is: For any family of random variables $(X_i)_{i\in I}$ it holds that
+%	
+	$$ \E(\inf\nolimits_{i\in I} X_i) \leq \inf\nolimits_{i \in I} \E(X_i), \quad \mbox{and} \quad \sup\nolimits_{i\in I} \E(X_i) \leq \E(\sup\nolimits_{i\in I}  X_i).$$
+%
+	
+	\end{itemize}
+%	
+\end{frame}

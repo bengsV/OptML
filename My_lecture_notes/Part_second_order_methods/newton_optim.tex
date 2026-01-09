@@ -1,0 +1,205 @@
+
+
+Now the question is obviously how the Newton-Raphson method for finding roots of a function can help us for our basic optimization problem in \eqref{def:basic_opt_problem}?
+%
+Suppose that the objective function $f$ is convex, then we know that any root of its gradient $\nabla f$ is a global minimizer (see Proposition \ref{prop:local-global-miminima-convex}). 
+%
+Thus, we can substitute for the objective function $F$ used by the Newton-Raphson methods simply the gradient of the objective function $f$ of our optimization problem:
+%
+%
+\begin{align} \label{def:multivariate_newton_optimization}
+	%	
+	\thetab_{t+1} = \thetab_t - ( \nabla \nabla^\top f(\thetab_{t})   )^{-1} \nabla f(\thetab_t).
+	%	
+\end{align}
+%
+This is due to the fact that $\nabla f$ is a mapping from $\Theta$ to $\R^d$ and its Jacobian matrix corresponds to the Hessian matrix of $f.$ 
+%
+Note that we can of course also add a step size to the previous iteration procedure:
+%
+\begin{align} \label{def:multivariate_newton_optimization_step_sizes}
+	%	
+	\thetab_{t+1} = \thetab_t - \gamma_t ( \nabla \nabla^\top f(\thetab_{t})   )^{-1} \nabla f(\thetab_t).
+	%	
+\end{align}
+%
+This iteration procedure is usually called the \emph{Newton's method} (for optimization).
+% 
+
+\paragraph{Connection to adaptive gradient methods.}
+Note that Newton's method is in fact quite in the spirit of the adaptive gradient methods we studied in Section \ref{sec:adaptive_step_sizes}, as the individual entries of the gradient are ``rescaled'' by doing the matrix-vector multiplication with the inverse Hessian matrix.
+%
+Thus, the adaptation of Newton's method is with respect to the local geometry of the objective function at $\thetab_t.$
+%
+This connection is the reason that in the literature the adaptive gradient methods are sometimes also considered to be (approximate) second-order methods.
+
+
+
+\emph{\textbf{Example:}} Recall our running example from Section \ref{sec:adaptive_step_sizes} with the bivariate objective function 
+%
+$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$ 
+%
+Its gradient is given by 
+%
+$$ \nabla f(\thetab) =	\left(	\begin{array}{c}
+	\frac{2}{100}(\thetab[1]- \frac52) \\ 4(\thetab[2]- \frac52)
+\end{array}		\right)	$$
+%
+and its Hessian matrix is given by
+%
+\begin{align} \label{Hessian_running_example}
+	\nabla \nabla^\top f(\thetab) =	\left(	\begin{array}{cc}
+		\frac{2}{100} & 0 \\ 0 & 4 
+	\end{array}		\right).
+\end{align}	
+%
+Thus, using the starting position $\thetab_0 =(-\frac52,-\frac52)^\top,$ we obtain for the iterations of Newton's method:
+%
+\begin{allowdisplaybreaks}
+	\begin{align*} 
+		%	
+		\thetab_1 &= 
+		\left(	\begin{array}{c}	- \frac52 \\ -\frac52 \end{array}		\right) -  \left(	\begin{array}{cc}
+			50 & 0 \\ 0 & 1/4 
+		\end{array}		\right) \left(	\begin{array}{c}
+			\frac{2}{100}(-\frac52- \frac52) \\ 4(-\frac52- \frac52)
+		\end{array}		\right) = \left(	\begin{array}{c} \frac52 \\ \frac52 \end{array}		\right). \\
+		%	
+		%	
+	\end{align*}
+\end{allowdisplaybreaks}
+%
+You may wonder if we were simply lucky with the starting position, but actually one can show that Newton's method takes only one step to reach the minimum for any objective function of the form
+%
+\begin{align} \label{def_non_degenerate_quadratic_form}
+%	
+	  f(\thetab) = \frac{1}{2}\thetab^\top A \thetab - \avec^\top \thetab + b,  
+%	
+\end{align}
+%
+with $A \in \R^{d\times d}$ being an invertible symmetric matrix, $\avec \in \R^d$ and $b\in \R.$
+%
+%The intuitive reason is that $\thetab^* = A^{-1}\avec,$ which comes from solving $\nabla f(\thetab) = 0,$ and the Newton step involves inverting the matrix $A.$
+
+\paragraph{Alternative derivation of Newton's method.}
+%
+We could have derived Newton's method as the minimizer of the second-order Taylor approximation of $f$ at the current iteration.
+%
+More precisely, if $f$ is twice continuously differentiable, then by a \textbf{second}-order Taylor approximation (see Section \ref{appendix:taylor}), we obtain for $\norm{\v_t}$ close to zero that
+%
+\begin{align} \label{display:taylor_approx_motivation_newton}
+	%	
+	\begin{split}
+		%	
+		f(\thetab_{t+1} ) 
+		%	
+		&= f(\thetab_t + \v_t) \\
+		%	
+		&= f(\thetab_t) + (\nabla f(\thetab_{t}))^\top \v_t +  \frac{ \v_t^\top \nabla \nabla^\top f(\thetab_t)\v_t}{2} +  o(\norm{\v_t}^2) \\
+		%	
+		&\approx f(\thetab_t) + (\nabla f(\thetab_{t}))^\top \v_t  +  \frac{ \v_t^\top \nabla \nabla^\top f(\thetab_t)\v_t}{2}.
+		%	
+	\end{split}
+	%
+\end{align}
+%
+Then, if $f$ is convex and the Hessian matrix of $\nabla \nabla^\top f(\thetab_t)$ is invertible, it holds that
+%
+$$ \underbrace{\thetab_{t+1}}_{=\eqref{def:multivariate_newton_optimization_step_sizes}} = \argmin_{\thetab} f(\thetab_t) + (\nabla f(\thetab_{t}))^\top (\thetab  - \thetab_t)  +  \frac{ (\thetab  - \thetab_t)^\top \nabla \nabla^\top f(\thetab_t)(\thetab  - \thetab_t)}{2} $$
+%
+This is not surprising in regard of \eqref{display:taylor_approx_motivation_newton_raphson} and the substitution $F \leftarrow \nabla f$ we used to derive the Newton's method.
+
+
+
+\paragraph{Affine invariance.}
+%
+Newton's method enjoys the appealing property of being affine invariant.
+%
+More specifically, let  $g(\thetab) = A\thetab + \bvec$ for some invertible matrix $A \in \R^{d \times d}$ and some vector $\bvec,$ and consider the affine transformed objective function $h(\thetab) = f(g(\thetab)) = f( A\thetab + \bvec).$
+%
+Then, if $f$ is twice differentiable it holds that performing a Newton step for $h,$ i.e.,
+%
+$$  N_h(\thetab_t) = \thetab_t - (\nabla\nabla^\top h(\thetab_t))^{-1} \nabla h(\thetab_t) $$
+%
+is equivalent to $  g^{-1}( N_f( g(\thetab_t))).$
+
+\paragraph{Theoretical Analysis.}
+
+
+Now, we will show that Newton's method converges to a local minimum, given a starting point that is within a neighborhood of that point.
+%
+We will assume that $f$ is twice continuous differentiable and that its Hessian matrix is $L$-Lipschitz:
+%\\
+\begin{align} \label{def:Lipschitz_Hessian}
+%	
+	\|  \nabla\nabla^\top f(\thetab)  - \nabla\nabla^\top f(\thetab') \| \leq L \norm{\thetab - \thetab'}, \quad \forall \thetab,\thetab'\in \Theta,
+%	
+\end{align}
+%
+where we use the Frobenius norm on the left-hand side.
+%
+Further, we assume that $\nabla\nabla^\top f(\thetab^*) - \alpha I_{d\times d}$ is positive semi-definite for some $\alpha>0$ and $\thetab^*$ such that $\nabla f(\thetab^*) =0.$
+%
+If we start with $\thetab_0$ such that $\norm{\thetab_0 - \thetab^*} \leq \alpha/2L,$ then
+%
+\begin{align} \label{newton_error_bound_recursion}
+%	
+	\norm{\thetab_{t+1} - \thetab^*} \leq \frac{L}{\alpha} \norm{\thetab_t - \thetab^*}^2, \quad \forall t=0,1,2,\ldots
+%	
+\end{align}
+
+This can be seen as follows: 
+%
+First, note that
+%
+\begin{align*}
+%	
+	\thetab_{t+1} - \thetab^* 
+%	
+	&= \thetab_{t} - \thetab^* - ( \nabla \nabla^\top f(\thetab_{t})   )^{-1} \nabla f(\thetab_t) \tag{Using \eqref{def:multivariate_newton_optimization}} \\
+%	
+	&=  ( \nabla \nabla^\top f(\thetab_{t})   )^{-1}\left(  \nabla \nabla^\top f(\thetab_{t})  \left(\thetab_{t} - \thetab^*  \right) -   \nabla f(\thetab_t)  \right) \\
+%	
+	&=  ( \nabla \nabla^\top f(\thetab_{t})   )^{-1}\left(  \nabla \nabla^\top f(\thetab_{t})  \left(\thetab_{t} - \thetab^*  \right) -  \left(   \nabla f(\thetab_t)  -  \nabla f(\thetab^*)  \right) \right) \tag{Assumption on $\thetab^*$}
+%	
+\end{align*}
+%
+With this, 
+%
+\begin{align*}
+%	
+	\norm{\thetab_{t+1} - \thetab^* } \leq \|   ( \nabla \nabla^\top f(\thetab_{t})   )^{-1} \| \cdot \norm{  \nabla \nabla^\top f(\thetab_{t})  \left(\thetab_{t} - \thetab^*  \right)  -  \left(   \nabla f(\thetab_t)  -  \nabla f(\thetab^*)  \right)  }
+%	
+\end{align*}
+%
+Using the second part of the fundamental theorem of calculus, one can derive using \eqref{def:Lipschitz_Hessian} that 
+%
+$$  \norm{  \nabla \nabla^\top f(\thetab_{t})  \left(\thetab_{t} - \thetab^*  \right)  -  \left(   \nabla f(\thetab_t)  -  \nabla f(\thetab^*)  \right)  } \leq \frac{L}{2} \norm{\thetab_t - \thetab^*}^2. $$
+%
+Further, as $\nabla\nabla^\top f(\thetab^*) - \alpha I_{d\times d}$ is positive semi-definite this implies  (again in cooperation with \eqref{def:Lipschitz_Hessian}) that
+%
+$$   \|   ( \nabla \nabla^\top f(\thetab_{t})   )^{-1} \| \leq  \frac{2}{\alpha}. $$
+%
+Combining the last three displays leads to the claim.
+
+Thus, using \eqref{newton_error_bound_recursion} recursively up to some iteration step $T$ gives us that 
+%
+$$   \norm{\thetab_{T} - \thetab^*}
+%  \leq  \frac{L}{\alpha} \norm{\thetab_{T-1}- \thetab^*}^{2} \leq  \frac{L}{\alpha} \frac{L}{\alpha} \norm{\thetab_{T-2}- \thetab^*}^{4} 
+\leq \left(\frac{L}{\alpha}\right)^{T}  (\underbrace{\norm{\thetab_{0}- \thetab^*}}_{\leq \alpha/2L})^{2T} \leq \frac{\alpha^2}{L^2} \left( \frac12 \right)^{2T}. $$
+
+At first sight, the result shown seems to be weak, as we get the fast convergence only if we are starting close enough to a good point. 
+%
+One way to get close to such a point is simply to use a first-order method, e.g.\ plain gradient descent, to get sufficiently close and then switch to Newton's method for the rest. 
+%
+In practice, however, Newton's method is often (but not always) much faster than gradient descent in terms of the number of iterations. 
+%
+But there is a caveat, as the iteration costs are higher due to the need to compute and invert Hessian matrices.
+%
+Note that the computation of the inverse can be circumvented by solving the systems of linear equations
+%
+$$ \nabla \nabla^\top f(\thetab_{t}) (\thetab_{t+1} - \thetab_t) = - \nabla f(\thetab_{t}) $$
+%
+for which fast numerical methods are available.
+%
+However, this in general does not reduce the computational costs of $O(d^3)$ needed for matrix inversion. 

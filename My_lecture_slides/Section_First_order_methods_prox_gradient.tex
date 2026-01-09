@@ -1,0 +1,797 @@
+\begin{frame} [plain]
+	\centering{\huge\textbf{\textcolor{hniblue}{ \nameref{sec_first_order_methods}: \\  Proximal Gradient Descent}}}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Proximal Gradient Descent}
+	%    
+	\begin{ziel}
+		
+		\begin{itemize}
+			%    		
+			\item [(i)] 	What if the objective function is an additive composition?
+			%    		
+			\item [(ii)] 	How can we make use of the structure?
+			%		
+			\item [(iii)] 	Getting to know the proximal gradient descent algorithm.
+			%    		
+			%    		
+		\end{itemize}
+		
+	\end{ziel}
+	
+	\footnotesize
+%	\pause 
+	\textbf{References:}  
+	
+	\begin{itemize}
+		%		
+		\item Yurii Nesterov. Introductory lectures on convex optimization: A basic course. Vol. 87. Springer Science \& Business Media, 2003.
+		%	
+		\item Stephen Boyd and Lieven Vandenberghe. Convex Optimization. Cambridge University Press. 2004.
+		%	 	
+		\item Dimitri Bertsekas. Convex Optimization Algorithms. Athena Scientific, 2015. 
+		%	
+		\item Guanghui Lan. Lectures on Optimization Methods for Machine Learning. 2019.
+		
+		\item L\'eon Bottou, Frank E. Curtis, and Jorge Nocedal. Optimization Methods for Large-scale Machine Learning. Siam Review 60.2: 223-311, 2018.
+		
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	%    
+\end{frame}
+
+
+\begin{frame}  
+	\frametitle{\color{hniblue} Composite optimization problem}
+	%	
+	%
+	\begin{itemize}
+		%
+		\begin{minipage}{0.5\textwidth}
+			\item \textbf{Basic optimization problem}  is
+			%
+			\begin{align*} 
+				%		\label{def:basic_opt_problem}
+				%	q
+				&\mbox{minimize} \quad f(\thetab) \\
+				&\mbox{with}  \quad \qquad \thetab	\in \Theta
+			\end{align*}
+		\end{minipage}
+		%	
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=1.3\linewidth]{Pictures/constrained_optim}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+		\end{minipage}
+		
+		
+%		\pause \item \textbf{Goal:} Devise  ``cheap'' algorithms to approximate a minimizer of the basic optimization problem when it exists.
+		%
+		\pause \item \textbf{``New'' scenario:}  Composite objective function given by
+%		
+		\begin{center}
+%			 \label{def:regularized_objective_functions}
+			%	
+			$f(\thetab) = g(\thetab) + \lambda \cdot h(\thetab),$
+			%	
+		\end{center}
+%	
+		\pause where 
+%		
+		\begin{itemize}
+%			
+			\item $g:\R^d \to \R$ is some ``nice'' function,
+%			q
+			\pause \item  $h:\R^d \to \R$ is some (regularization) function, not necessarily ``nice'',
+%			
+			\pause \item and $\lambda \geq 0$ is some (regularization) parameter.
+%			
+		\end{itemize}  
+		%	
+		%		
+		\pause \item \textbf{Question:} Can/Should we make use of the structure?
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+\begin{frame}  
+	\frametitle{\color{hniblue} Composite optimization problem}
+	%	
+	%
+	\begin{itemize}
+		%
+		\item \textbf{``New'' scenario:}  Composite objective function given by
+		%		
+		\begin{center}
+			%			 \label{def:regularized_objective_functions}
+			%	
+			$f(\thetab) = g(\thetab) + \lambda \cdot h(\thetab),$
+			%	
+		\end{center}
+		%	
+		where 
+		\begin{itemize}
+			%			
+			\item $g:\Theta \to \R$ is some ``nice'' function,
+			%			q
+			\item  $h:\R^d \to \R$ is some (regularization) function, not necessarily ``nice'',
+			%			
+			\item and $\lambda \geq 0$ is some (regularization) parameter.
+			%			
+		\end{itemize}  
+%	
+		\item Note that $\min_{\thetab} g(\thetab) + \min_{\thetab}  h(\thetab) \neq \min_{\thetab}  (g(\thetab)+h(\thetab))$ in general:
+		
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.35\linewidth]{Pictures/minima_of_sums}
+%			\caption{}
+%			\label{fig:minimaofsums}
+		\end{figure}
+		
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}  
+	\frametitle{\color{hniblue} Composite optimization problem: Example}
+	%	
+	\footnotesize
+	%
+	\begin{itemize}
+		%
+%		\item \textbf{``New'' scenario:}  Composite objective function given by
+%		%		
+%		\begin{center}
+%			%			 \label{def:regularized_objective_functions}
+%			%	
+%			$f(\thetab) = g(\thetab) + \lambda \cdot h(\thetab),$
+%			%	
+%		\end{center}
+%		%	
+%		where 
+%		\begin{itemize}
+%			%			
+%			\item $g:\Theta \to \R$ is some ``nice'' function,
+%			%			q
+%			\item  $h:\R^d \to \R$ is some (regularization) function, not necessarily ``nice'',
+%			%			
+%			\item and $\lambda \geq 0$ is some (regularization) parameter.
+%			%			
+%		\end{itemize}  
+		%	
+		\pause \item Usually $g$ is a cost function that one wants to minimize, while $h$ specifies desired properties of the found solution.
+%		
+		\pause \item \textbf{Example:} Consider $d$ many objects we can buy or sell. And suppose we know how their values will change. Let $\mathbf{c} \in \R^d$ be the vector storing these value changes: $\mathbf{c}[i]>0$ value of object $i$ will increase.
+%		
+		\pause \item Assume we can sell or buy $S_i$ units of object $i$, respectively 
+		\item[$\leadsto$]  $\Theta = [-S_1,S_1]\times \ldots \times [-S_d,S_d] \cap \mathbb{Z}^d$ 
+%		\item[]
+%		
+		\item A suitable cost function is $g(\thetab) = \thetab^\top \mathbf{c}= \sum_{i=1}^d \thetab[i]\mathbf{c}[i].$
+%		
+		\pause \item Optimal solution $\theta^*[i] = - \sign(\mathbf{c}[i]) \cdot S_i$ for each object $i.$
+		\item[]
+		\item[]
+%			
+		\pause \item However, we want to keep the overall number of sell and buy operations low (too much effort as $d$ is very large). 
+%		
+		\pause \item Thus, $h(\thetab) = \|\thetab\|_1 = \sum_{i=1}^d |\thetab[i]|$ is considered, which penalizes non-zero entries of a solution. The parameter $\lambda$ steers the weight of penalization.
+%		
+%		
+		\item  Optimal solution now $\theta^*[i] = - \sign(\mathbf{c}[i]) \cdot S_i \cdot 1_{(\lambda + \sign(\mathbf{c}[i]) \cdot \mathbf{c}[i]<0)}$ 
+
+		
+		%
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{\color{hniblue} Gradient descent for new scenario}
+%
+	\footnotesize	
+%
+	\begin{itemize}
+%		
+		\item \textbf{``New'' scenario:} Minimize
+		%		
+%		\begin{center}
+			%			 \label{def:regularized_objective_functions}
+			%	
+			$f(\thetab) = g(\thetab) + \lambda \cdot h(\thetab)$ for $\thetab \in \Theta.$
+			%	
+%		\end{center} 
+%		
+		\pause \item Let us minimize solely $g$ with the projected gradient descent method:
+		\begin{align*} 
+			%		\label{def_projected_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				\tilde{\thetab}_{t+1} &= \thetab_{t} - \gamma_t \nabla f(\thetab_{t}), \\
+				%		
+				\thetab_{t+1} &= \Pi_\Theta(\tilde{\thetab}_{t+1}) \pause = \arg\min_{\thetab \in \Theta} \norm{\thetab - \tilde{\thetab}_{t+1}}.
+				%		
+			\end{split}
+			%	
+		\end{align*}
+%		
+		\pause \item The update step for $g$ can be rewritten as
+		%
+		\begin{align*}
+			%	
+			\thetab_{t+1} 
+			%	
+			&= \arg\min_{\thetab \in \Theta} \norm{\thetab - (\thetab_{t} - \gamma_t \nabla g(\thetab_{t}))}^2 \\
+			%	
+			\pause &= \arg\min_{\thetab \in \Theta} \frac{1}{2\gamma_t} \norm{\thetab - (\thetab_{t} - \gamma_t \nabla g(\thetab_{t}))}^2 \\
+			%	
+			\pause &= \arg\min_{\thetab \in \Theta}  \frac{\gamma_t}{2} \norm{  \nabla g(\thetab_{t}) }^2 + (\nabla g(\thetab_{t}))^\top(\thetab -\thetab_t) + \frac{1}{2\gamma_t}  \norm{\thetab - \thetab_{t}}^2 \tag{Using $ \norm{\avec + \bvec} = \norm{\avec}^2 + 2\avec^\top \bvec + \norm{\bvec}^2$ with $\avec \leftarrow \gamma_t \nabla g(\thetab_{t})$ and $\bvec \leftarrow \thetab -\thetab_t$} \\
+			%	
+			\pause &= \arg\min_{\thetab \in \Theta}   g(\thetab_t) + (\nabla g(\thetab_{t}))^\top(\thetab -\thetab_t) + \frac{1}{2\gamma_t}  \norm{\thetab - \thetab_{t}}^2 \tag{$\frac{\gamma_t}{2} \norm{  \nabla g(\thetab_{t}) }^2$ is irrelevant for the minimizer, so is $ g(\thetab_t)$}
+			%
+		\end{align*}
+%		
+\item[]
+\item[]
+\item[]
+\item[]
+\item[]
+	\end{itemize}
+%	
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Gradient descent for new scenario}
+	\footnotesize
+	\fbox{\begin{minipage}{0.9\textwidth}
+			%	
+			\begin{align*}  
+				%	
+				&\mbox{1. GD step for $g$:\qquad }	&&\thetab_{t+1} 
+				%	
+				= \arg\min_{\thetab \in \Theta}   g(\thetab_t) + (\nabla g(\thetab_{t}))^\top(\thetab -\thetab_t) + \frac{1}{2\gamma_t}  \norm{\thetab - \thetab_{t}}^2 \\
+				%	
+				%	
+				\pause &\mbox{2. $\beta$-smoothness:\qquad } &&f(\thetab') \leq f(\thetab) + (\nabla f(\thetab))^\top (\thetab' - \thetab) + \frac{\beta}{2} \norm{\thetab- \thetab'}^2,   \quad \forall \thetab,\thetab'\in \Theta. 
+				%	
+			\end{align*}
+			%	
+	\end{minipage}}
+	\begin{itemize}
+		%
+		\pause \item 1.\ resembles the right-hand side of 2.:
+		$$ \mbox{Substitute $f \leftarrow g,$ $\thetab \leftarrow \thetab_t,$  $\thetab' \leftarrow \thetab$  and $\beta \leftarrow 1/\gamma_t.$} $$
+		%
+		\pause \item [$\leadsto$] We would minimize $g$ really good if $g$ is $\beta$-smooth.
+%		
+		\pause \item  \textbf{But:} We want to minimize $f(\thetab) = g(\thetab) + \lambda \cdot  h(\thetab)$ and not solely $g(\thetab).$
+%		 
+		\pause \item \textbf{Question:} How to incorporate $\lambda \cdot h$ into the consideration above?
+%		
+		\pause \item \textbf{Idea:} Just add it to the minimization problem in 1.\ without any modifications of it.
+%		
+		\pause \begin{align*} 
+%			\label{def_update_proximal_gradient_descent}
+			%	
+			\begin{split}
+				\leadsto \quad \thetab_{t+1} 
+				%	
+				&= \arg\min_{\thetab \in \Theta}   g(\thetab_t) + (\nabla g(\thetab_{t}))^\top(\thetab -\thetab_t) + \frac{1}{2\gamma_t}  \norm{\thetab - \thetab_{t}}^2  + \lambda \cdot h(\thetab) \\
+				%	
+				\pause &= \arg\min_{\thetab \in \Theta} \frac{1}{2\gamma_t} \norm{\thetab - (\thetab_{t} - \gamma_t \nabla g(\thetab_{t}))}^2   + \lambda \cdot  h(\thetab).
+				%		
+				%		&= 
+			\end{split}
+			%	
+		\end{align*}
+		\item[]
+		\item[]
+		\item[]
+		%	
+	\end{itemize}
+	%
+\end{frame}
+
+\begin{frame}
+	\frametitle{Proximal gradient descent method}
+	\footnotesize
+	\begin{itemize}
+		%
+		\item This iteration step is the \emph{proximal gradient descent method}:
+%		 
+%			\label{def_update_proximal_gradient_descent}
+			%	
+			\begin{center}
+				$\thetab_{t+1} 
+				%	
+				= \arg\min_{\thetab \in \Theta} \frac{1}{2\gamma_t} \norm{\thetab - (\thetab_{t} - \gamma_t \nabla g(\thetab_{t}))}^2   + \lambda \cdot  h(\thetab).$
+				%		
+			\end{center}
+			%	 
+		%		
+		\pause \item  One tries to combine the two minimization goals: 
+%		
+		\begin{itemize}
+%			
+			\item For minimizing $g$ one follows closely the usual gradient update step,
+%			
+			\item while simultaneously minimizing $h$ directly.
+%			
+		\end{itemize}
+%	
+		\pause \item \textbf{Question:} What's in the name?
+%		
+		\pause \item Define for some $\gamma>0,\lambda\geq 0$ and a function $h$ the function
+		%
+		\begin{align*} 
+%			\label{def:proximal_mapping}
+			%	
+			\prox_{h,\lambda, \gamma}(\z) = \arg\min_{\thetab \in \Theta} \left(\frac{1}{\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right),
+			%	
+		\end{align*}
+		%
+		which is called the \emph{proximal mapping for $\lambda, \gamma$ and $h.$}
+		%
+		\pause \item With this, the update step above can be expressed as
+		%
+		\begin{center}
+			$	\thetab_{t+1}  = \prox_{h,\lambda, 2\gamma_t}(\thetab_{t} - \gamma_t \nabla g(\thetab_{t})).	$
+		\end{center}
+		%
+		\pause \item  In words, the proximal gradient descent applies in each iteration the proximal mapping for $\lambda, \gamma_t$ and $h$ at the point $\thetab_{t} - \gamma_t \nabla g(\thetab_{t})$, which would be used by the gradient descent method on $g.$ 
+		\item[]
+		\item[]
+		\item[]
+		%	
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Proximal mapping: Properties}
+	\footnotesize
+	\begin{itemize}
+		%
+		\item The proximal mapping
+		%
+		\begin{center} 
+			%			\label{def:proximal_mapping}
+			%	
+			$\prox_{h,\lambda, \gamma}(\z) = \arg\min_{\thetab \in \Theta} \left(\frac{1}{\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right)$
+			%	
+		\end{center}
+		%
+		is $2/\gamma$-strongly convex if $h$ is convex.
+%		
+		\pause \item Let $\mathrm{edom}(h) = \{ \thetab \in \R^d \, | \, h(\thetab)<\infty \}$ be the effective domain of $h.$
+%		
+		\pause \item Then 
+%		
+		\begin{center} 
+			%			\label{def:proximal_mapping}
+			%	
+			$\prox_{h,\lambda, \gamma}(\z) = \arg\min_{\thetab \in \Theta \cap \mathrm{edom}(h)} \left(\frac{1}{\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right),$
+			%	
+		\end{center}
+		%	
+		\begin{minipage}{0.5\textwidth}
+%			
+		\pause \item If $\z$ is outside $\Theta \cap \mathrm{edom}(h),$ then $\prox_{h,\lambda, \gamma}(\z)$ moves it into  $\Theta \cap \mathrm{edom}(h)$ and approaches the minimizer of $h.$	
+		
+		\item[]
+		\item[]
+		\item[]
+%		
+		\pause \item If $\z$ is inside $\Theta \cap \mathrm{edom}(h),$ then $\prox_{h,\lambda, \gamma}(\z)$ moves within  $\Theta \cap \mathrm{edom}(h)$ towards the minimizer of $h$ with a stepsize $\gamma.$
+				\item[]
+				\item[]
+				\item[]
+		\end{minipage}
+		%	
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.7\linewidth]{Pictures/proximal_operator_outside}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+%		
+		\begin{figure}
+			\centering
+			\includegraphics[width=0.7\linewidth]{Pictures/proximal_operator_inside}
+			%			\caption{}
+			%			\label{fig:constrainedoptim}
+		\end{figure}
+		\end{minipage}
+%		 
+%		
+		\item[]
+		\item[]
+		\item[]
+		%	
+	\end{itemize}
+	%
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Proximal mapping: Examples}
+	\footnotesize
+	\begin{itemize}
+		%
+		\item (i) Assume $\Theta$ is a strict subset of $\R^d$ and set 
+		%
+		$h(\thetab) = \ind_{  \thetab \notin \Theta  } \cdot \infty, $
+		%
+		then 
+		%
+		\begin{align*}
+			%	
+			\prox_{h,\lambda, \gamma}(\z) 
+%			
+			= \arg\min_{\thetab \in \Theta} \left(\frac{1}{\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right) 
+%			
+			\pause =  \arg\min_{\thetab \in \Theta} \left(\frac{1}{\gamma} \norm{\thetab -  \z }^2 \right) 
+%			
+			\pause = \Pi_\Theta(\z).
+			%	
+		\end{align*}
+		%
+		\pause \item [$\leadsto$] Proximal gradient method corresponds to the projected gradient descent method:
+%		
+		\begin{center}
+			$	\thetab_{t+1}  = \prox_{h,\lambda, 2\gamma_t}(\thetab_{t} - \gamma_t \nabla g(\thetab_{t})) = \Pi_\Theta(\thetab_{t} - \gamma_t \nabla g(\thetab_{t})).	$
+		\end{center}
+%	 
+		\pause \item (ii) If $h(\thetab)  = \| \thetab \|_1$ , then
+		%
+		\begin{align*}
+			%	
+			\prox_{h,\lambda, \gamma}(\z) 
+			%	
+			= \arg\min_{\thetab \in \Theta} \left(\frac{1}{\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right) 
+			%	
+			=  S_{\lambda \cdot \gamma/2}(\z),
+			%	
+		\end{align*}
+		%
+		\begin{minipage}{0.5\textwidth}
+					where $S_\rho$ is the soft-threshold operator:
+			%
+			\begin{align*}
+				%	
+				S_\rho(\z) &= \left( [S_\rho(\z)]_1, \ldots,[S_\rho(\z)]_d\right) \\
+				%	
+				[S_\rho(\z)]_i &= \begin{cases}
+					\z[i] - \rho, & \z[i] > \rho, \\
+					0, & -\rho \leq \z[i] \leq \rho, \\
+					\z[i] + \rho, & \z[i] <- \rho.
+				\end{cases}
+				%	
+			\end{align*}
+		\end{minipage}
+		\begin{minipage}{0.4\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=1.1\linewidth]{Pictures/soft_threshold_operator}
+				%			\caption{}
+				%			\label{fig:constrainedoptim}
+			\end{figure}
+			%		 
+		\end{minipage}
+		%		 
+		%		
+		\item[]
+		\item[]
+		\item[]
+		%	
+	\end{itemize}
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Proximal gradient descent: Analysis}
+	\footnotesize
+	%
+	\begin{itemize}
+%		
+		\item Define the generalized gradient of $f$ given by
+		%
+		\begin{align*}
+			%	
+			G_{h,\lambda,\gamma}(\thetab) = \frac{1}{\gamma} \left(		 \thetab - \prox_{h,\lambda, 2\gamma}(\thetab - \gamma \nabla g(\thetab))	\right).
+			%	
+		\end{align*}
+		%
+		\item With this, the update step of proximal gradient descent
+		%
+		\begin{center}
+			$	\thetab_{t+1}  = \prox_{h,\lambda, 2\gamma_t}(\thetab_{t} - \gamma_t \nabla g(\thetab_{t})).	$
+		\end{center}
+%	
+		can be written as 
+		%
+		\begin{center}
+			$ \thetab_{t+1} = \thetab_t - \gamma_t	G_{h,\lambda,\gamma_t}(\thetab_{t}).  $
+		\end{center}
+		%
+		\pause \item This is equivalent to 
+		%
+		\begin{center}
+%			 \label{gradient_in_PGD}
+			%	
+		$G_{h,\lambda,\gamma_t}(\thetab_{t}) = \frac{(\thetab_t - \thetab_{t+1})}{\gamma_t}$
+			%	
+		\end{center}
+		%
+		\pause \item[$\leadsto$]  Resembles the expression of the (sub-)gradient which we used  in the  analyses before.
+		%
+		\pause \item It can be shown that if $g$ and $h$ are convex, then 
+		%
+		\begin{center}
+			$ G_{h,\lambda,\gamma}(\thetab) \in \subg\Big(g(\thetab) + \lambda \cdot h(\thetab - \gamma G_{h,\lambda,\gamma}(\thetab) ) \Big), \quad \forall \thetab \in \Theta. $
+		\end{center}
+		%
+		\pause \item If $g$ is $\beta$-smooth, then $\forall \thetab,\thetab'\in \Theta, \alpha \in (0,1/\beta],$
+		\begin{center} 
+%			\label{first_order_characterization_general}
+			%	
+			$f(\thetab - \gamma G_{h,\lambda,\gamma}(\thetab)  )  - f(\thetab') \leq (G_{h,\lambda,\gamma}(\thetab))^\top (\thetab - \thetab')  - \frac{\alpha}{2} \norm{G_{h,\lambda,\gamma}(\thetab)  }^2.$
+			%	
+		\end{center}
+%		
+	\end{itemize}
+	%	
+	%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Proximal gradient descent: Analysis}
+	\tiny
+	%	
+	\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			\begin{align*} 
+				%	
+				%								
+				&1. \qquad G_{h,\lambda,\gamma_t}(\thetab_{t}) = \frac{(\thetab_t - \thetab_{t+1})}{\gamma_t} \tag{Generalized gradient representation}\\
+%				
+				&2. \qquad	f(\thetab - \gamma G_{h,\lambda,\gamma}(\thetab)  )  - f(\thetab') \leq (G_{h,\lambda,\gamma}(\thetab))^\top (\thetab - \thetab')  - \frac{\alpha}{2} \norm{G_{h,\lambda,\gamma}(\thetab)  }^2 \tag{$\beta$-smoothness implication of $g$} \\
+				%
+				%	
+				\pause &3. \qquad \thetab_{t+1} = \thetab_t - \gamma_t	G_{h,\lambda,\gamma_t}(\thetab_{t})  \tag{Proximal gradient descent}\\
+				%	
+				\pause &4. \qquad \x^\top \y = \frac12\left(\norm{\x}^2 + \norm{\y}^2 - \norm{\x-\y}^2\right), \qquad \forall\x,\y \in \R^d  \tag{Fundamental Theorem of Optimization} 
+				%				
+				%	
+			\end{align*}	
+	\end{minipage}}
+	%
+	
+%	
+	\pause $\bullet$ With this, for all $t=0,1,2\ldots $
+	%		
+	\begin{align*}
+		%	
+		f(\thetab_{t+1}) - f(\thetab^*)
+		%	
+		\pause &\leq (G_{h,\lambda,\gamma_t}(\thetab_t))^\top (\thetab_t - \thetab^*)  - \frac{\gamma_t}{2} \norm{G_{h,\lambda,\gamma}(\thetab_t)  }^2 \tag{Using 2.\ and 3.} \\
+		%	
+		\pause  &=  \frac{1}{2\gamma_t} \left( 2(\thetab_t - \thetab_{t+1})^\top  (\thetab_t - \thetab^*)  - \norm{ (\thetab_t - \thetab_{t+1})  }^2 \right) \tag{Using 1.} \\
+		%	
+		\pause  &=  \frac{1}{2\gamma_t} \left( \norm{ \thetab_t - \thetab^*   }^2  - \norm{ \thetab_{t+1} - \thetab^* }^2 \right).
+		\tag{Using 4.\ with $\x \leftarrow \thetab_{t} - \thetab_{t+1} $ and $\y \leftarrow \thetab_t - \thetab^*$}
+		%
+	\end{align*}
+	%
+	\pause $\bullet$ Now follow the lines of analysis for the plain gradient descent with the step size $\gamma_t = 1/\beta:$ \pause
+	%
+	\begin{align*}
+		%	
+		\frac{\sum_{t=1}^T f(\thetab_t)  - f(\thetab^*) }{T} \leq \frac{\beta \, B^2}{T}  = O\left(\frac{1}{T}\right).
+		%	
+	\end{align*}
+	%	$\bullet$ 
+	%		
+	%	
+	\begin{itemize}
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+		\item[]
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Greedy Coordinate Descent: Recap}
+	\small
+	%	
+	\begin{itemize}
+		%
+		\item Greedy coordinate descent:
+		%		
+		\begin{align*} 
+			%			\label{def_greedy_coordinate_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				&i \leftarrow (t \mod d) + 1 \\
+				%	
+				&\thetab_{t+1} = \thetab_{t} + \e_i \cdot \arg\min_{\lambda \in \R} f(\thetab_{t} + \lambda \e_i),
+				%		
+			\end{split}
+			%	
+		\end{align*}
+		%
+		\pause \item It has an interesting property for composite objective functions:
+		
+		\pause \item 
+			%	
+		If $h(\thetab) = \sum_{i=1}^d h_i(\thetab[i])$ for convex functions $h_1,\ldots,h_d,$ $g$ is convex and differentiable, and $\thetab$ is such that the greedy coordinate descent does not change in any of its coordinate updates, then $\theta$ is a global minimum of $f.$ 
+		%	
+		%
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+\begin{frame}
+	\frametitle{Greedy Coordinate Descent: Recap}
+	\small
+		\fbox{\begin{minipage}{0.99\textwidth}
+			%			$$ \thetab^* \in \arg\min\nolimits_{\thetab \in \Theta} f(\thetab).$$
+			%		\textbf{Reminder:} 	
+			If $h(\thetab) = \sum_{i=1}^d h_i(\thetab[i])$ for convex functions $h_1,\ldots,h_d,$ $g$ is convex and differentiable, and $\thetab$ is such that the greedy coordinate descent does not change in any of its coordinate updates, then $\theta$ is a global minimum of $f.$ 
+	\end{minipage}}
+	%	
+	\begin{itemize}
+		%
+		\pause \item []
+		\begin{align*}
+			%		
+			f(\thetab') 
+			%		
+			&= g(\thetab') + \lambda \cdot h(\thetab') \\
+			%		
+			\pause &\geq g(\thetab) + (\nabla g(\thetab))^\top (\thetab' - \thetab) + \lambda \cdot h(\thetab') \tag{First-order characterization of convexity} \\
+			%		
+			\pause  &= g(\thetab) + (\nabla g(\thetab))^\top (\thetab' - \thetab) + \lambda \cdot h(\thetab) +  \lambda \cdot \sum\nolimits_{i=1}^d \left( h_i(\thetab'[i])  -  h_i(\thetab[i]) \right) \\
+			%		
+			\pause  &= f(\thetab) +  (\nabla  g(\thetab))^\top (\thetab' - \thetab) +  \lambda \cdot \sum\nolimits_{i=1}^d \left( h_i(\thetab'[i])  -  h_i(\thetab[i]) \right) \\
+			%		
+			\pause  &= f(\thetab) +   \sum\nolimits_{i=1}^d \Big(  (\nabla   g(\thetab)[i]) (\thetab'[i] - \thetab[i]) +    \lambda h_i(\thetab'[i])  -  \lambda h_i(\thetab[i]) \Big) \\
+			%		
+			\pause  &\geq f(\thetab),
+			%		
+		\end{align*}
+		%	
+		%	
+		where $ \nabla  g(\thetab)[i] (\thetab'[i] - \thetab[i]) +    \lambda h_i(\thetab'[i])  -  \lambda h_i(\thetab[i]) \geq 0$ holds for each $i=1,\ldots,d$ since greedy coordinate descent does not change in $\thetab.$
+		%
+		%		
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+
+
+\begin{frame}
+	\frametitle{Greedy Coordinate Descent: Recap}
+	\small
+	%	
+	\begin{itemize}
+		%
+		\item Greedy coordinate descent:
+		%		
+		\begin{align*} 
+			%			\label{def_greedy_coordinate_gradient_descent}
+			%	
+			\begin{split}
+				%		
+				&i \leftarrow (t \mod d) + 1 \\
+				%	
+				&\thetab_{t+1} = \thetab_{t} + \e_i \cdot \arg\min_{\lambda \in \R} f(\thetab_{t} + \lambda \e_i),
+				%		
+			\end{split}
+			%	
+		\end{align*}
+		%
+		\item It has an interesting property for composite objective functions:
+		
+		\item 
+		%	
+		If $h(\thetab) = \sum_{i=1}^d h_i(\thetab[i])$ for convex functions $h_1,\ldots,h_d,$ $g$ is convex and differentiable, and $\thetab$ is such that the greedy coordinate descent does not change in any of its coordinate updates, then $\theta$ is a global minimum of $f.$ 
+		%	
+		%
+		%		
+		\pause \item \textbf{Question:} Does greedy coordinate descent ever reach such a point $\thetab$ as above? 
+		\pause \item [$\leadsto$] Yes, under some mild assumptions on $g.$ \\
+		
+		{\scriptsize Paul Tseng. \emph{Convergence of a Block Coordinate Descent Method for Nondifferentiable Minimization}. Journal of Optimization Theory 	and Applications, 109(3):475--494, 2001.}
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+		\item[] 
+	\end{itemize}
+	
+	%
+\end{frame}
+
+%	%	
+%	We can use the  to show this
+%	%	
+%
+%	%
+%	where we used in the last line that $ \nabla  g(\thetab)[i] (\thetab'[i] - \thetab[i]) +    \lambda h_i(\thetab'[i])  -  \lambda h_i(\thetab[i]) \geq 0$ holds for each $i=1,\ldots,d$ since by assumption greedy coordinate descent does not change in any of its coordinate update for $\thetab.$
+%	%	
+%%
+%Of course, the question remains whether the greedy coordinate descent ever reaches such a point $\thetab$ as in the theorem. 
+%%
+%However, under some mild assumptions on $g$ it has been shown that this is indeed the case\footnote{See Paul Tseng. \emph{Convergence of a Block Coordinate Descent Method for Nondifferentiable Minimization}. Journal of Optimization Theory
+%	and Applications, 109(3):475--494, 2001.}.
+

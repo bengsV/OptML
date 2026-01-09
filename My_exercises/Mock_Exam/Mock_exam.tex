@@ -1,0 +1,1012 @@
+%\documentclass[a4paper,12pt]{article}
+%\usepackage{epsfig,amsmath,amssymb,color}
+%\usepackage[utf8]{inputenc}
+%\usepackage{listings}
+%\usepackage{color}
+%\usepackage{hyperref}
+%\usepackage{stmaryrd}
+%\usepackage{algorithm}
+%\usepackage{algorithmic}
+%\usepackage[ngerman]{babel}
+%\usepackage{bbm}
+%
+%
+%\includeversion{conf}
+%%\excludeversion{conf}
+
+\documentclass[a4paper,12pt,parskip=half-]{scrartcl}
+
+\usepackage{amssymb,amsmath,amsthm,dsfont,booktabs,tikz,natbib,algorithmic}
+\usepackage[mathscr]{euscript}
+
+\usepackage[T1]{fontenc}
+\usepackage[latin1]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[inner=30mm,outer=30mm,top=25mm,bottom=35mm]{geometry}
+\usepackage{textcomp}
+\usepackage{eurosym}
+\usepackage{hyperref}
+\usepackage{bm}
+\usepackage{bbm}
+
+\usepackage{epsfig,amsmath,amssymb,url, version}
+\usepackage[latin1]{inputenc}
+
+%\usepackage[noend]{algpseudocode}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{graphicx} 
+
+\usepackage{stmaryrd}
+\usepackage{tkz-euclide,subfigure}
+\usetikzlibrary{arrows.meta}
+
+\includeversion{conf}
+%\excludeversion{conf}
+
+
+\newtheorem{lemma}{Lemma}[section]
+\newcommand{\definition}[1]{\textcolor{blue}{\sc Definition} (#1)\\}
+\newcommand{\example}{\textcolor{blue}{\sc Beispiel}\\}
+\newcommand{\topic}[1]{\textcolor{blue}{\sc #1}\\}
+\newcommand{\remark}{\textcolor{blue}{\sc Bemerkung}\\}
+\newcommand{\theorem}{\textcolor{blue}{\sc Satz}\\}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+
+
+
+
+\newcommand{\bIs}{\vspace*{0cm}\begin{list}{$\bullet$}%
+{\leftmargin0.8cm \labelsep0.2cm \itemsep0cm \parsep0.1cm}\setlength{\rightskip}{0pt plus 1fil}}
+\newcommand{\eIs}{\end{list}}
+
+
+
+\newcounter{xxx}[section]
+\newcommand{\xitem}{\refstepcounter{xxx} \item[(\arabic{section}.\arabic{xxx})]}
+
+\newcommand{\bk}[2]{\left(\begin{matrix} #1 \\ #2 \end{matrix}\right)}
+
+\newcommand{\evalue}{\mathbb{E}}
+\newcommand{\median}{\mathsf{med}}
+\newcommand{\variance}{\operatorname{Var}}
+\newcommand{\reals}{\mathfrak{R}}
+\newcommand{\integers}{\mathfrak{I}}
+\newcommand{\rationals}{\mathfrak{Q}}
+\newcommand{\naturals}{\mathfrak{N}}
+\newcommand{\fuzzysets}{\mathfrak{F}}
+\newcommand{\fss}{\fuzzysets}
+\newcommand{\node}{\eta}
+\newcommand{\chrfkt}[1]{\mathbb{I}_{#1}}
+%\newcommand{\argmax}{\on{arg\,max}}
+\newcommand{\range}{\operatorname{rg}}
+\newcommand{\kref}[1]{(\ref{#1})}
+\newcommand{\xref}[1]{(\arabic{section}.\ref{#1})}
+\renewcommand{\epsilon}{\varepsilon}
+%\renewcommand{\theta}{\vartheta}
+\newcommand{\convto}{\rightarrow}
+\newcommand{\fft}[3]{#1 :  #2 \rightarrow #3}
+\newcommand{\fftm}[5]{#1 :  #2 \rightarrow #3, \; #4 \mapsto #5}
+\newcommand{\with}{\, | \,}
+\newcommand{\given}{\, | \,}
+\newcommand{\ceu}{\operatorname{CEU}}
+\newcommand{\cint}{\int^{ch}}
+\newcommand{\sint}{\int^{su}}
+\newcommand{\eu}{\operatorname{EU}}
+\newcommand{\sothat}{\, : \,}
+\newcommand{\rn}{\reals}
+\newcommand{\fkt}[1]{#1(\cdot)}
+\newcommand{\mat}[1]{#1}
+\newcommand{\vek}[1]{\boldsymbol{#1}}
+%\newcommand{\defi}{\stackrel{\on{def}}{=}}
+%\newcommand{\defi}{\doteq}
+\newcommand{\defi}{=_{\on{def}\,}}
+\newcommand{\set}[1]{\mathcal{#1}}
+\newcommand{\impl}{\Rightarrow}
+\newcommand{\gimpl}{\rightsquigarrow}
+\newcommand{\support}{\operatorname{supp}}
+\newcommand{\confidence}{\operatorname{conf}}
+\newcommand{\fs}[1]{{#1}}
+\newcommand{\on}{\operatorname}
+\newcommand{\msf}[1]{#1}
+\newcommand{\anl}{\\[0.1cm]}
+\newcommand{\acut}[2]{#1_{#2}}
+\newcommand{\except}{\mathsf{ex}}
+\newcommand{\domain}{\mathfrak{D}}
+\newcommand{\groesser}[1]{\raisebox{#1mm}{} \raisebox{-#1mm}{}}
+\newcommand{\sgroesser}{\groesser{1.5}}
+\newcommand{\Prob}{\mathbf{P}}
+\newcommand{\entails}{\rightharpoonup}
+%\newcommand{\argmin}{\operatorname*{\arg\,\min}}
+\renewcommand{\vec}[1]{\boldsymbol{#1}} 
+
+
+\renewcommand{\baselinestretch}{1.05}
+
+
+\pagestyle{empty}
+\parindent0cm
+\parskip1ex
+\oddsidemargin2.5cm
+\evensidemargin2.5cm
+\textwidth15.5cm
+\textheight24cm
+\hoffset-2.25cm
+\voffset-2.5cm
+\topmargin1.25cm
+
+
+\newcommand{\aufgabe}[1]{\vspace{0.5cm} \textbf{ Exercise #1 }}
+\newcommand{\bonusaufgabe}{\vspace{0.5cm} \textbf{ Bonus Exercise }}
+
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+%\lstset{frame=tb,
+%  language=Java,
+%  aboveskip=3mm,
+%  belowskip=3mm,
+%  showstringspaces=false,
+%  columns=flexible,
+%  basicstyle={\small\ttfamily},
+%  numbers=none,
+%  numberstyle=\tiny\color{gray},
+%  keywordstyle=\color{blue},
+%  commentstyle=\color{dkgreen},
+%  stringstyle=\color{mauve},
+%  breaklines=true,
+%  breakatwhitespace=true
+%  tabsize=3
+%}
+
+
+
+\input{../notation}
+\newcommand{\Algo}{{\texttt{Algo}}}
+
+\begin{document}
+
+\small
+%\begin{minipage}{1.5cm}
+%\epsfig{file=phil16a.eps,width=1.3cm}
+%\end{minipage}
+\begin{minipage}{15.5cm} \textbf{LMU Munich} \hfill  Dr.\ Viktor Bengs\\
+	Institute of Informatics
+	\hfill Artificial Intelligence and Machine Learning
+\end{minipage}
+\rule{\hsize}{0.1mm}
+
+\vspace{0.7cm}
+
+\normalsize
+
+\begin{center}
+\textbf{\large Mock exam to \\''Optimization for Machine Learning'' \\ -- Summer semester 2023 --}\\[0.3cm]
+%{\bf ---ohne Abgabe---}\\
+%(in der Vorlesung oder per E-Mail an \url{sascha.henzgen@upb.de})
+\end{center}
+
+\vspace{0.3cm}
+
+
+
+
+\vspace{0.3cm}
+
+\begin{itemize}
+	\item There are a total of 5 exercises each with a maximum score of 20 points. You can obtain bonus points (up to 20 points) by solving the bonus exercise at the end.
+	\item The total time for this exam is 120 minutes.
+	\item Except for a calculator, no electronic devices or aids are allowed. 
+%	You may use \textbf{handwritten} notes made on \textbf{one} A4 size sheet of paper for reference (double-sided).
+	\item Academic dishonesty will not be tolerated.
+\end{itemize}
+
+%Each exercise has a maximal point score of 10. \\
+%Only the first five exercises are 
+%The sixth exercise is a bonus exercise, where you can achieve additional points 
+%Die Klausur besteht aus insgesamt 6 Aufgaben \'{a} 20 Punkte. \\
+%Für die 4 ECTS Prüflinge: Nur die ersten vier Aufgaben sind prüfungsrelevant. Sie haben f\"ur die Bearbeitung 80 Minuten Zeit. \\
+%%
+%Für die 6 ECTS Prüflinge: Alle 6 Aufgaben sind prüfungsrelevant. Sie haben f\"ur die Bearbeitung 120 Minuten Zeit. \\
+%%
+%1. Hinweis: Für die Klausur sind außer einem nicht programmierbaren Taschenrechner  \textbf{keine} Hilfsmittel zugelassen. \\
+%2. Hinweis: Ein Smartphone oder ähnliches darf nicht als Taschenrechner verwendet werden.
+
+
+%\vspace{0.3cm}
+
+\newpage
+
+\aufgabe{1}
+%
+Consider the function $f(\theta) = \theta^2  + 3 \sin^2(\theta)$ for $\theta \in \Theta =\R.$
+% 
+%
+\begin{itemize}
+	%	
+	\item[(a)] Is $f$ convex? \underline{Justify} your answer.
+	
+	\begin{conf}
+		%	
+		\textbf{Solution:}
+		
+		No, since the second order derivative is not everywhere non-negative: 
+%		
+		\begin{align*}
+%			
+			 &\nabla f(\theta) = 2\theta + 6\cos(\theta)\sin(\theta), \\
+%			 
+			 &\nabla \nabla^\top f(\theta) = 2 + 6(-\sin^2(\theta)  + \cos^2(\theta) ) 
+%			
+		\end{align*}
+		%	
+		If we use $\theta = \pi/2,$ then $\nabla \nabla^\top f(\pi/2) =  2 + 6(-1+0) =-4. $
+%		
+	\end{conf}
+%	
+	\item[(b)] Is $f$ $\beta$-smooth for some $\beta>0?$ If yes, specify $\beta.$
+	
+	\begin{conf}
+		%	
+		\textbf{Solution:}
+		
+		Yes, since the function $h(\theta) = \frac{\beta}{2} \theta^2 - f(\theta)$ is convex, when $\beta$ is large enough: 
+		%		
+		\begin{align*}
+			%			
+			&\nabla h(\theta) = (\beta - 2)\theta - 6\cos(\theta)\sin(\theta), \\
+			%			 
+			&\nabla \nabla^\top h(\theta) = \beta - 2 - 6(-\sin^2(\theta)  + \cos^2(\theta) ) 
+			%			
+		\end{align*}
+		%	
+		If we use $\beta = 8,$ then $\nabla \nabla^\top h(\theta) = 8 -2 - 6(-\sin^2(\theta)  + \cos^2(\theta) ) \geq 0,$ since $-1 \leq (-\sin^2(\theta)  + \cos^2(\theta) )\leq 1$ for all $\theta.$
+		%		
+	\end{conf}
+%	
+	\item[(c)] What is the minimizer of $f?$  
+	
+	\begin{conf}
+		%	
+		\textbf{Solution:}
+		
+		The minimizer is $\theta=0,$ since $\sin^2(\theta)\geq 0$ with $\sin^2(\theta)=0$ for each $\theta = k\cdot \pi $ for $k\in \mathbb{Z},$ while $\theta^2 \geq 0$ and $\theta^2 =0 $ if only if $\theta=0.$
+		%		
+	\end{conf}
+%	
+	\item [(d)] \underline{Run} a gradient descent step with $\theta_0 = \pi/2$ and $\gamma = 0.5.$
+	
+	
+	\begin{conf}
+		%	
+		\textbf{Solution:}
+		
+		\begin{align*}
+%			
+			\theta_1 
+%			
+			&= \theta_0 - \gamma \nabla f(\theta_0) \\
+%			
+			&= \pi/2 - \frac12 \nabla f(\pi/2) \\
+%			
+			&= \pi/2 - \frac12 (\pi + 6\cdot 0 \cdot 1 ) = 0
+%			
+		\end{align*}
+		%		
+	\end{conf}
+%	
+\end{itemize}
+
+
+
+\newpage
+
+\aufgabe{2} 
+%
+Let $f: \Theta \to \R$ be some convex function which is non-differentiable.
+%
+\begin{itemize}
+	%	
+	\item [(a)]  \underline{Provide} the definition of a subgradient of $f$ at some point $\thetab \in \Theta.$
+%	
+		\underline{Explain} the role of the subgradient.
+		
+		
+	\begin{conf}
+		
+		\textbf{Solution:} 	
+		
+		Let  $f: \Theta \to \R$ be some function. Then, any vector $\z\in \R^d$ such that 
+		%	
+		\begin{align*}
+%			 \label{defi_subgradient}
+			%		
+			f(\tilde \thetab) \geq f(\thetab) + \z^\top (\tilde \thetab - \thetab)	\qquad  \forall \tilde \thetab \in \Theta
+			%		
+		\end{align*}
+		%	
+		holds, is called a subgradient of $f$ in $\thetab.$
+		
+		The subgradient is a relaxation of the gradient and provides in general a suitable surrogate for the gradient, when the function $f$ is not differentiable at some point, as it generalizes the concept of a derivative.
+	\end{conf}	
+		
+	%	
+	\item [(b)] Let  	
+%	
+	\begin{align*}
+		%		
+		g: \quad  &\R^m  \to \R \\
+			&\tilde{\thetab} \mapsto f\left(  A \tilde{\thetab}  + \bvec \right)
+		%		
+	\end{align*}
+%
+	for some matrix $A \in \R^{d \times m}$  and some vector $\bvec \in \R^d.$
+%	
+	\underline{Show} that 
+%	
+	$$	  \{	A^\top \z \, | \, \z \in \subg(f(A \tilde \thetab + \bvec))		\}	$$
+%	
+	is a subset of the set of subgradients of $g,$ i.e.,	$\subg(g (\tilde \thetab)).$
+	
+	\begin{conf}
+		
+		\textbf{Solution:} 	
+		
+		Let $\z\in \subg(f(A \tilde \thetab + \bvec))$ then for any $\thetab \in \Theta$
+		%	
+		\begin{align*}
+%			 \label{defi_subgradient}
+			%		
+			g(\thetab) 
+%			
+			&= f\left(  A {\thetab}  + \bvec \right) \\
+%			
+			&\geq f\left(  A \tilde{\thetab}  + \bvec \right) + \z^\top \left(   A {\thetab}  + \bvec -  (A \tilde{\thetab}  + \bvec) \right)\\
+%			
+			&= g(\tilde{\thetab}) + A \z^\top (\thetab   -  \tilde{\thetab} ).
+			%		
+		\end{align*}
+		%	
+		Thus, $A^\top \z$ is a subgradient of $g$ at $\tilde \thetab.$
+		
+	\end{conf}	
+	
+	
+	%	
+	\item [(c)] \underline{Discuss} the statement: Subgradient descent achieves the same rate of convergence as the plain gradient descent, given the same step size, and is computationally more efficient. 
+	%	
+	
+	\begin{conf}
+		
+		\textbf{Solution:} 	
+		
+		While it is true that in theory the subgradient descent achieves the same rate of convergence as the plain gradient descent, given the same step size, it is not true that the former is superior to the latter regarding the computational complexity.
+%		
+		This is due to the fact that computing a subgradient is in general a more involved task than computing the gradient (if it exists).
+%		
+%		However, the plain gradient descent might not converge at all, if the objective function 
+		
+	\end{conf}	
+	
+%	\item [(d)] 
+	%	
+\end{itemize}
+
+
+
+\newpage
+
+
+\newcommand{\lhinge}{\l^{\texttt{hinge}}}
+\newcommand{\lzeroone}{\l^{0-1}}
+\newcommand{\lmls}{\l^{\texttt{mls}}}
+
+\aufgabe{3} 
+%
+\begin{itemize}
+%	
+ 	\item [(a)]	Consider the function 
+	%
+	$$ f(\thetab) = \frac{1}{100}\left(\thetab[1]- \frac52\right)^2 + 2\left(\thetab[2]-\frac52\right)^2. $$
+	%
+	Let $\gamma=1/4$ and $\thetab_0 =(-\frac52,-\frac52)^\top.$ 
+	%
+	\underline{Compute} the first 2 iterations of 
+	%
+	%
+	\begin{enumerate}
+		%
+		\item [(i)] Adagrad with $\varepsilon=0.$
+		
+			\begin{conf}
+			
+			\textbf{Solution:} 	
+			
+			The gradient of $f$ is 
+%			
+			$$ \nabla f(\thetab) =	\left(	\begin{array}{c}
+				\frac{2}{100}(\thetab[1]- \frac52) \\ 4(\thetab[2]- \frac52)
+			\end{array}		\right)	$$
+%			
+			\textbf{First iteration} of Adagrad:
+			
+			$$ \nabla f(\thetab_0) =	\left(	\begin{array}{c}
+				\frac{2}{100}(-\frac52 - \frac52) \\ 4(-\frac52  - \frac52)
+			\end{array}		\right)	=  	\left(	\begin{array}{c}
+			-\frac{1}{10}  \\ -20
+		\end{array}		\right)	$$
+%			
+		so that
+			\begin{align*}
+%				
+					\s_0[1]      &=  (\nabla f(\thetab_0) [1])^2 =  \frac{1}{100} \\
+					\s_0[2]      &=  (\nabla f(\thetab_0) [2])^2 =  400  
+%				
+			\end{align*}
+%			
+			and thus 
+%
+			\begin{align*} 
+%				\label{def_adagrad}
+				%	
+				\thetab_{1} 
+%				
+				=  \left(  	\begin{array}{c} \thetab_0[1]  \\  \thetab_0[2] \end{array}		\right) - \gamma \left(	\begin{array}{c}  \frac{\nabla f(\thetab_0) [1]}{\varepsilon +\sqrt{\s_0[1]}} \\ \vdots \\ \frac{\nabla f(\thetab_0) [d]}{\varepsilon + \sqrt{\s_0[d]}} \end{array}		\right) 
+%				
+				=  \left(  	\begin{array}{c} -\frac52 + \frac{1}{4} \\ - \frac52 + \frac{1}{4}\end{array}	\right) 
+%				
+				&=   \left(  	\begin{array}{c} -\frac94 \\ - \frac94 \end{array}	\right) .
+				%	
+			\end{align*}
+			
+			\textbf{Second iteration} of Adagrad:
+			
+			$$ \nabla f(\thetab_1) =	\left(	\begin{array}{c}
+				\frac{2}{100}(-\frac94 - \frac52) \\ 4(-\frac94  - \frac52)
+			\end{array}		\right)	=  	\left(	\begin{array}{c}
+				-\frac{19}{200}  \\ -19
+			\end{array}		\right)	$$
+			%			
+			so that
+			\begin{align*}
+				%				
+				\s_1[1]      &=  (\nabla f(\thetab_0) [1])^2 + \nabla f(\thetab_1) [1])^2 =  \frac{1}{100} + \frac{361}{40000} = \frac{761}{40000} \\
+				\s_2[2]      &=  (\nabla f(\thetab_0) [2])^2 + \nabla f(\thetab_1) [2])^2=  400  + 361 = 761
+				%				
+			\end{align*}
+			%			
+			and thus 
+			%
+			\begin{align*} 
+				%				\label{def_adagrad}
+				%	
+				\thetab_{2} 
+				%				
+				=  \left(  	\begin{array}{c} \thetab_1[1]  \\  \thetab_1[2] \end{array}		\right) - \gamma \left(	\begin{array}{c}  \frac{\nabla f(\thetab_1) [1]}{\varepsilon +\sqrt{\s_1[1]}} \\ \vdots \\ \frac{\nabla f(\thetab_1) [d]}{\varepsilon + \sqrt{\s_1[d]}} \end{array}		\right) 
+				%				
+				=  \left(  	\begin{array}{c} -\frac94 + \frac{19}{4\sqrt{761}} \\ - \frac94  + \frac{19}{4\sqrt{761}} \end{array}	\right) 
+				%				
+				&\approx   \left(  	\begin{array}{c} -2.077813 \\ -2.077813 \end{array}	\right) .
+				%	
+			\end{align*}
+		\end{conf}	
+		
+		%	
+		\item[(ii)] RMSprop with $\varepsilon=0$ and $c=9/10.$
+		
+					\begin{conf}
+			
+			\textbf{Solution:} 	
+			
+			The gradient of $f$ is 
+			%			
+			$$ \nabla f(\thetab) =	\left(	\begin{array}{c}
+				\frac{2}{100}(\thetab[1]- \frac52) \\ 4(\thetab[2]- \frac52)
+			\end{array}		\right)	$$
+			%			
+			\textbf{First iteration} of RMSprop:
+			
+			$$ \nabla f(\thetab_0) =	\left(	\begin{array}{c}
+				\frac{2}{100}(-\frac52 - \frac52) \\ 4(-\frac52  - \frac52)
+			\end{array}		\right)	=  	\left(	\begin{array}{c}
+				-\frac{1}{10}  \\ -20
+			\end{array}		\right)	$$
+			%			
+			so that
+			\begin{align*}
+				%				
+				\s_0[1]      &=  (1-c)(\nabla f(\thetab_0) [1])^2 =  \frac{1}{1000} \\
+				\s_0[2]      &=  (1-c)(\nabla f(\thetab_0) [2])^2 =  40  
+				%				
+			\end{align*}
+			%			
+			and thus 
+			%
+			\begin{align*} 
+				%				\label{def_adagrad}
+				%	
+				\thetab_{1} 
+				%				
+				=  \left(  	\begin{array}{c} \thetab_0[1]  \\  \thetab_0[2] \end{array}		\right) - \gamma \left(	\begin{array}{c}  \frac{\nabla f(\thetab_0) [1]}{\varepsilon +\sqrt{\s_0[1]}} \\ \vdots \\ \frac{\nabla f(\thetab_0) [d]}{\varepsilon + \sqrt{\s_0[d]}} \end{array}		\right) 
+				%				
+				=  \left(  	\begin{array}{c} -\frac52 + \frac{\sqrt{20}}{4} \\ - \frac52 + \frac{\sqrt{20}}{4} \end{array}	\right) 
+				%				
+				&=   \left(  	\begin{array}{c} -1.709431 \\ - 1.709431 \end{array}	\right) .
+				%	
+			\end{align*}
+			
+			\textbf{Second iteration} of RMSprop:
+			
+			$$ \nabla f(\thetab_1) =	\left(	\begin{array}{c}
+				\frac{2}{100}(-1.709431- \frac52) \\ 4(-1.709431  - \frac52)
+			\end{array}		\right)	=  	\left(	\begin{array}{c}
+				-0.08418862  \\ -16.83772
+			\end{array}		\right)	$$
+			%			
+			so that
+			\begin{align*}
+				%				
+				\s_1[1]      &=  c \s_0[1] + (1-c)\nabla f(\thetab_1) [1])^2 =  \frac{9}{10000} + 0.0007087724 = 0.001608772 \\
+				\s_2[2]      &=  c \s_0[2] + (1-c)\nabla f(\thetab_1) [2])^2 =  36  + 28.35088 = 64.35088
+				%				
+			\end{align*}
+			%			
+			and thus 
+			%
+			\begin{align*} 
+				%				\label{def_adagrad}
+				%	
+				\thetab_{2} 
+				%				
+				=  \left(  	\begin{array}{c} \thetab_1[1]  \\  \thetab_1[2] \end{array}		\right) - \gamma \left(	\begin{array}{c}  \frac{\nabla f(\thetab_1) [1]}{\varepsilon +\sqrt{\s_1[1]}} \\ \vdots \\ \frac{\nabla f(\thetab_1) [d]}{\varepsilon + \sqrt{\s_1[d]}} \end{array}		\right) 
+				%				
+				&=  \left(  	\begin{array}{c} -1.709431 + \frac{0.08418862}{4\sqrt{0.001608772}} \\ -1.709431  + \frac{16.83772}{4\sqrt{64.35088}} \end{array}	\right) \\
+				%				
+				&\approx   \left(  	\begin{array}{c} -1.184688 \\ -1.184688 \end{array}	\right) .
+				%	
+			\end{align*}
+		\newpage
+		\end{conf}	
+		%		
+	\end{enumerate}
+%
+	\item [(b)] \underline{Compare and contrast} Adagrad and RMSprop regarding their way of how they rescale the step sizes. In particular, what are the advantages and disadvantages of each strategy?
+	
+	\begin{conf}
+		%	
+		\textbf{Solution:}
+		%
+		The main difference between Adagrad and RMSprop is in the squared gradient term $\s_t:$ 
+		%
+		Adagrad stores the cumulative sum of the squared past gradients, while RMSprop stores an exponential moving average of these. 
+		%
+		Note that the sum and the average have different scales and if the gradient scale remains consistent, then they will differ by approximately a factor of $t$. 
+		%
+		As a consequence, the updates of the step sizes will be different by a scale factor of $O(1/\sqrt{t}).$
+%		
+		Adagrad's strategy is advantageous in cases where the gradients are sparse, while otherwise RMSprop is usually preferable. 
+%		
+		This is due to the fact that Adagrad's effective step size tends to zero quite quickly, while RMSprop's does not.
+%		
+	\end{conf}
+%	
+\end{itemize}
+
+
+
+\newpage
+
+\aufgabe{4}
+%
+Recall the proximal mapping for some function $h:$ 
+%
+\begin{align} \label{def:proximal_mapping}
+	%	
+	\prox_{h,\lambda, \gamma}(\z) = \arg\min_{\thetab \in \Theta} \left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right),
+	%	
+\end{align}
+%
+where $\gamma>0,\lambda\geq 0.$ 
+%
+\begin{itemize}
+	%	
+	\item[(a)] \underline{Explain} the functionality of the proximal mapping and \underline{give} the definition of  the proximal gradient descent.
+	
+	\begin{conf}
+%		
+
+		\textbf{Solution:}
+		
+		The proximal mapping can be seen as a combination of a projection operator and a $(\lambda \cdot h)$-minimization-operator: It tries to return a value which is on $\Theta$ close to its input $\z$ like a projection, but simultaneously moves its return value into the direction of a minimizer of $\lambda h.$
+		
+		
+		The \emph{proximal gradient descent method} for the objective function $f(\thetab) = g(\thetab) + \lambda h (\thetab)$ considers formally the update step
+		%
+		$$	\thetab_{t+1}  = \prox_{h,\lambda, \gamma_t}(\thetab_{t} - \gamma_t \nabla g(\thetab_{t})), \quad t=0,1,\ldots	$$
+		
+%		Let us define for some $\gamma>0,\lambda\geq 0$ and a function $h$ the function
+%		%
+%		\begin{align} \label{def:proximal_mapping}
+%			%	
+%			\prox_{h,\lambda, \gamma}(\z) = \argmin_{\thetab \in \Theta} \left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right),
+%			%	
+%		\end{align}
+%		%
+%		which is called the \emph{proximal mapping for $\lambda, \gamma$ and $h.$}
+%		%
+
+%		
+	\end{conf}
+	
+	%	
+	\item[(b)] Consider $h(\thetab) = \frac{\thetab^\top A \thetab}{2} - \bvec^\top \thetab$ 
+	for some positive semi-definite matrix  $A \in \R^{d \times d}$  and some vector $\bvec \in \R^d.$
+%	
+	\underline{Show} that
+%	
+	$$	\prox_{h,1, \gamma}(\z)	= \left( A + \frac{1}{\gamma}I_{d \times d}	\right)^{-1} \left(\bvec + \frac{\z}{\gamma}  \right). $$
+	%	
+	
+		\begin{conf}
+		%		
+		
+		\textbf{Solution:}
+		
+		\begin{align*} 
+%			\label{def:proximal_mapping}
+			%	
+			\prox_{h,1, \gamma}(\z) 
+%			
+			&= \arg\min_{\thetab \in \Theta} \left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2   +  h(\thetab)\right), \\
+%				
+			&= \arg\min_{\thetab \in \Theta} \underbrace{\left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2   +   \frac{\thetab^\top A \thetab}{2} - \bvec^\top \thetab \right)}_{=:F(\thetab)}.
+			%	
+		\end{align*}
+%		
+		We compute a minimizer of the function $F(\thetab):$
+%		
+		\begin{align*}
+%			
+			\mathbf{0} \stackrel{!}{=} \nabla F(\thetab) 
+			&\quad \Leftrightarrow \quad \mathbf{0} \stackrel{!}{=} \frac{\thetab - \z}{\gamma} + A\thetab - \bvec  \\
+			& \quad \Leftrightarrow \quad  \mathbf{0} \stackrel{!}{=} I_{d\times d}\thetab - \z + \gamma A\thetab - \gamma \bvec  \\
+			& \quad \Leftrightarrow \quad  \gamma \bvec + \z \stackrel{!}{=} (I_{d\times d} + \gamma A)\thetab     \\
+			& \quad \Leftrightarrow \quad  (I_{d\times d} + \gamma A)^{-1} (\gamma \bvec + \z) \stackrel{!}{=} \thetab     \\
+			& \quad \Leftrightarrow \quad   \left( A + \frac{1}{\gamma}I_{d \times d}	\right)^{-1} \left(\bvec + \frac{\z}{\gamma}  \right) \stackrel{!}{=} \thetab     
+%			
+		\end{align*}
+%		
+		The function $F$ is (strictly) convex (sum of two quadratic forms is still a quadratic form) and therefore the latter $\thetab$ is the minimizer of $F$ and thus corresponds to the return value of $\prox_{h,1, \gamma}(\z) .$
+%		
+	\end{conf}
+	
+	\item [(c)] \underline{Provide} a function $h,$ respectively, such that the proximal gradient descent corresponds to 
+%	
+	\begin{itemize}
+%		
+		\item [(i)] the plain gradient descent;
+		
+		\begin{conf}
+			%	
+			\textbf{Solution:}
+			%	
+			This only works if $\Theta = \R^d.$
+%			
+			In this case, we can use $h(\thetab) = c$ for some constant.
+%			
+			So that, $\nabla f(\thetab) = \nabla g(\thetab)$
+			The exercise: There is no function $h$ which can do that! 
+			
+			Sorry, my bad!
+		\end{conf}
+%		
+		\item [(ii)] the projected gradient descent.
+%		
+
+		\begin{conf}
+			%	
+			\textbf{Solution:}
+			%	
+			
+			If 
+			$h(\thetab) = \ind_{  \thetab \notin \Theta  } \cdot \infty, $
+			%
+			then 
+			%
+			\begin{align*}
+				%	
+				\prox_{h,\lambda, \gamma}(\z) &= \arg\min_{\thetab \in \Theta} \left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2   + \lambda \cdot h(\thetab)\right) \\ &=  \arg\min_{\thetab \in \Theta} \left(\frac{1}{2\gamma} \norm{\thetab -  \z }^2 \right) = \Pi_\Theta(\z).
+				%	
+			\end{align*}
+%		
+			Thus, 
+%			
+			$$	\thetab_{t+1}  = \prox_{h,\lambda, \gamma_t}(\thetab_{t} - \gamma_t \nabla g(\thetab_{t})) = \Pi_\Theta(\thetab_{t} - \gamma_t \nabla g(\thetab_{t})), \quad t=0,1,\ldots	$$		
+%			
+			which is the projected gradient descent.	
+		\end{conf}
+	\end{itemize}
+%	
+
+\end{itemize}
+
+
+
+
+
+
+
+\newpage
+
+\newcommand{\p}{\mathbf{p}}
+
+\aufgabe{5} 
+%
+Consider a sum structured objective function 
+%
+$$	f(\thetab) = \frac{1}{N} \sum_{i=1}^N f_i(\thetab).	$$
+%
+The simple stochastic gradient descent (SGD) algorithm chooses in each iteration the component of $f,$ for which we compute the gradient, uniformly at random:
+%
+\begin{align} \label{def_stochastic_gradient_descent}
+	%	
+	\begin{split}
+		%		
+		&i_t \sim \mathrm{Unif}(1,2,\ldots,N)\\
+		%	
+		&\thetab_{t+1} = \thetab_{t} - \gamma_{t} \nabla f_{i_t}(\thetab_{t}),
+		%		
+	\end{split}
+	%	
+\end{align}
+%
+Sometimes it is possible to speed up SGD by performing importance sampling.
+%
+\begin{itemize}
+%	
+	\item [(a)] Consider some probability distribution $\mathbf{p} = (\mathbf{p}[1],\ldots,\mathbf{p}[N])^\top$ with $\mathbf{p}[i]>0$ and $\sum_{i=1}^N \mathbf{p}[i] =1.$
+%	
+	We modify \eqref{def_stochastic_gradient_descent} as follows:
+%
+	\begin{align} \label{def_stochastic_gradient_descent_IS}
+		%	
+		\begin{split}
+			%		
+			&i_t \sim \mathrm{Cat}\left(\mathbf{p}[1],\ldots, \mathbf{p}[N] \right) \\
+			%	
+			&\thetab_{t+1} = \thetab_{t} - \gamma_{t} \frac{\nabla f_{i_t}(\thetab_{t})}{\mathbf{p}[i_t] N }.
+			%		
+		\end{split}
+		%	
+	\end{align}
+%
+	\underline{Show} that $\g_t =  \frac{\nabla f_{i_t}(\thetab_{t})}{\mathbf{p}[i_t] N }$ is an unbiased estimate of $\nabla f(\thetab_t).$
+	
+	 \begin{conf}
+		% 	
+		\textbf{Solution: }
+		% 	
+		
+		\begin{align*}
+%			
+			\E\left[	\g_t \, | \, \thetab_t	\right]
+%			
+			&= \E_{i_t \sim \mathrm{Cat}\left(\mathbf{p}\right)}\left[	\frac{\nabla f_{i_t}(\thetab_{t})}{\mathbf{p}[i_t] N } \, \Big| \, \thetab_t	\right] \\
+%			
+			&= \sum_{j=1}^N \mathbf{p}[j] \cdot \frac{\nabla f_{j}(\thetab_{t})}{\mathbf{p}[j] N} \\
+%			
+			&= \frac{1}{N} \sum_{j=1}^N  \nabla f_{j}(\thetab_{t}) = f(\thetab_t)
+%			
+		\end{align*}
+		\clearpage
+		% 	
+	\end{conf}
+%
+	\item [(b)] Let $\Delta_N = \{	\mathbf{p} = (\mathbf{p}[1],\ldots,\mathbf{p}[N])^\top \in [0,1]^N \, | \,  \sum_{i=1}^N \mathbf{p}[i] =1	\}.$
+%	
+	For positive constants $c_1,\ldots,c_N \in \R^+_0$ let
+%	
+	$$  g(\p) = \sum_{i=1}^N \frac{c_i^2}{\p[i]}, \quad \p \in  \Delta_N .$$
+%	
+	\underline{Show} that the minimum of $g$ over $\Delta_N $ is $ \p^*=(\p^*[1], \ldots,\p^*[N])$ with 
+%	
+	$$ \p^*[i] = \frac{c_i}{\sum_{i=1}^N c_i}, \quad i=1,\ldots,N. $$
+%
+
+	\emph{Hint:} Recall that for a convex and differentiable function $f$ it holds that $\x \in \Theta$ is optimal (i.e.\ a global minimum) if and only if $\x\in \Theta$ and  $\nabla f(\x)^\top (\y-\x) \geq 0$ for any $\y\in \Theta.$
+	
+	\begin{conf}
+		% 	
+		\textbf{Solution: }
+		% 	
+		
+		Let us abbreviate $c=\sum_{i=1}^N c_i.$ Then,
+%		
+		$$  \nabla g(\p) = \left(	\begin{array}{c}  -\frac{c_1^2}{ \p[1]^2  } \\ \vdots \\ -\frac{c_N^2}{ \p[N]^2  } \end{array}		\right)  \quad \Rightarrow \quad  \nabla g(\p^*) =  -c^2 \left(	\begin{array}{c}  1 \\ \vdots \\ 1  \end{array}		\right) $$
+%		
+		Thus,
+%		
+		\begin{align*}
+			%			
+		\nabla g(\p^*)^\top (\p - \p^*)
+			%	
+			&= - c^2  \cdot (1,\ldots,1)(\p - \p^*) \\
+%			
+			&= - c^2  \cdot ((1,\ldots,1)\p - (1,\ldots,1)\p^*) \\
+%					
+			&= - c^2 ( \underbrace{\sum_{i=1}^N \p[i]}_{=1}  -  \underbrace{\sum_{i=1}^N \p^*[i]}_{=1}) =0.
+			%			
+		\end{align*}
+		\clearpage
+		% 	
+	\end{conf}
+	
+%
+	\item [(c)] Use your findings in (b) to \underline{derive} the optimal sampling probability $\p^*$ to minimize the variance of $\g_t,$ i.e.
+%	
+	$$	\E \left[   \norm{ \g_t - \nabla f(\thetab_t) }^2  \right] = \E \left[   \norm{\g_t }^2 \right] - \norm{\nabla f(\thetab_t)}^2 .	$$
+	
+	\begin{conf}
+		% 	
+		\textbf{Solution: }
+		% 	
+		
+		Note that 
+%		
+		\begin{align*}
+%			
+			\norm{\g_t }^2 = \sum_{j=1}^d   (\g_t[j])^2  
+			&= \sum_{j=1}^d    \left( \frac{\nabla f_{i_t}(\thetab_{t}) [j]}{\mathbf{p}[i_t] N } \right)^2 \\
+			&= \frac{1}{(\mathbf{p}[i_t] N)^2} \sum_{j=1}^d    \left( \nabla f_{i_t}(\thetab_{t}) [j] \right)^2 \\
+			&= \frac{1}{(\mathbf{p}[i_t] N)^2} \sum_{j=1}^d    \norm{\nabla f_{i_t}(\thetab_{t}) }^2. 
+%			
+		\end{align*}
+		%		
+		With this,
+%		
+		\begin{align*}
+			%			
+			\E \left[   \norm{ \g_t - \nabla f(\thetab_t) }^2  \right] 
+%			
+			&= \E \left[   \norm{\g_t }^2 \right] - \norm{\nabla f(\thetab_t)}^2 \\
+%			
+			&= \sum_{i=1}^N  \mathbf{p}[i] \ \cdot \ \frac{1}{(\mathbf{p}[i] N)^2} \sum_{j=1}^d    \norm{\nabla f_{i}(\thetab_{t}) }^2 - \norm{\nabla f(\thetab_t)}^2 \\
+			%			
+			&= \sum_{i=1}^N \frac{    \left( \frac{1}{N} \norm{f_i(\thetab_t)} \right)^2}{ \mathbf{p}[i]}  - \norm{\nabla f(\thetab_t)}^2 
+			%					
+			%			
+		\end{align*}
+%		
+		Thus, we choose $c_i :=  \frac{1}{N} \norm{f_i(\thetab_t)}$ and then the first term is of the same form as $g$ above.
+%		
+		Accordingly, the optimal probability is
+%		
+		$$ \p^*[i] = \frac{c_i}{\sum_{i=1}^N c_i}  =   \frac{\norm{f_i(\thetab_t)}}{\sum_{i=1}^N \norm{f_i(\thetab_t)}}  , \quad i=1,\ldots,N. $$
+		% 	
+	\end{conf}
+%	 
+\end{itemize}
+ 
+
+ 
+
+\newpage
+
+\bonusaufgabe 
+%
+Consider the function $f(\theta) = \sqrt{\theta^2 +1}.$
+%
+\begin{itemize} 
+	%	
+	\item [(a)] Is $f$ $\alpha$-strongly convex? If yes, specify $\alpha.$
+	
+	\begin{conf}
+		\textbf{Solution:}
+		
+		Yes, since the function $g(\theta)= f(\theta) - \alpha/2 \theta^2$ is convex:
+%		
+		\begin{align*}
+%			
+			\nabla g(\theta) &= \frac{ \theta}{\sqrt{\theta^2 +1}} - \alpha \theta \\
+%			
+			\nabla  \nabla^\top g(\theta) &=  \frac{ \sqrt{\theta^2 +1}  - \frac{\theta^2}{\sqrt{\theta^2 +1}}  } {{\theta^2 +1}} - \alpha \\
+%			
+			&=  \frac{ (\theta^2 +1) - \theta^2  } {(\theta^2 +1)^{3/2}} - \alpha = \frac{1 } {(\theta^2 +1)^{3/2}} - \alpha \\
+%			
+		\end{align*}
+%	
+		as long as $\alpha \leq  \min_{\theta \in \Theta} \frac{1 } {(\theta^2 +1)^{3/2}}.$
+		
+	\end{conf}
+%	
+	\item [(b)] Is $f$ $\beta$-smooth? If yes, specify $\beta.$
+	
+	\begin{conf}
+		\textbf{Solution:}
+		
+		Yes, since the function $h(\theta)= \beta/2 \theta^2 - f(\theta)$ is convex:
+		%		
+		\begin{align*}
+			%			
+			\nabla h(\theta) &=  \beta \theta - \frac{ \theta}{\sqrt{\theta^2 +1}}  \\
+			%			
+			\nabla  \nabla^\top h(\theta) &=  \beta -  \frac{1 } {(\theta^2 +1)^{3/2}} 
+			%			
+		\end{align*}
+		%	
+		as long as $\beta \geq  \max_{\theta \in \Theta} \frac{1 } {(\theta^2 +1)^{3/2}} = 1.$
+		
+	\end{conf}
+	
+%	
+	\item [(c)] \underline{Show} that Newton's method, i.e.,
+%	
+	\begin{align} \label{def:multivariate_newton_optimization}
+		%	
+		\thetab_{t+1} = \thetab_t - ( \nabla \nabla^\top f(\thetab_{t})   )^{-1} \nabla f(\thetab_t),
+		%	
+	\end{align}
+%
+	will be
+%	
+	$$  \theta_{t+1} = - \theta^3_t. $$
+	
+	\begin{conf}
+		\textbf{Solution:}
+		
+		Newton's method is in this case:
+		%		
+		\begin{align*}
+			%			
+			\theta_{t+1} &=  \theta_t - \frac{\nabla f(\theta_t)}{\nabla \nabla^\top f(\theta_t)}\\
+			%			
+			&=  \theta_t-  \frac{ \theta_t (\theta_t^2 +1)^{3/2}}{\sqrt{\theta_t^2 +1}}  \\
+%			
+			&=  \theta_t-   \theta_t (\theta_t^2 +1) =  - \theta^3_t.
+			%			
+		\end{align*}
+		%	
+		\clearpage
+	\end{conf}
+	
+%	
+	\item [(d)] In light of the results in (c), \underline{explain} what can go wrong with Newton's method. How can this be avoided?
+	%	
+	
+	\begin{conf}
+		\textbf{Solution:}
+		
+		If $\theta_t = 1$ we are stuck, since $\theta_{t+1}=-1,$ $1=\theta_{t+2}$,  $-1=\theta_{t+3}, \ldots$
+%		
+
+		If $|\theta_t|>1$ we diverge, since then $|\theta_{t+1}|<|\theta_{t+2}|<\ldots$
+		%		
+		
+		This can be avoided by introducing a step size $\gamma_t:$ 
+		
+		\begin{align*}
+			%			
+			\theta_{t+1} &=  \theta_t - \gamma_t \frac{\nabla f(\theta_t)}{\nabla \nabla^\top f(\theta_t)}\\
+			%			
+			&=  \theta_t-  \gamma_t \frac{ \theta_t (\theta_t^2 +1)^{3/2}}{\sqrt{\theta_t^2 +1}}  \\
+			%			
+			&=  \theta_t-   \gamma_t \theta_t (\theta_t^2 +1) = (1-\gamma_t) \theta_t  - \gamma_t \theta^3_t.
+			%			
+		\end{align*}
+		%	
+		If the step size decrease appropriately over the iterations, then the procedure will converge to the minimum.
+	\end{conf}
+\end{itemize}
+
+
+
+
+
+
+
+
+
+\end{document}

@@ -1,0 +1,151 @@
+
+
+
+Suppose we are interesting in finding the root of a function $F:\Theta \to \R^d,$ i.e., a point $\thetab$ such that $F(\thetab)= \mathbf{0}.$
+%
+The \emph{Newton-Raphson}\footnote{Invented by Sir Isaac Newton and formalized by Joseph Raphson} method is an iterative method for this purpose, which has been initially considered for the case of a univariate function, i.e., $F:\R \to \R,$ but which can be easily generalized to the multivariate case.
+%
+%For illustration purposes, we also consider the case of a univariate function $g.$
+%
+
+The starting point is somewhat similar to the first-order methods in the sense that we also want to have a sequence $\thetab_0, \thetab_1, \thetab_2,\ldots$ such that for
+each $t \geq  0$, the next element $\thetab_{t+1}$ is obtained from $\thetab_t$ by going one step to $\v_t$ as in \eqref{def_gradient_descent_general}.
+%
+However, the main difference is that we have an additional constraint in the sense that this sequence should approach a root of $F.$
+%Formally,
+%%
+%\begin{align} \label{def_gradient_descent_general}
+%	%	
+%	\thetab_{t+1} = \thetab_{t} + \v_t.
+%	%	
+%\end{align}
+%%
+Nevertheless, we can once again use a first-order Taylor approximation for this purpose.
+%
+To be more precise, suppose $F$ is continuously differentiable, then by a first-order Taylor approximation (see Section \ref{appendix:taylor}), we obtain for $\norm{\v_t}$ close to zero that
+%
+\begin{align} \label{display:taylor_approx_motivation_newton_raphson}
+	%	
+	\begin{split}
+		%	
+		F(\thetab_{t+1} ) 
+		%	
+		&= F(\thetab_t + \v_t) \\
+		%	
+		&= F(\thetab_t) + \mathbf{J}\big(F(\thetab_{t}) \big) \v_t + o(\norm{\v_t}) \\
+		%	
+		&\approx F(\thetab_t) + \mathbf{J}\big(F(\thetab_{t}) \big) \v_t,
+		%	
+	\end{split}
+	%
+\end{align}
+%
+where $\mathbf{J}\big(F(\thetab_{t}) \big)$ is the Jacobian matrix of $F$ at $\thetab_{t}).$
+%
+Thus, we can solve the following 
+%
+\begin{align*}
+%	
+	F(\thetab_t) + \mathbf{J}\big(F(\thetab_{t}) \big) \v_t = 0
+%	
+\end{align*}
+%
+with respect to $\v_t,$ which answers the question on how to choose $\v_t:$ 
+%
+\begin{align*}
+	%	
+	 \v_t = - ( \mathbf{J}\big(F(\thetab_{t}) \big)  )^{-1} F(\thetab_t),
+	%	
+\end{align*}
+%
+provided that the Jacobian matrix is invertible.
+%
+%
+Thus, the resulting iteration procedure is
+%\\
+\begin{align} \label{def:multivariate_newton_raphson}
+%	
+	\thetab_{t+1} = \thetab_t - ( \mathbf{J}\big(F(\thetab_{t}) \big)  )^{-1} F(\thetab_t),
+%	
+\end{align}
+%
+which is the Newton-Raphson method.
+%
+
+Suppose that $F$ is univariate, then the latter corresponds to 
+%
+\begin{align}\label{def:univariate_newton_raphson}
+	%	
+	\theta_{t+1} = \theta_t - F(\theta_t)/ (\nabla F(\theta_{t})),
+	%	
+\end{align} 
+%
+since $\nabla F(\thetab_{t})$ is a scalar in this case.
+%
+In the following figure we see the geometrical idea of this procedure:
+%
+The point $\theta_{t+1}$ is the one along the tangent line of $F$ at $\theta_t$ that intersects with the $x$-axis, which mathematically simply means that $\theta_{t+1}$ fulfills
+%
+$$  F(\theta_t) +  \nabla F(\theta_{t})(\theta - \theta_t)  = 0. $$
+%
+
+
+% TODO: \usepackage{graphicx} required
+\begin{figure}[ht!]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Pictures/Newton_Raphson}
+%	\caption{}
+%	\label{fig:newtonraphson}
+\end{figure}
+
+Note that the Newton-Raphson iteration fails if the current Jacobian matrix $\mathbf{J}\big(F(\thetab_{t}) \big)$ is not invertible, which, in the one-dimensional case, simply means that $ \nabla F(\theta_{t})$ is zero.
+%
+Similarly, if the (matrix-)norm of the current Jacobian matrix is very small, the procedure will run into problems as well.
+%
+
+
+\emph{\textbf{Example:}} Consider $F(\theta)=\theta^2 - R,$ where $R\geq 0.$ Obviously, the roots of $F$ are $\sqrt{R}$ and $-\sqrt{R}.$
+%
+The gradient of $F$ is 
+%
+$$	\nabla F(\theta) = 2\theta,	$$
+%
+so that \eqref{def:univariate_newton_raphson} is\footnote{This is actually the Babylonian method of calculating square roots.}
+%
+\begin{align*}
+%	
+	\theta_{t+1} = \theta_t - \frac{\theta^2_t - R}{2\theta_t} = \frac{1}{2} \left(	\theta_t + \frac{R}{\theta_t}	\right).
+%	
+\end{align*}
+%
+We can make the following observations:
+
+\begin{itemize}
+	\item If $\theta_0>0,$ then it holds that 
+	%
+	$$ 	
+	\theta_{t+1} = \frac{1}{2} \left(	\theta_t + \frac{R}{\theta_t}	\right) \geq \frac{\theta_t}{2}. $$
+	%
+	\item If $\theta_0 =R$ and $R\geq 1,$ then after $T \geq \log(R)/2$ iterations, it holds that $\theta_t< 2\sqrt{R}.$
+%	
+	\item If $\theta_0 - \sqrt{R} < 1/2,$ then 
+%	
+	$$ \theta_{t+1}  - \sqrt{R} = \frac{1}{2 \theta_t} \left( \theta_t - \sqrt{R} \right)^2. $$
+%	
+	Thus, if $R\geq 1/4$ then $\theta_t \geq \sqrt{R} \geq 1/2$ and thus
+%	
+	$$ \theta_{t+1}  - \sqrt{R} \leq \left( \theta_t - \sqrt{R} \right)^2. $$
+%	
+	Recursively we obtain after $T$ iterations:
+%	
+	$$ \theta_T - \sqrt{R} \leq   \left( \theta_0 - \sqrt{R} \right)^{2T} < \left( \frac12 \right)^{2T}.$$
+%
+	So, once we are close to (i.e., $\theta_t \geq \sqrt{R} \geq 1/2$) the error tends to zero quadratically.
+%
+\end{itemize}
+
+
+
+
+
+

@@ -1,0 +1,241 @@
+\documentclass[aspectratio=149,handout]{beamer} %Other possible values are: 1610, 149, 54, 43 and 32.
+%\documentclass[aspectratio=149]{beamer} %Other possible values are: 1610, 149, 54, 43 and 32.
+
+\setbeamercovered{transparent}
+% % % % % % 
+% Packages%
+% % % % % % 
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+
+\usepackage{subfigure}
+\usepackage{enumitem}
+%\usepackage{enumerate}
+\usepackage{graphicx}
+\usepackage[english]{babel}
+\usepackage[ansinew]{inputenc} % to include Umlaute
+\usepackage{fancyhdr}
+\usepackage{color}
+\usepackage{datetime}
+\usepackage{tikz}
+\usepackage{tkz-berge}
+%\usepackage{subcaption}
+\usepackage[babel=true]{csquotes}
+\usepackage{blindtext}
+\usepackage{datetime}
+\usepackage{lmodern}
+\usepackage{nicefrac}
+
+\usepackage{algorithm,algorithmic}
+\usepackage{multicol}
+\usepackage{marvosym}
+\usepackage{wrapfig}
+\usepackage{listings}
+\usepackage{verbatim}
+\usepackage{bbm}
+
+\usepackage[official]{eurosym}
+% making boxes around equations
+\usepackage{tcolorbox}
+
+\usepackage{transparent}
+
+
+\usepackage[framemethod=TikZ]{mdframed}
+\mdfdefinestyle{MyFrame}{%
+	linecolor=black,
+	outerlinewidth=2pt,
+	roundcorner=20pt,
+	innertopmargin=0pt,
+	innerbottommargin=0pt,
+	innerrightmargin=20pt,
+	innerleftmargin=20pt,
+%	backgroundcolor=gray!50!white
+}
+	
+%\definecolor{hniblue}{RGB}{0,58,129} 
+\definecolor{hniblue}{RGB}{0,148,64}
+\newcommand{\HRule}[1]{\textcolor{hniblue}{\rule{\linewidth}{#1}}}
+\setbeamersize{text margin left=0.035\linewidth,text margin right=20pt,}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Für Definitionen
+\newtheorem*{lem}{Lemma}
+\newtheorem*{bem}{Bemerkung}
+\newtheorem*{defi}{Definition}
+\newtheorem{satz}{Theorem}
+\newtheorem*{ziel}{Goals/Questions:}
+
+\newtheorem{satzwied}{Theorem} 
+\setcounter{satzwied}{2}
+
+\newtheorem{assump}{Assumption} 
+
+\setlist[itemize,1]{label={$\bullet$}}
+\setlist[itemize,2]{label={{\small$ \square$}}}
+\setlist[itemize,3]{label={$\star$}}
+\setlist[itemize,4]{label={$-$}}
+
+% % % % % % % % % % % % 
+% Author, title, etc. %
+% % % % % % % % % % % % 
+
+
+\author[V.\ Bengs]{Dr. Viktor Bengs}
+\institute[LMU Munich]{Universität Paderborn}
+\title[Online Machine Learning and Bandits]{Online Machine Learning and Bandits \\ Winter semester 2022/2023}
+%\subtitle[TEST]{subtitle}
+\logo{\pgfputat{\pgfxy(0.6,-0.3)}{\pgfbox[right,base]{\includegraphics[scale=0.3]{lmulogo.pdf} \hspace{0.075\linewidth} }}}
+%\logo{\pgfputat{\pgfxy(0,0)}{\pgfbox[right,base]{\includegraphics[scale=0.12]{Heinz_Nixdorf_Institut_Logo.pdf} \hspace{0.035\linewidth} }}}
+\newcommand{\nologo}{\setbeamertemplate{logo}{}}
+
+% % % % % % % % % % % % % % 
+% Standard footline style %
+% % % % % % % % % % % % % %
+%/\inserttotalframenumber
+\newcommand{\TextOfTheFootLine}{\insertframenumber \hspace{5pt} \textcolor{gray}{\insertsection} \hspace{10pt} \insertshorttitle}
+\setbeamertemplate{footline}[text line]{%
+	\parbox{0.89\linewidth}{
+		\vspace*{-26.5pt} \HRule{0.6pt}
+		\vspace*{5pt}
+		\TextOfTheFootLine
+	}
+}
+
+
+
+\setbeamertemplate{navigation symbols}{}                %Turns off navigation symbols in the lower right corner
+\setbeamercolor{frametitle}{fg=hniblue}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+
+
+
+
+% % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % 
+
+%\usepackage{unicode-math}
+\input{notation}
+
+\begin{document}
+
+    {
+        % % % % % % % %     
+        % Title frame %
+        % % % % % % % %     
+        
+        % Here: Big logo on the title page
+        \setbeamertemplate{logo}{\pgfputat{\pgfxy(0,7.6)}{\pgfbox[right, top]{\includegraphics[scale=0.2]{Heinz_Nixdorf_Institut_Logo.pdf} \hspace{0.035\linewidth} }}}
+        \setbeamertemplate{footline}[text line]{%
+        \parbox{\linewidth}{
+            \vspace*{-26.5pt} \HRule{0.6pt}
+            \vspace{5pt}
+            \TextOfTheFootLine
+            }
+            }
+%        \begin{frame}[plain]
+%        \HRule{0.5pt}\\
+%        \vspace{-11pt}
+%        \HRule{1.5pt}\\
+%        \vspace{5pt}
+%        \textbf{\fontsize{16}{20}\selectfont\noindent
+%        \inserttitle}\\
+%        \vspace{15pt}
+%        \color{hniblue}
+%        \textbf{\fontsize{12}{14}\selectfont\noindent\insertauthor} \\
+%        \vspace{5pt}
+%        \textcolor{hniblue}{Intelligent Systems and Machine Learning Group}
+%        \color{black}
+%        \HRule{1pt}
+%        \vfill
+%        \end{frame}
+        
+        % % % % %     
+        % Agenda%
+        % % % % % 
+        
+%        \nologo         % Turns off the logo on the agenda frame
+%        \begin{frame}[allowframebreaks,plain]
+%        \HRule{0.5pt}\\
+%        \vspace{-11pt}
+%        \HRule{1.5pt}\\
+%        \vspace{5pt}
+%        \textbf{\fontsize{16}{20}\selectfont\noindent
+%        \textcolor{hniblue}{Outline of the lecture}}\\
+%        \vspace{5pt}
+%        \HRule{1pt}
+        
+%        
+%        \begin{itemize}
+%        	
+%        		
+%        		\item First part:
+%        		\begin{itemize}
+%%        			       			
+%        			\item  \nameref{sec_orga}
+%        			\item  \nameref{sec_intro}
+%        			\item   \nameref{sec_oco}
+%        			\item \nameref{sec_o2batch}
+%        			\item \nameref{sec_mab}
+%        			\begin{itemize}
+%        				\item Nonstochastic/Adversarial bandits 
+%        				\item Stochastic bandits
+%        				\item Contextual bandits
+%        			\end{itemize}
+%%        			\item \nameref{sec_pbmab}
+%        			\item \nameref{sec_MCTS}
+%%        			
+%        		\end{itemize}
+        		
+%        		\item Second part:
+%        		
+%				\begin{itemize}
+%%					
+%%					
+%				\end{itemize}
+%        		
+%        		\item Last part:
+%        		\begin{itemize}
+%%        			        			
+%        			\item \nameref{sec_conformal_pred}
+%        			\item \ldots
+%%        			
+%        		\end{itemize}
+        		
+%        	\end{itemize}
+
+%        \tableofcontents 
+%        \end{frame}
+    }
+    
+    % % % % % % % % % 
+    % Further frames%
+    % % % % % % % % % 
+    
+    
+%	\section{Organization}\label{sec_orga}
+%
+%		\input{Section_orga}
+
+%    \section{Introduction to Online Learning}\label{sec_intro}
+%
+%		\input{Section_intro}
+% 
+%
+%    \section{Bandit Problems}\label{sec_mab}
+%%
+%
+%\input{Section_MAB_intro}
+%\input{Section_Nonstochastic_Bandits}
+%\input{Section_Stochastic_Bandits}
+%\input{Section_Stochastic_Bandits_Thompson}
+%\input{Section_Stochastic_contextual_Bandits}
+%\input{Section_Bandits_experts}
+
+
+\section{Outlook} \label{sec_outlook}
+
+\input{Section_outlook}
+
+\end{document}

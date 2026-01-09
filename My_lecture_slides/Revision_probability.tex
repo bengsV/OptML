@@ -1,0 +1,330 @@
+\begin{frame} [plain]
+\centering{\huge\textbf{\textcolor{hniblue}{ Revision: Probability theory }}}
+\end{frame}
+
+
+\begin{frame} 
+%
+\frametitle{Revision: Basics of probability theory}
+%	
+\small
+%
+	\begin{itemize}
+%		
+		\item \textbf{Probability space.} A probability space is a triple $(\Omega,\F,\P)$ which is modeling a specific random experiment/process.
+%		
+		\pause The components are
+%		
+		\begin{itemize}
+%			
+			\item a sample space $\Omega:$ set of all possible outcomes of the random process modeled by the probability space.
+%			
+		\pause	\item a $\sigma$-algebra $\F:$  family of sets representing the allowable events of the random process modeled by the probability space.
+			In particular, each set in $\F$ is a subset of the sample space $\Omega.$
+%
+		\pause	\item a probability function $\P:$ Assigning each allowable event  a probability value, i.e., $\P:\F\to[0,1].$ 
+%		
+		\pause It satisfies the following axioms of probability:
+%			
+			\begin{itemize}
+%				
+				\item  \emph{Completeness ---} $\P(\Omega)=1,$  the probability that at least one of the possible outcomes in the entire sample space will occur is 1.
+%				
+				\pause \item  \emph{$\sigma$-additivity ---} For any finite or countably infinite sequence of mutually disjoint events $E_1,E_2,\ldots,$ it holds that
+%				
+				$$\P(\cup_{i\geq1}  E_i) = \sum\nolimits_{i\geq 1} \P(E_i).$$
+%
+			\end{itemize}
+%
+		\end{itemize}
+%		
+	\end{itemize}
+\end{frame}
+\begin{frame} 
+%
+\frametitle{Revision: Basics of probability theory}
+%	
+\small
+%
+\begin{itemize}
+%	
+		\item \textbf{Examples.}
+%		
+		\begin{itemize}
+%			
+			\item \emph{Coin Tossing ---} Possible samples are $\Omega=\{\texttt{H},\texttt{T} \}$ with \texttt{H} resp.\ \texttt{T} representing ''heads'' resp.\ ''tails''. The allowable events are contained in $\F=\{\varnothing,  \{\texttt{H}\} , \{\texttt{T}\}, \{\texttt{H},\texttt{T}\}  \}.$ If the coin is fair, then $\P(\texttt{H})=\P(\texttt{T})=1/2.$
+%			
+			\item[] 
+%			
+			\pause \item \emph{Dice Rolling---} Possible samples are $\Omega=\{1,2,3,4,5,6\}.$  The allowable events are contained in $2^\Omega,$ i.e., the power set of $\Omega.$
+			If the dice is fair, then $\P(i)=1/6$ for $i=1,\ldots,6.$
+%			
+		\end{itemize}
+%
+		\item \textbf{Further properties.} For any probability space $(\Omega,\F,\P)$ the following properties hold
+%		
+		\begin{itemize}
+%			
+			\item \emph{Monotonicity ---} $A,B\in \F,$ and $A\subset B,$ then $\P(A)\leq \P(B).$
+%			
+			\pause \item \emph{Union bound ---}  For any finite or countably infinite sequence events $E_1,E_2,\ldots,$ 
+%			
+			$$\P(\cup_{i\geq1}  E_i) \leq \sum\nolimits_{i\geq 1} \P(E_i).$$
+%			
+		\end{itemize}
+%
+			\end{itemize}
+	\end{frame}
+\begin{frame} 
+%
+\frametitle{Revision: Basics of probability theory}
+%	
+\small
+%
+\begin{itemize}
+		\item \textbf{Independence of events.} 
+%		
+		\begin{itemize}
+%		
+			\pause \item 		Two events $A,B\in \F$ are \emph{independent} iff $\P(A \cap B)=\P(A)\P(B).$
+			\item[]
+%			
+			\pause \item Events $E_1,\ldots,E_n \in \F$ are called \emph{pairwise independent} iff any pair $E_i,E_j$ with $i \neq j$ is independent.
+			\item[]
+%	
+			\pause \item Events $E_1,\ldots,E_n \in \F$ are called \emph{mutually independent} iff for any  subset $I \subset \{1,\ldots,n\}$ it holds that  $\P(\bigcap_{i \in I} E_i )= \prod_{i \in I}\P(E_i).$
+%		
+		\end{itemize}
+%		
+		\pause \item[]
+		\item[!] Note that pairwise independence does not imply mutual independence !
+%
+	
+		\end{itemize}
+\end{frame}
+
+
+\begin{frame} 
+%
+\frametitle{Revision: Basics of probability theory}
+%	
+\small
+%
+\begin{itemize}
+%	
+	\item \textbf{Random variables.} A random variable $X$ on a sample space $\Omega$ is a real-valued function on $\Omega,$ that is $X:\Omega \to \R.$ The following observations can be made:
+%
+	\begin{itemize}
+%		
+		\pause \item 	A random variable defines a probability space $(\Omega_X,\F_X,\P_X)$ with 
+		\begin{itemize}
+%			
+			\item $\Omega_X= Im(X)$ and
+%			
+			\item $\P_X(A)=\P(\{\omega\in\Omega \, | \, X(\omega) \in A \})$ for any $A\subset \Omega_X.$
+%			
+		\end{itemize} 
+%		
+		\textbf{Convention:} Write $\P(X\in A)$ to denote the latter term, which is the \emph{probability distribution of $X$.}\\
+		
+		\pause {\tiny (Technical remark: $\F_X$ is usually the Borel-$\sigma$-algebra on $\R$.)}
+		\item[]
+		%	
+		\pause	\item Functions of random variables are again random variables, i.e., if $f:\R \to \R$ is some function, then $Z=f(X)$ is also a random variable.\\
+		%	
+		\pause {\tiny (Technical remark: to be rigorously one has to require that the function is measurable.)}
+		%	
+		\pause \item Identical distributed --- Two random variables $X$ and $Y$ are identical distributed if their probability distributions coincide, i.e., $\P_X = \P_Y.$ 
+%		\pause \item In practical applications oftentimes the original probability space $(\Omega,\F,\P)$ is not the interesting object, but rather the induced probability space by $X.$ 
+%%		
+%		\pause One is rather interested in the probability of the outcome of the random variable:
+%%		
+%		\begin{itemize}
+%%			
+%			\item \emph{Coin tossing ---} Let $X$ be the random variable counting the number of tails after 100 flips.
+%%			
+%%			The 
+%%			
+%			\pause \item \emph{Financial market ---} Let $X_t$ be the  price of some asset in a future time $t.$
+%%			
+%%			
+%		\end{itemize}
+%	
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+\begin{frame} 
+%
+\frametitle{Revision: Basics of probability theory}
+%	
+\small
+%
+\begin{itemize}
+%
+%	\end{itemize}
+%	
+	\pause \item One distinguishes between two types of random variables:
+%	
+	\begin{itemize}
+%		
+		
+		\begin{minipage}{0.5\textwidth}
+					\item A \emph{discrete random variable:} 
+			\begin{itemize}
+				%			
+				\item  takes only a finite or countably 			infinite number of values;
+				%			
+				\item its probability distribution is determined by the \emph{probability mass function}  which assigns a probability to each value in the image of $X.$
+				%			
+			\end{itemize}
+		\end{minipage}
+		\begin{minipage}{0.3\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.7\linewidth]{Pictures/discrete_rv}
+%				\caption{}
+%				\label{fig:discreterv}
+			\end{figure}
+			
+		\end{minipage}
+		%	
+		
+		\begin{minipage}{0.5\textwidth}
+		\pause \item A \emph{continuous random variable:} 
+				\begin{itemize}
+			%			
+			\item  takes uncountably infinite number of values;
+			%			
+			\item its probability distribution is determined by a \emph{density function,} which assigns probabilities to intervals of the image of $X.$
+			%			
+		\end{itemize}
+	\end{minipage}
+		\begin{minipage}{0.3\textwidth}
+		\begin{figure}
+		\centering
+		\includegraphics[width=0.7\linewidth]{Pictures/continuous_rv}
+		%				\caption{}
+		%				\label{fig:discreterv}
+		\end{figure}
+%		
+		\end{minipage}
+			 
+%		
+	\end{itemize}
+%
+	\item[]
+	\item[]
+	\item[]
+		\end{itemize}
+\end{frame}
+\begin{frame} 
+%
+\frametitle{Revision: Basics of probability theory}
+%	
+\small
+%
+\begin{itemize}
+	\item \textbf{Independence of random variables.}  
+	\begin{itemize}
+%		
+		\pause \item 	Two discrete random variables X and Y are independent iff for any $x\in Im(X),y\in Im(Y)$ it holds that $	\P(X=x, Y=y) =	\P(X=x)\P(Y=y).$
+		\item[]
+		%	
+		\pause \item Discrete random variables $X_1, \ldots, X_n$ are pairwise independent iff for any pair $i,j$ and any $x_i\in Im(X_i),x_j\in Im(X_j)$ it holds that $	\P(X_i=x_i, X_j=x_j) =	\P(X_i=x_i)\P(X_j=x_j).$
+		\item[]
+		%		
+		\pause \item Discrete random variables  $X_1, \ldots, X_n$ are mutually independent iff for any subset $I \subset \{1,\ldots,n\}$ it holds that $	\P( \bigcap_{i \in I} X_i=x_i ) =	\prod_{i \in I}\P(X_i=x_i)$ for $x_i \in Im(X_i).$
+%		
+	\end{itemize}
+%
+	\pause \item[!] Similar to independence of events, pairwise independence of random variables does not imply their mutual independence. 
+%	
+	\pause \item[!] If we say that random variables are independent without further specifications we 	are referring to mutual independence.
+%
+	\item[]
+	\item[]
+	\item[]
+			\end{itemize}
+\end{frame}
+\begin{frame} 
+%
+\frametitle{Revision: Basics of probability theory}
+%	
+\small
+%
+\begin{itemize}
+%
+	\item Some important properties and concepts with respect to independence are:
+%	
+	\begin{itemize}
+		%		
+		\item The iid assumption --- Random variables  $X_1, \ldots, X_n$ are called  \emph{independent and identically distributed} (iid) iff they are mutually independent and each random variable has the same probability distribution as the others.
+		%	
+		\item[]	
+		\pause \item Independence under transformations --- Let $X$ and $Y$ be independent random variables and $f,g:\R \to \R$ are functions. Then, $f(X)$ and $g(Y)$ are independent as well. \\
+%		\\
+		\pause {\tiny (Technical remark: to be rigorously one has to require that both functions $f,g$ are measurable.)}
+		%		
+	\end{itemize}
+%
+
+%
+
+			\end{itemize}
+\end{frame}
+\begin{frame} 
+%
+\frametitle{Revision: Basics of probability theory}
+%	
+\footnotesize
+%
+\begin{itemize}
+%
+	\item \textbf{Expected value/Expectation.} Expectation is the most basic characteristic of a random variable. Let $X$ be a discrete random variable, then the expectation of $X$, denoted by $\E(X),$ is given by
+%	
+	$$	\E(X) = \sum\nolimits_{x \in Im(X)} x \, \P(X=x).	$$
+%	
+	\pause The expected value is finite if $ \sum_{x \in  Im(X)} |x| \, \P(X=x)$ converges, otherwise the expected value is unbounded.
+%	
+	\pause Some important properties of the expected value are:
+%
+	\begin{itemize}
+%		
+		\item Linearity --- For any constants $c_1,c_2 \in \R$ and any pair of random variables $X$ and $Y$ it holds that $ \E(c_1 X + c_2 Y) = c_1 \E(X) + c_2 \E(Y).$
+%		
+		\pause \item Independence --- If $X$ and $Y$ are independent random variables, then $\E(XY)=\E(X)\E(Y).$
+%		
+%		
+		\pause \item Transformations --- If $f:\R \to \R$  is a function and $X$ is a discrete random variable, then the expectation of $f(X)$ is given by
+%		
+		$\E(f(X)) = \sum_{x \in Im(X)} f(x) \, \P(X=x).  $ \\
+%		
+		\pause {\tiny (Technical remark: to be rigorously one has to require that the function is measurable.)}
+%
+		\pause \item Jensen's inequality ---
+		If $X$ is a random variable and $f:\R \to \R$ a convex function. Then $f(\E[X]) \leq \E[f(X)]$.
+%		
+		\pause \item Monotonicity --- If $X \leq Y,$ then $\E[X]\leq \E[Y].$
+	\end{itemize}
+%	
+
+\item[]
+\item[]
+\item[]
+			\end{itemize}
+\end{frame}
+\begin{frame} 
+%
+\frametitle{Revision: Basics of probability theory}
+%	
+\small
+%
+\begin{itemize}
+
+	\item \textbf{Continuous random variables.} All derived concepts and properties for discrete random variables can also be derived for continuous random variables.
+%	
+		\item \textbf{Multivariate random variables.} Furthermore, all these concepts and properties can be extended to multivariate random variables which are taking values in $\R^d.$
+%
+	\end{itemize}
+%	
+\end{frame}
